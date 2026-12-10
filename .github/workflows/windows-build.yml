@@ -38,6 +38,30 @@ jobs:
           $p = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Parser tests failed: $($p.ExitCode)" }
           Write-Host 'Parser and assessment checks passed. Physical hardware and Smart App Control not tested.'
+      - name: Run integration tests in separate Windows processes
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'src/bin/Release/net48/SysHealthPro.exe').Path
+          $dir = Join-Path $env:RUNNER_TEMP ('syshealth-test-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          $log = Join-Path $dir 'integration-results.txt'
+          try {
+            foreach ($mode in @('write','read','ui','scan')) {
+              $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
+              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Integration test timed out: $mode" }
+              if (Test-Path $log) { Get-Content $log }
+              if ($p.ExitCode -ne 0) { throw "Integration test failed: $mode ($($p.ExitCode))" }
+            }
+          } finally {
+            if (Test-Path $log) { Copy-Item $log integration-results.txt }
+            Remove-Item -LiteralPath $dir -Recurse -Force
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-integration-test-results
+          path: integration-results.txt
+          if-no-files-found: warn
       - name: Package unsigned development preview
         shell: pwsh
         run: |

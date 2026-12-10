@@ -16,6 +16,7 @@ using Microsoft.Win32;
 namespace SysHealthPro {
  public static class App {
   [STAThread] public static int Main(string[] args) {
+   if(args.Length>0 && args[0]=="--integration-test") return IntegrationTests.Run(args);
    if(args.Length>0 && args[0]=="--self-test") {
     try {
      if(args.Length<2) return 2;
@@ -77,6 +78,7 @@ namespace SysHealthPro {
    catch(OperationCanceledException){status.Text="Scan cancelled; previous report retained";}catch(Exception ex){status.Text="Scan failed";MessageBox.Show(this,ex.Message,"Diagnostic error");}
    finally{cts.Dispose();cts=null;scan.IsEnabled=true;cancel.IsEnabled=false;export.IsEnabled=report!=null;history.IsEnabled=reports.Count>0;progress.IsIndeterminate=false;}
   }
+  internal void TestDisplay(Report r){Display(r);if(tabs.Items.Count<10||overview.Children.Count<5||findings.ItemsSource==null||sections.ItemsSource==null)throw new InvalidOperationException("Dashboard binding failed.");}
   void Display(Report r){report=r;advanced?.Display(r);ShowOverview(r.OverallAssessment??Assessment.Build(r));findings.ItemsSource=r.Findings.OrderBy(f=>f.Severity=="High"?0:f.Severity=="Warning"?1:f.Severity=="Unknown"?2:3).ToList();sections.ItemsSource=r.Sections.Keys.ToList();sections.SelectedIndex=0;status.Text=string.Format("High {0}  |  Warning {1}  |  Unknown {2}",r.Findings.Count(f=>f.Severity=="High"),r.Findings.Count(f=>f.Severity=="Warning"),r.Findings.Count(f=>f.Severity=="Unknown"));}
   static TextBlock Block(string text,double size=14,Brush brush=null,bool bold=false){return new TextBlock{Text=text,FontSize=size,Foreground=brush??Color("#14253A"),FontWeight=bold?FontWeights.Bold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,3,0,3)};}
   static Border PanelCard(UIElement child){return new Border{Background=Brushes.White,BorderBrush=Color("#D6E0EB"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(7),Padding=new Thickness(12),Margin=new Thickness(4),Child=child};}
