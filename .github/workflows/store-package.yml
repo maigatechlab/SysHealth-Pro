@@ -23,7 +23,7 @@ on:
         type: string
       package_version:
         description: Four-part package version ending in .0
-        default: 2.1.0.0
+        default: 3.0.0.0
         type: string
 
 permissions:
@@ -56,7 +56,7 @@ jobs:
           IDENTITY_NAME: ${{ inputs.identity_name || 'MaigaTechLab.SysHealthPro' }}
           PUBLISHER: ${{ inputs.publisher || 'CN=MaigaTechLab' }}
           PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'MaigaTechLab' }}
-          PACKAGE_VERSION: ${{ inputs.package_version || '2.1.0.0' }}
+          PACKAGE_VERSION: ${{ inputs.package_version || '3.0.0.0' }}
         run: |
           & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Release/net48 -OutputDirectory store-artifacts -IdentityName $env:IDENTITY_NAME -Publisher $env:PUBLISHER -PublisherDisplayName $env:PUBLISHER_DISPLAY_NAME -Version $env:PACKAGE_VERSION
       - uses: actions/upload-artifact@v4

@@ -16,3 +16,7 @@ No paid service is authorized. Signing acceptance and completion dates are not g
 ## Signing and distribution update
 
 SignPath Foundation declined the initial application because the project is new and lacks sufficient independent reputation. Continue with genuine adoption and free Microsoft Store MSIX distribution evaluation. Community standard-user packaging is under development; Partner Center identity, certification and signed Store installation remain outstanding.
+
+## v3.0 implementation
+
+Implemented preview: summary history, comparison, HTML report, minimized export, guided checklist, live sampling, battery inventory, WinDbg text import, Windows Update search and local AI endpoint. Remaining: validate on Windows; direct debugger automation, verified OEM version feeds, GPU/CPU temperature providers, signed distribution, and independent community testing.

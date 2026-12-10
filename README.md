@@ -59,3 +59,7 @@ A standard-user edition and unsigned MSIX packaging workflow are available for d
 ## v2.1 Advanced diagnostic dashboard
 
 The Overview tab presents a rule-based system assessment, evidence coverage, investigation priorities, firmware version, WHEA APIC and daily distributions, bugcheck labels and WER Report ID deduplication. Counts are captured records, not independent incidents. No health percentage, automatic repair, cloud AI or telemetry. Synthetic regression tests cover repeated parity records, duplicate WER identifiers, missing IDs and missing evidence. The unsigned preview still requires a suitable testing environment; Store certification is pending.
+
+## v3.0 advanced tools preview
+
+Adds opt-in persistent summary history (up to 50), baseline comparison, interactive offline HTML, allowlisted privacy-minimized sharing, session troubleshooting checklist, live CPU/RAM/available SSD temperature sampling, guided WinDbg import, optional Windows Update catalog query and optional loopback Ollama interpretation. Manufacturer latest BIOS/driver/SSD checks remain manual via vendor support links. WinDbg and Ollama require separate installation. No automatic repairs, updates or model downloads. See privacy policy for network and history details. Runtime tests and Store signing remain pending.

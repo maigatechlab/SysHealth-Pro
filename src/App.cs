@@ -26,6 +26,7 @@ namespace SysHealthPro {
      if(Engine.ParseCheck("Windows has scanned the file system and found no problems.").Status!="No problems reported")throw new Exception("Clean result test failed");
      if(Engine.ParseCheck("Stage 4: Looking for bad clusters in user file data ...\nStage 5: Looking for bad, free clusters ...").SurfaceStagesReported!=true)throw new Exception("Surface stage test failed");
      Assessment.SelfTest();
+     Advanced.SelfTest();
      return 0;
     }catch(Exception ex){Console.Error.WriteLine(ex.Message);return 1;}
    }
@@ -48,11 +49,11 @@ namespace SysHealthPro {
   readonly ListBox sections=new ListBox{MinWidth=215}; readonly TextBox details=new TextBox{IsReadOnly=true,AcceptsReturn=true,TextWrapping=TextWrapping.Wrap,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,FontFamily=new FontFamily("Consolas"),FontSize=13};
   readonly ComboBox history=new ComboBox{Width=205,Margin=new Thickness(8,0,4,0),IsEnabled=false}; readonly List<Report> reports=new List<Report>();
   readonly StackPanel overview=new StackPanel{Margin=new Thickness(14)};
-  Report report; CancellationTokenSource cts;
+  Report report; CancellationTokenSource cts; AdvancedPanel advanced;
   static Brush Color(string s){return (Brush)new BrushConverter().ConvertFromString(s);}
   static JavaScriptSerializer Serializer(){return new JavaScriptSerializer{MaxJsonLength=int.MaxValue,RecursionLimit=100};}
   public MainWindow(){
-   Title="SysHealth Pro 2.1 | "+Edition;Width=1150;Height=760;MinWidth=800;MinHeight=540;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Color("#F3F6FA");
+   Title="SysHealth Pro 3.0 | "+Edition;Width=1150;Height=760;MinWidth=800;MinHeight=540;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Color("#F3F6FA");
    var root=new DockPanel();Content=root;
    var header=new StackPanel{Background=Color("#14253A"),Margin=new Thickness(0)};DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
    header.Children.Add(new TextBlock{Text="SYSHEALTH PRO  /  "+Edition,FontSize=23,FontWeight=FontWeights.Bold,Foreground=Brushes.White,Margin=new Thickness(18,16,18,3)});
@@ -66,16 +67,17 @@ namespace SysHealthPro {
    tabs.Items.Add(new TabItem{Header="Overview",Content=new ScrollViewer{Content=overview,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});
    foreach(var col in new[]{"Severity","Area","Evidence","Action"}){var style=new Style(typeof(TextBlock));style.Setters.Add(new Setter(TextBlock.TextWrappingProperty,TextWrapping.Wrap));style.Setters.Add(new Setter(FrameworkElement.MarginProperty,new Thickness(5)));findings.Columns.Add(new DataGridTextColumn{Header=col,Binding=new Binding(col),Width=col=="Severity"?new DataGridLength(85):col=="Area"?new DataGridLength(145):new DataGridLength(1,DataGridLengthUnitType.Star),ElementStyle=style});}
    tabs.Items.Add(new TabItem{Header="Findings",Content=findings});var grid=new Grid();grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(265)});grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});grid.Children.Add(sections);Grid.SetColumn(details,1);grid.Children.Add(details);tabs.Items.Add(new TabItem{Header="Evidence and modules",Content=grid});
+   advanced=new AdvancedPanel(this,tabs,()=>report);
    var about=new TextBlock{Margin=new Thickness(20),TextWrapping=TextWrapping.Wrap,Text="The application uses direct WMI and Windows Event Log APIs. It does not run PowerShell, CMD or repair commands.\n\nA healthy storage status, zero bad sectors or no captured events cannot prove data integrity. CHKDSK parsing expects English output; missing fields remain unknown. No crash dump debugging or stress test is performed.\n\n"+" "+DeploymentNote};tabs.Items.Add(new TabItem{Header="Safety and limitations",Content=about});
    scan.Click+=async(s,e)=>await Scan();cancel.Click+=(s,e)=>cts?.Cancel();export.Click+=(s,e)=>Export();sections.SelectionChanged+=(s,e)=>ShowSection();history.SelectionChanged+=(s,e)=>{if(history.SelectedIndex>=0&&history.SelectedIndex<reports.Count)Display(reports[history.SelectedIndex]);};
    Closing+=(s,e)=>{if(cts!=null){e.Cancel=true;cts.Cancel();status.Text="Cancel requested; waiting for provider…";}};
   }
   async Task Scan(){if(cts!=null)return;cts=new CancellationTokenSource();scan.IsEnabled=false;cancel.IsEnabled=true;export.IsEnabled=false;history.IsEnabled=false;progress.IsIndeterminate=true;int d=(int)days.SelectedItem;
-   try{var p=new Progress<string>(s=>status.Text="Scanning: "+s);var result=await Task.Run(()=>Engine.Scan(d,p,cts.Token));reports.Add(result);history.Items.Add(DateTimeOffset.Now.ToString("g")+" / "+d+" days");history.SelectedIndex=reports.Count-1;Display(result);tabs.SelectedIndex=0;}
+   try{var p=new Progress<string>(s=>status.Text="Scanning: "+s);var result=await Task.Run(()=>Engine.Scan(d,p,cts.Token));reports.Add(result);advanced.OnNewScan(result);history.Items.Add(DateTimeOffset.Now.ToString("g")+" / "+d+" days");history.SelectedIndex=reports.Count-1;Display(result);tabs.SelectedIndex=0;}
    catch(OperationCanceledException){status.Text="Scan cancelled; previous report retained";}catch(Exception ex){status.Text="Scan failed";MessageBox.Show(this,ex.Message,"Diagnostic error");}
    finally{cts.Dispose();cts=null;scan.IsEnabled=true;cancel.IsEnabled=false;export.IsEnabled=report!=null;history.IsEnabled=reports.Count>0;progress.IsIndeterminate=false;}
   }
-  void Display(Report r){report=r;ShowOverview(r.OverallAssessment??Assessment.Build(r));findings.ItemsSource=r.Findings.OrderBy(f=>f.Severity=="High"?0:f.Severity=="Warning"?1:f.Severity=="Unknown"?2:3).ToList();sections.ItemsSource=r.Sections.Keys.ToList();sections.SelectedIndex=0;status.Text=string.Format("High {0}  |  Warning {1}  |  Unknown {2}",r.Findings.Count(f=>f.Severity=="High"),r.Findings.Count(f=>f.Severity=="Warning"),r.Findings.Count(f=>f.Severity=="Unknown"));}
+  void Display(Report r){report=r;advanced?.Display(r);ShowOverview(r.OverallAssessment??Assessment.Build(r));findings.ItemsSource=r.Findings.OrderBy(f=>f.Severity=="High"?0:f.Severity=="Warning"?1:f.Severity=="Unknown"?2:3).ToList();sections.ItemsSource=r.Sections.Keys.ToList();sections.SelectedIndex=0;status.Text=string.Format("High {0}  |  Warning {1}  |  Unknown {2}",r.Findings.Count(f=>f.Severity=="High"),r.Findings.Count(f=>f.Severity=="Warning"),r.Findings.Count(f=>f.Severity=="Unknown"));}
   static TextBlock Block(string text,double size=14,Brush brush=null,bool bold=false){return new TextBlock{Text=text,FontSize=size,Foreground=brush??Color("#14253A"),FontWeight=bold?FontWeights.Bold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,3,0,3)};}
   static Border PanelCard(UIElement child){return new Border{Background=Brushes.White,BorderBrush=Color("#D6E0EB"),BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(7),Padding=new Thickness(12),Margin=new Thickness(4),Child=child};}
   static Brush SeverityColor(string severity){return Color(severity=="High"?"#B91C1C":severity=="Warning"?"#92400E":severity=="Unknown"?"#475569":"#166534");}
@@ -101,7 +103,7 @@ namespace SysHealthPro {
   static string Csv(string s){s=s??"";var t=s.TrimStart();if(t.Length>0&&"=+-@".Contains(t[0]))s="'"+s;return "\""+s.Replace("\"","\"\"")+"\"";}
   void Export(){if(report==null)return;var dlg=new SaveFileDialog{FileName="SysHealthPro-"+DateTime.Now.ToString("yyyyMMdd-HHmmss"),Filter="HTML report (*.html)|*.html|JSON report (*.json)|*.json|Text report (*.txt)|*.txt|Findings CSV (*.csv)|*.csv",AddExtension=true};if(dlg.ShowDialog(this)!=true)return;
    try{string output;var summary=string.Join(Environment.NewLine,report.Findings.Select(f=>f.Severity+" | "+f.Area+" | "+f.Evidence+" | "+f.Action));string text="OVERALL ASSESSMENT\n"+AssessmentText(report.OverallAssessment??Assessment.Build(report))+"\n\nSysHealth Pro "+report.Version+"\nComputer: "+report.Computer+"\nScan: "+report.ScanTime+"\nLookback: "+report.Days+" days\n\nLIMITATIONS\n"+string.Join("\n",report.Limitations)+"\n\nFINDINGS\n"+summary+"\n\n"+string.Join("\n\n",report.Sections.Select(s=>s.Key+"\n"+RenderRows(s.Value)));
-    if(dlg.FilterIndex==2)output=Serializer().Serialize(report);else if(dlg.FilterIndex==3)output=text;else if(dlg.FilterIndex==4)output="Severity,Area,Evidence,Action\r\n"+string.Join("\r\n",report.Findings.Select(f=>string.Join(",",new[]{f.Severity,f.Area,f.Evidence,f.Action}.Select(Csv))));else output="<!doctype html><html lang='en'><meta charset='utf-8'><title>SysHealth Pro report</title><style>body{font:15px system-ui;color:#14253a;max-width:1100px;margin:35px auto;padding:15px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f6fa;padding:20px;border-radius:8px}</style><h1>SysHealth Pro diagnostic report</h1><pre>"+Enc(text)+"</pre></html>";
+    if(dlg.FilterIndex==2)output=Serializer().Serialize(report);else if(dlg.FilterIndex==3)output=text;else if(dlg.FilterIndex==4)output="Severity,Area,Evidence,Action\r\n"+string.Join("\r\n",report.Findings.Select(f=>string.Join(",",new[]{f.Severity,f.Area,f.Evidence,f.Action}.Select(Csv))));else output=Advanced.Html(report,text);
     File.WriteAllText(dlg.FileName,output,new UTF8Encoding(dlg.FilterIndex==4));MessageBox.Show(this,"Report exported. Review sensitive details before sharing.","Export complete");
    }catch(Exception ex){MessageBox.Show(this,ex.Message,"Export failed");}
   }

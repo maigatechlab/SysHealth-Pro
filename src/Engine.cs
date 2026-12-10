@@ -14,7 +14,7 @@ namespace SysHealthPro {
   public string Area {get;set;} public string Severity {get;set;} public string Evidence {get;set;} public string Action {get;set;}
  }
  public sealed class Report {
-  public string Version {get;set;} = "2.1.0-alpha";
+  public string Version {get;set;} = "3.0.0-alpha";
   public string Computer {get;set;} = Environment.MachineName;
   public string ScanTime {get;set;} = DateTimeOffset.Now.ToString("o");
   public int Days {get;set;}
@@ -71,6 +71,7 @@ namespace SysHealthPro {
     foreach(var q in new[]{"Win32_ComputerSystem|Manufacturer Model TotalPhysicalMemory","Win32_OperatingSystem|Caption Version BuildNumber LastBootUpTime FreePhysicalMemory TotalVisibleMemorySize","Win32_Processor|Name NumberOfCores NumberOfLogicalProcessors MaxClockSpeed","Win32_PhysicalMemory|BankLabel Capacity Speed ConfiguredClockSpeed Manufacturer PartNumber"}){var p=q.Split('|');Query(Cim,"SELECT "+p[1].Replace(' ',',')+" FROM "+p[0],o=>{var row=Props(o,p[1]);row["Class"]=p[0];rows.Add(row);},token);}
    },progress,token);
    Section(r,"BIOS and firmware",rows=>Query(Cim,"SELECT Manufacturer,SMBIOSBIOSVersion,Version,ReleaseDate FROM Win32_BIOS",o=>rows.Add(Props(o,"Manufacturer SMBIOSBIOSVersion Version ReleaseDate")),token),progress,token);
+   Section(r,"Battery and power",rows=>Query(Cim,"SELECT Name,BatteryStatus,EstimatedChargeRemaining,EstimatedRunTime FROM Win32_Battery",o=>rows.Add(Props(o,"Name BatteryStatus EstimatedChargeRemaining EstimatedRunTime")),token),progress,token);
    Section(r,"Volumes and dirty bit",rows=>Query(Cim,"SELECT DeviceID,FileSystem,Size,FreeSpace,VolumeDirty FROM Win32_LogicalDisk WHERE DriveType=3",o=>{
     var id=Text(Value(o,"DeviceID"));var fs=Text(Value(o,"FileSystem"));var dirty=Value(o,"VolumeDirty");var status=fs!="NTFS"?"Not applicable":dirty is bool?((bool)dirty?"Dirty":"Clean"):"Unknown";
     rows.Add(Row("Drive",id,"FileSystem",fs,"CapacityGiB",GiB(Value(o,"Size")),"FreeGiB",GiB(Value(o,"FreeSpace")),"DirtyBit",status));
