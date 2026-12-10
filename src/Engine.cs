@@ -7,6 +7,7 @@ using System.Linq;
 using System.Management;
 using System.Text.RegularExpressions;
 using System.Threading;
+using System.Security.Principal;
 
 namespace SysHealthPro {
  public sealed class Finding {
@@ -17,6 +18,7 @@ namespace SysHealthPro {
   public string Computer {get;set;} = Environment.MachineName;
   public string ScanTime {get;set;} = DateTimeOffset.Now.ToString("o");
   public int Days {get;set;}
+  public bool IsElevated {get;set;}
   public List<Finding> Findings {get;set;} = new List<Finding>();
   public Dictionary<string,List<Dictionary<string,object>>> Sections {get;set;} = new Dictionary<string,List<Dictionary<string,object>>>();
   public string[] Limitations {get;set;} = new[] {"Read-only snapshot; no repair or file-content validation.","Missing counters are unknown, not zero. Storage provider support varies.","CHKDSK parser expects English. Zero bad sectors is not a full SSD health test.","Events are selected and capped; absence is not proof of health. Timestamps do not prove causation.","Crash dumps are inventoried, not analyzed. No stress or memory test is run."};
@@ -62,7 +64,8 @@ namespace SysHealthPro {
   static string Within(int days){return "TimeCreated[timediff(@SystemTime) <= "+(days*86400000L).ToString(CultureInfo.InvariantCulture)+"]";}
   static bool IsStorage(string s){return Has(s,@"^disk$|ntfs|storport|nvme|storahci|iastor");}
   public static Report Scan(int days,IProgress<string> progress,CancellationToken token) {
-   if(days<1||days>90)throw new ArgumentOutOfRangeException("days");var r=new Report{Days=days};string time=Within(days);
+   if(days<1||days>90)throw new ArgumentOutOfRangeException("days");var r=new Report{Days=days};using(var identity=WindowsIdentity.GetCurrent()){r.IsElevated=new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);}string time=Within(days);
+   if(!r.IsElevated)r.Add("Permissions","Info","Running with standard user privileges.","Protected storage counters, logs or crash dumps may be unavailable. Unavailable results are not evidence of good health.");
    Section(r,"System inventory",rows=>{
     foreach(var q in new[]{"Win32_ComputerSystem|Manufacturer Model TotalPhysicalMemory","Win32_OperatingSystem|Caption Version BuildNumber LastBootUpTime FreePhysicalMemory TotalVisibleMemorySize","Win32_Processor|Name NumberOfCores NumberOfLogicalProcessors MaxClockSpeed","Win32_PhysicalMemory|BankLabel Capacity Speed ConfiguredClockSpeed Manufacturer PartNumber"}){var p=q.Split('|');Query(Cim,"SELECT "+p[1].Replace(' ',',')+" FROM "+p[0],o=>{var row=Props(o,p[1]);row["Class"]=p[0];rows.Add(row);},token);}
    },progress,token);

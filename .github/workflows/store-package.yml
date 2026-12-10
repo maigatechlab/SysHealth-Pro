@@ -1,0 +1,67 @@
+name: Community MSIX build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'packaging/**'
+      - 'tests/**'
+      - '.github/workflows/store-package.yml'
+  workflow_dispatch:
+    inputs:
+      identity_name:
+        description: Partner Center identity name (leave default for development)
+        default: MaigaTechLab.SysHealthPro
+        type: string
+      publisher:
+        description: Partner Center publisher distinguished name
+        default: CN=MaigaTechLab
+        type: string
+      publisher_display_name:
+        description: Partner Center publisher display name
+        default: MaigaTechLab
+        type: string
+      package_version:
+        description: Four-part package version ending in .0
+        default: 2.0.1.0
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build standard-user edition
+        shell: pwsh
+        run: |
+          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true
+          if ($LASTEXITCODE -ne 0) { throw "Build failed: $LASTEXITCODE" }
+      - name: Run parser regression tests
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'src/bin/Release/net48/SysHealthPro.exe').Path
+          $fixture = (Resolve-Path 'tests/chkdsk-fixture.txt').Path
+          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Parser tests failed: $($p.ExitCode)" }
+      - name: Create MSIX package
+        shell: powershell
+        env:
+          IDENTITY_NAME: ${{ inputs.identity_name || 'MaigaTechLab.SysHealthPro' }}
+          PUBLISHER: ${{ inputs.publisher || 'CN=MaigaTechLab' }}
+          PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'MaigaTechLab' }}
+          PACKAGE_VERSION: ${{ inputs.package_version || '2.0.1.0' }}
+        run: |
+          & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Release/net48 -OutputDirectory store-artifacts -IdentityName $env:IDENTITY_NAME -Publisher $env:PUBLISHER -PublisherDisplayName $env:PUBLISHER_DISPLAY_NAME -Version $env:PACKAGE_VERSION
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SysHealthPro-community-MSIX-UNSIGNED
+          path: store-artifacts/
+          if-no-files-found: error
+          retention-days: 30

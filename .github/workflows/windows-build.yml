@@ -54,3 +54,31 @@ jobs:
           path: artifacts/
           if-no-files-found: error
           retention-days: 14
+
+  preview-release:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SysHealthPro-windows-x64-UNSIGNED-preview
+          path: preview
+      - name: Publish one immutable unsigned preview
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v2.0.1-alpha
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Preview already exists. Leaving its files unchanged."
+            exit 0
+          fi
+          (cd preview && zip -q -r ../SysHealthPro-windows-x64-UNSIGNED-preview.zip .)
+          sha256sum SysHealthPro-windows-x64-UNSIGNED-preview.zip > SHA256SUMS.txt
+          gh release create "$tag" SysHealthPro-windows-x64-UNSIGNED-preview.zip SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "SysHealth Pro 2.0.1 alpha — unsigned development preview" \
+            --notes "Windows compilation and synthetic CHKDSK parser checks passed. This is an unsigned administrator-edition development preview, not a production or Microsoft Store release. Live hardware, full UI, trusted signing and Smart App Control compatibility remain unverified. Do not weaken Windows security protections to run it. The Community MSIX package is prepared separately for Store submission."

@@ -12,3 +12,7 @@
 - [ ] Publish a portfolio case study with measured results and anonymized screenshots.
 
 No paid service is authorized. Signing acceptance and completion dates are not guaranteed.
+
+## Signing and distribution update
+
+SignPath Foundation declined the initial application because the project is new and lacks sufficient independent reputation. Continue with genuine adoption and free Microsoft Store MSIX distribution evaluation. Community standard-user packaging is under development; Partner Center identity, certification and signed Store installation remain outstanding.

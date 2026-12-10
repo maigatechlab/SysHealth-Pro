@@ -32,6 +32,13 @@ namespace SysHealthPro {
   }
  }
  public sealed class MainWindow:Window {
+#if STORE_BUILD
+  const string Edition = "COMMUNITY / STANDARD USER";
+  const string DeploymentNote = "This edition does not request administrator elevation. Protected diagnostic providers may be unavailable. Store certification is pending.";
+#else
+  const string Edition = "PROFESSIONAL / ADMINISTRATOR";
+  const string DeploymentNote = "This is an unsigned development preview. Trusted signing and Smart App Control validation are pending.";
+#endif
   readonly ComboBox days=new ComboBox{Width=85,ItemsSource=new[]{7,30,90},SelectedIndex=1,Margin=new Thickness(6,0,10,0)};
   readonly Button scan=new Button{Content="Run full diagnostics"}, cancel=new Button{Content="Cancel",IsEnabled=false}, export=new Button{Content="Export report",IsEnabled=false};
   readonly TextBlock status=new TextBlock{Text="Ready — no scan performed",Foreground=Brushes.White,VerticalAlignment=VerticalAlignment.Center};
@@ -43,10 +50,10 @@ namespace SysHealthPro {
   static Brush Color(string s){return (Brush)new BrushConverter().ConvertFromString(s);}
   static JavaScriptSerializer Serializer(){return new JavaScriptSerializer{MaxJsonLength=int.MaxValue,RecursionLimit=100};}
   public MainWindow(){
-   Title="SysHealth Pro 2.0 | Windows Health & Diagnostic Center";Width=1150;Height=760;MinWidth=800;MinHeight=540;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Color("#F3F6FA");
+   Title="SysHealth Pro 2.0 | "+Edition;Width=1150;Height=760;MinWidth=800;MinHeight=540;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Color("#F3F6FA");
    var root=new DockPanel();Content=root;
    var header=new StackPanel{Background=Color("#14253A"),Margin=new Thickness(0)};DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
-   header.Children.Add(new TextBlock{Text="SYSHEALTH PRO  /  2.0 PREVIEW",FontSize=23,FontWeight=FontWeights.Bold,Foreground=Brushes.White,Margin=new Thickness(18,16,18,3)});
+   header.Children.Add(new TextBlock{Text="SYSHEALTH PRO  /  "+Edition,FontSize=23,FontWeight=FontWeights.Bold,Foreground=Brushes.White,Margin=new Thickness(18,16,18,3)});
    header.Children.Add(new TextBlock{Text="Read-only Windows diagnostics  •  No repair operations  •  Local report exports",Foreground=Color("#C3D4E7"),Margin=new Thickness(18,0,18,12)});
    var bar=new WrapPanel{Margin=new Thickness(14,0,14,14),VerticalAlignment=VerticalAlignment.Center};header.Children.Add(bar);
    bar.Children.Add(new TextBlock{Text="Lookback (days)",Foreground=Brushes.White,VerticalAlignment=VerticalAlignment.Center});bar.Children.Add(days);
@@ -55,7 +62,7 @@ namespace SysHealthPro {
    tabs.Margin=new Thickness(12);root.Children.Add(tabs);
    foreach(var col in new[]{"Severity","Area","Evidence","Action"}){var style=new Style(typeof(TextBlock));style.Setters.Add(new Setter(TextBlock.TextWrappingProperty,TextWrapping.Wrap));style.Setters.Add(new Setter(FrameworkElement.MarginProperty,new Thickness(5)));findings.Columns.Add(new DataGridTextColumn{Header=col,Binding=new Binding(col),Width=col=="Severity"?new DataGridLength(85):col=="Area"?new DataGridLength(145):new DataGridLength(1,DataGridLengthUnitType.Star),ElementStyle=style});}
    tabs.Items.Add(new TabItem{Header="Findings",Content=findings});var grid=new Grid();grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(265)});grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});grid.Children.Add(sections);Grid.SetColumn(details,1);grid.Children.Add(details);tabs.Items.Add(new TabItem{Header="Evidence and modules",Content=grid});
-   var about=new TextBlock{Margin=new Thickness(20),TextWrapping=TextWrapping.Wrap,Text="The application uses direct WMI and Windows Event Log APIs. It does not run PowerShell, CMD or repair commands.\n\nA healthy storage status, zero bad sectors or no captured events cannot prove data integrity. CHKDSK parsing expects English output; missing fields remain unknown. No crash dump debugging or stress test is performed.\n\nThis is an unsigned preview. Build, test and trusted-sign it before distribution. Smart App Control compatibility is not verified."};tabs.Items.Add(new TabItem{Header="Safety and limitations",Content=about});
+   var about=new TextBlock{Margin=new Thickness(20),TextWrapping=TextWrapping.Wrap,Text="The application uses direct WMI and Windows Event Log APIs. It does not run PowerShell, CMD or repair commands.\n\nA healthy storage status, zero bad sectors or no captured events cannot prove data integrity. CHKDSK parsing expects English output; missing fields remain unknown. No crash dump debugging or stress test is performed.\n\n"+" "+DeploymentNote};tabs.Items.Add(new TabItem{Header="Safety and limitations",Content=about});
    scan.Click+=async(s,e)=>await Scan();cancel.Click+=(s,e)=>cts?.Cancel();export.Click+=(s,e)=>Export();sections.SelectionChanged+=(s,e)=>ShowSection();history.SelectionChanged+=(s,e)=>{if(history.SelectedIndex>=0&&history.SelectedIndex<reports.Count)Display(reports[history.SelectedIndex]);};
    Closing+=(s,e)=>{if(cts!=null){e.Cancel=true;cts.Cancel();status.Text="Cancel requested; waiting for provider…";}};
   }

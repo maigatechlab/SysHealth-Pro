@@ -1,0 +1,62 @@
+param(
+  [Parameter(Mandatory=$true)][string]$BuildDirectory,
+  [Parameter(Mandatory=$true)][string]$OutputDirectory,
+  [string]$IdentityName = 'MaigaTechLab.SysHealthPro',
+  [string]$Publisher = 'CN=MaigaTechLab',
+  [string]$PublisherDisplayName = 'MaigaTechLab',
+  [string]$Version = '2.0.1.0'
+)
+$ErrorActionPreference = 'Stop'
+$build = (Resolve-Path $BuildDirectory).Path
+if (!(Test-Path (Join-Path $build 'SysHealthPro.exe'))) { throw 'Build output not found.' }
+if ($IdentityName -notmatch '^[A-Za-z0-9.-]{3,50}$') { throw 'Invalid MSIX identity name.' }
+if ($Version -notmatch '^\d+\.\d+\.\d+\.0$') { throw 'Store version must end in .0.' }
+$out = New-Item -ItemType Directory -Force -Path $OutputDirectory
+$stage = Join-Path ([IO.Path]::GetTempPath()) ('syshealth-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $stage | Out-Null
+try {
+  Copy-Item (Join-Path $build '*') -Destination $stage -Recurse
+  Get-ChildItem $stage -Recurse -File -Filter '*.pdb' | Remove-Item
+  [xml]$manifest = Get-Content (Join-Path $PSScriptRoot 'AppxManifest.template.xml') -Raw
+  $manifest.Package.Identity.Name = $IdentityName
+  $manifest.Package.Identity.Publisher = $Publisher
+  $manifest.Package.Identity.Version = $Version
+  $manifest.Package.Properties.PublisherDisplayName = $PublisherDisplayName
+  $manifest.Save((Join-Path $stage 'AppxManifest.xml'))
+  $assets = New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Assets')
+  Add-Type -AssemblyName System.Drawing
+  foreach ($name in @('StoreLogo.png','Square150x150Logo.png','Square44x44Logo.png')) {
+    $size = switch ($name) { 'StoreLogo.png' {50} 'Square150x150Logo.png' {150} default {44} }
+    $bitmap = [System.Drawing.Bitmap]::new($size,$size)
+    $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
+    $pen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(96,165,250),[float]($size*0.075))
+    try {
+      $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
+      $graphics.Clear([System.Drawing.Color]::FromArgb(20,37,58))
+      $pts = [System.Drawing.PointF[]]@(
+        [System.Drawing.PointF]::new(($size*.5),($size*.13))
+        [System.Drawing.PointF]::new(($size*.8),($size*.25))
+        [System.Drawing.PointF]::new(($size*.73),($size*.65))
+        [System.Drawing.PointF]::new(($size*.5),($size*.85))
+        [System.Drawing.PointF]::new(($size*.27),($size*.65))
+        [System.Drawing.PointF]::new(($size*.2),($size*.25))
+      )
+      $graphics.DrawPolygon($pen,$pts)
+      $graphics.DrawLines($pen,[System.Drawing.PointF[]]@(
+        [System.Drawing.PointF]::new(($size*.35),($size*.49))
+        [System.Drawing.PointF]::new(($size*.45),($size*.6))
+        [System.Drawing.PointF]::new(($size*.66),($size*.38))
+      ))
+      $bitmap.Save((Join-Path $assets.FullName $name),[System.Drawing.Imaging.ImageFormat]::Png)
+    } finally { $pen.Dispose(); $graphics.Dispose(); $bitmap.Dispose() }
+  }
+  $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
+  $tool = Get-ChildItem $sdk -Filter MakeAppx.exe -Recurse -File | Where-Object { $_.Directory.Name -eq 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1
+  if (!$tool) { throw 'Windows SDK MakeAppx.exe not found.' }
+  $package = Join-Path $out.FullName 'SysHealthPro-community-x64.msix'
+  & $tool.FullName pack /d $stage /p $package /o
+  if ($LASTEXITCODE -ne 0) { throw "MSIX packaging failed: $LASTEXITCODE" }
+  Get-FileHash $package -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLowerInvariant())  SysHealthPro-community-x64.msix" } | Set-Content (Join-Path $out.FullName 'SHA256SUMS.txt') -Encoding ascii
+} finally {
+  Remove-Item -LiteralPath $stage -Recurse -Force
+}
