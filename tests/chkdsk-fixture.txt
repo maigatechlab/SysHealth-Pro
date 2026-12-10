@@ -1,0 +1,15 @@
+Checking file system on C:
+The type of the file system is NTFS.
+Stage 1: Examining basic file system structure ...
+100000 file records processed.
+0 bad file records processed.
+Stage 2: Examining file name linkage ...
+0 unindexed files recovered to lost and found.
+Stage 3: Examining security descriptors ...
+Cleaning up 42 unused security descriptors.
+Correcting errors in the Volume Bitmap.
+Windows has made corrections to the file system.
+No further action is required.
+100000000 KB total disk space.
+0 KB in bad sectors.
+50000000 KB available on disk.

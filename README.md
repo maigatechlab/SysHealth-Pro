@@ -1,18 +1,53 @@
 # SysHealth Pro
 
-An open-source Windows health and diagnostic tool by MaigaTechLab. The project began with a real Windows file-system repair incident and the need to consolidate repetitive IT troubleshooting into a single safe workflow.
+[![Windows build and parser tests](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml/badge.svg)](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml)
 
-**Status: development preview.** A C# / WPF source project exists; compilation, runtime validation and trusted signing are still pending. Do not rely on this project for critical diagnoses until validated. No signed executable is available yet.
+**A security-conscious Windows diagnostic and troubleshooting application by MaigaTechLab.**
 
-## Goals
+SysHealth Pro is an AI-assisted engineering portfolio project inspired by a real Windows file-system repair incident. Its goal is to consolidate repetitive IT support checks into one evidence-based, read-only workflow.
 
-- Read-only storage, NTFS/CHKDSK, GPU, hardware and crash diagnostics.
-- Evidence-based findings, explicit unknowns and local report exports.
-- No automatic repairs or changes to Windows security policies.
-- Automated Windows builds and regression tests, with a no-cost open-source signing route subject to approval.
+## Status
 
-## AI-assisted engineering
+**Development preview — not production-ready.** The code is intended for Windows 10/11 x64 with .NET Framework 4.8 or compatible in-place runtime. The GitHub Actions workflow compiles the executable and runs synthetic CHKDSK parser checks. A passing workflow is not proof of live hardware compatibility, full UI behavior, data integrity, or Smart App Control acceptance. A trusted publisher signature is not yet available.
 
-The project is a portfolio case study in applying IT support experience and generative AI to requirements analysis, implementation, debugging, security-aware deployment and documentation. AI-generated code must be reviewed and tested before release.
+## Diagnostic modules
 
-Maintainer: MaigaTechLab.
+| Area | Evidence collected |
+| --- | --- |
+| Storage | Physical disks, provider health, available SSD reliability counters |
+| File system | NTFS dirty bit, historical Wininit / CHKDSK reports and selected parsed findings |
+| Hardware | CPU, RAM, OS, device inventory, WHEA events |
+| GPU & display | Adapter and driver details; selected display and GPU error events |
+| Crashes & stability | System events, WER reports, dump-file inventory |
+| App security | Selected Code Integrity and AppLocker events |
+| Reporting | Findings, raw evidence, session history, HTML/JSON/TXT/CSV export |
+
+No automatic repair, driver changes, registry changes, telemetry, or external AI inference is implemented. Analysis uses deterministic rules; AI assisted the development process, not the local diagnostic runtime.
+
+## Preview builds
+
+Visit [Actions](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml) and open a successful run to find its unsigned preview artifact. GitHub may require sign-in to download artifacts; artifacts expire. They are for development validation only, not trusted-signed public releases. If Windows blocks a preview, do not disable security controls; a trusted-signed build remains a release requirement.
+
+## Build from source
+
+Developers can use Visual Studio or MSBuild with .NET desktop development, .NET Framework 4.8 targeting pack and Windows SDK. From the repository root:
+
+    msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64
+
+Expected output: `src/bin/Release/net48/SysHealthPro.exe`.
+
+The unattended parser tests return exit code 0 for success and nonzero for failure:
+
+    src/bin/Release/net48/SysHealthPro.exe --self-test tests/chkdsk-fixture.txt
+
+For a Windows GUI executable, use a process-waiting invocation (as in the CI workflow) to capture the exit code. The fixture is synthetic; do not upload personal logs or crash dumps.
+
+## Safe operation
+
+The application requests administrator elevation for diagnostic access. Back up important data independently. A clean NTFS dirty bit or zero reported bad sectors does not establish complete SSD health. Missing counters are unknown. Historical events do not establish root cause. CHKDSK parsing expects English output. Event queries are bounded, and dump files are inventoried, not analyzed.
+
+See [Security](SECURITY.md), [Privacy](docs/PRIVACY.md), [Case study](docs/CASE-STUDY.md), and [Roadmap](ROADMAP.md).
+
+## License
+
+MIT. Maintained by MaigaTechLab. Contributions and reproducible bug reports are welcome.
