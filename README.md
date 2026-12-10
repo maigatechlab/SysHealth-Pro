@@ -55,3 +55,7 @@ MIT. Maintained by MaigaTechLab. Contributions and reproducible bug reports are 
 ## Community edition and Microsoft Store
 
 A standard-user edition and unsigned MSIX packaging workflow are available for development validation. See [Store preparation](docs/STORE.md) and [Community MSIX builds](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/store-package.yml). The default MSIX identity is a placeholder; the application is not yet available from the Microsoft Store. The existing administrator edition remains an unsigned preview.
+
+## v2.1 Advanced diagnostic dashboard
+
+The Overview tab presents a rule-based system assessment, evidence coverage, investigation priorities, firmware version, WHEA APIC and daily distributions, bugcheck labels and WER Report ID deduplication. Counts are captured records, not independent incidents. No health percentage, automatic repair, cloud AI or telemetry. Synthetic regression tests cover repeated parity records, duplicate WER identifiers, missing IDs and missing evidence. The unsigned preview still requires a suitable testing environment; Store certification is pending.

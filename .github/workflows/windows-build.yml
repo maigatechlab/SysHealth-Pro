@@ -37,7 +37,7 @@ jobs:
           $fixture = (Resolve-Path 'tests/chkdsk-fixture.txt').Path
           $p = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Parser tests failed: $($p.ExitCode)" }
-          Write-Host 'Parser checks passed. Physical hardware and Smart App Control not tested.'
+          Write-Host 'Parser and assessment checks passed. Physical hardware and Smart App Control not tested.'
       - name: Package unsigned development preview
         shell: pwsh
         run: |
@@ -71,7 +71,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag=v2.0.1-alpha
+          tag=v2.1.0-alpha
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Preview already exists. Leaving its files unchanged."
             exit 0
@@ -80,5 +80,5 @@ jobs:
           sha256sum SysHealthPro-windows-x64-UNSIGNED-preview.zip > SHA256SUMS.txt
           gh release create "$tag" SysHealthPro-windows-x64-UNSIGNED-preview.zip SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "SysHealth Pro 2.0.1 alpha — unsigned development preview" \
-            --notes "Windows compilation and synthetic CHKDSK parser checks passed. This is an unsigned administrator-edition development preview, not a production or Microsoft Store release. Live hardware, full UI, trusted signing and Smart App Control compatibility remain unverified. Do not weaken Windows security protections to run it. The Community MSIX package is prepared separately for Store submission."
+            --title "SysHealth Pro 2.1.0 alpha — unsigned development preview" \
+            --notes "Windows compilation and synthetic CHKDSK parser and assessment checks passed. This is an unsigned administrator-edition development preview, not a production or Microsoft Store release. Live hardware, full UI, trusted signing and Smart App Control compatibility remain unverified. Do not weaken Windows security protections to run it. The Community MSIX package is prepared separately for Store submission."

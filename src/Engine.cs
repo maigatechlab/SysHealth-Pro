@@ -14,10 +14,11 @@ namespace SysHealthPro {
   public string Area {get;set;} public string Severity {get;set;} public string Evidence {get;set;} public string Action {get;set;}
  }
  public sealed class Report {
-  public string Version {get;set;} = "2.0.0-preview";
+  public string Version {get;set;} = "2.1.0-alpha";
   public string Computer {get;set;} = Environment.MachineName;
   public string ScanTime {get;set;} = DateTimeOffset.Now.ToString("o");
   public int Days {get;set;}
+  public Assessment OverallAssessment {get;set;}
   public bool IsElevated {get;set;}
   public List<Finding> Findings {get;set;} = new List<Finding>();
   public Dictionary<string,List<Dictionary<string,object>>> Sections {get;set;} = new Dictionary<string,List<Dictionary<string,object>>>();
@@ -69,6 +70,7 @@ namespace SysHealthPro {
    Section(r,"System inventory",rows=>{
     foreach(var q in new[]{"Win32_ComputerSystem|Manufacturer Model TotalPhysicalMemory","Win32_OperatingSystem|Caption Version BuildNumber LastBootUpTime FreePhysicalMemory TotalVisibleMemorySize","Win32_Processor|Name NumberOfCores NumberOfLogicalProcessors MaxClockSpeed","Win32_PhysicalMemory|BankLabel Capacity Speed ConfiguredClockSpeed Manufacturer PartNumber"}){var p=q.Split('|');Query(Cim,"SELECT "+p[1].Replace(' ',',')+" FROM "+p[0],o=>{var row=Props(o,p[1]);row["Class"]=p[0];rows.Add(row);},token);}
    },progress,token);
+   Section(r,"BIOS and firmware",rows=>Query(Cim,"SELECT Manufacturer,SMBIOSBIOSVersion,Version,ReleaseDate FROM Win32_BIOS",o=>rows.Add(Props(o,"Manufacturer SMBIOSBIOSVersion Version ReleaseDate")),token),progress,token);
    Section(r,"Volumes and dirty bit",rows=>Query(Cim,"SELECT DeviceID,FileSystem,Size,FreeSpace,VolumeDirty FROM Win32_LogicalDisk WHERE DriveType=3",o=>{
     var id=Text(Value(o,"DeviceID"));var fs=Text(Value(o,"FileSystem"));var dirty=Value(o,"VolumeDirty");var status=fs!="NTFS"?"Not applicable":dirty is bool?((bool)dirty?"Dirty":"Clean"):"Unknown";
     rows.Add(Row("Drive",id,"FileSystem",fs,"CapacityGiB",GiB(Value(o,"Size")),"FreeGiB",GiB(Value(o,"FreeSpace")),"DirtyBit",status));
@@ -100,6 +102,7 @@ namespace SysHealthPro {
    Section(r,"Windows Error Reporting",rows=>{var ev=Events("Application","*[System["+time+" and EventID=1001]]",e=>Has(e.ProviderName,"Windows Error Reporting"),500,token,r);rows.AddRange(ev.Where(e=>Has(Text(e["Message"]),"LiveKernelEvent|BlueScreen")));if(rows.Count>0)r.Add("Crash reports","Warning",rows.Count+" captured LiveKernelEvent or BlueScreen reports.","Inspect event details and dump files; no dump analysis was performed.");},progress,token);
    Section(r,"Code Integrity (app blocking)",rows=>rows.AddRange(Events("Microsoft-Windows-CodeIntegrity/Operational","*[System["+time+" and (EventID=3076 or EventID=3077 or EventID=3089)]]",e=>true,200,token,r)),progress,token);
    Section(r,"AppLocker script and MSI events",rows=>rows.AddRange(Events("Microsoft-Windows-AppLocker/MSI and Script","*[System["+time+" and (EventID=8028 or EventID=8029 or EventID=8006 or EventID=8007)]]",e=>true,200,token,r)),progress,token);
+   progress.Report("Building overall assessment");token.ThrowIfCancellationRequested();r.OverallAssessment=Assessment.Build(r);
    return r;
   }
  }
