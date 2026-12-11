@@ -2,13 +2,18 @@
 
 The Community edition uses an asInvoker manifest and shares the diagnostic engine with the administrator edition. Protected providers may return unknown. It uses the restricted runFullTrust capability for its Win32/WPF desktop process, not administrator elevation. Store approval of this capability is required.
 
-The Community MSIX workflow builds and packages an unsigned MSIX. The default development identity is a placeholder, not a registered Store identity. Do not install it by disabling security controls or treating it as a signed product.
+The Community MSIX workflow builds and packages an unsigned MSIX. The default package identity is the registered Partner Center product identity. The unsigned development artifact is not a Store-certified or signed package. Do not install it by disabling security controls or treating it as a signed product.
 
 ## Submission checklist
 
-1. Register an individual Windows developer account in Microsoft Partner Center (verify applicable registration terms). Reserve the product name.
-2. Copy package Identity/Name, Identity/Publisher and PublisherDisplayName from Product identity.
-3. Run the Community MSIX workflow manually with those exact values and a new version number ending in .0.
+1. Product identity is assigned in Microsoft Partner Center for SysHealth Pro (publisher: Maiga Tech Lab).
+2. Registered package identity defaults:
+   - Name: `MaigaTechLab.SysHealthPro`
+   - Publisher: `CN=D373EB93-8F4C-4B1A-9507-24B8241828F7`
+   - PublisherDisplayName: `Maiga Tech Lab`
+   - Store ID: `9N4P266F8CQC`
+   - Package family name: `MaigaTechLab.SysHealthPro_391jwzggqn0tm`
+3. Run Community MSIX CI with those exact values and a version ending in .0 (initial candidate 3.1.0.0, subject to Partner Center validation). The script verifies the generated MSIX manifest. Do not upload an artifact if its identity or version differs from Partner Center.
 4. Download the MSIX artifact. Complete the Store listing, privacy policy, support details, age rating, and justification for runFullTrust (WPF desktop app using local read-only Windows diagnostic APIs; no elevation or automatic repairs).
 5. Test on a suitable Windows environment and run Windows App Certification Kit as applicable. Verify standard-user behavior, protected-provider access errors, report exports, and no telemetry.
 6. Submit for certification. Microsoft signs accepted Store MSIX packages. Store certification and actual Smart App Control behavior remain unverified until tested.

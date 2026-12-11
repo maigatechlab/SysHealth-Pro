@@ -17,16 +17,16 @@ on:
   workflow_dispatch:
     inputs:
       identity_name:
-        description: Partner Center identity name (leave default for development)
+        description: Registered Partner Center identity name
         default: MaigaTechLab.SysHealthPro
         type: string
       publisher:
         description: Partner Center publisher distinguished name
-        default: CN=MaigaTechLab
+        default: CN=D373EB93-8F4C-4B1A-9507-24B8241828F7
         type: string
       publisher_display_name:
         description: Partner Center publisher display name
-        default: MaigaTechLab
+        default: 'Maiga Tech Lab'
         type: string
       package_version:
         description: Four-part package version ending in .0
@@ -78,7 +78,7 @@ jobs:
               $newLines | Write-Output
               if ($p.ExitCode -ne 0) { $failed += $mode; throw "Integration test failed: $mode ($($p.ExitCode))" }
               if ($newLines -match '^SKIP:') {
-                if ($mode -notin @('pdf-fixture','ai-unavailable') -or ($newLines -match '^PASS:')) { $failed += $mode; throw "Unexpected or ambiguous skip: $mode" }
+                if ($mode -notin @('pdf-fixture','ai-unavailable','layout-simulated') -or ($newLines -match '^PASS:')) { $failed += $mode; throw "Unexpected or ambiguous skip: $mode" }
                 $skipped += $mode
                 Write-Warning "SKIPPED (not passed): $mode"
               } elseif ($newLines -match '^PASS:') {
@@ -94,7 +94,7 @@ jobs:
               "Passed ($($passed.Count)): $($passed -join ', ')"
               "Skipped ($($skipped.Count)): $($skipped -join ', ')"
               "Failed ($($failed.Count)): $($failed -join ', ')"
-              'A skipped optional mode is not a successful runtime test. Other modes may be unexecuted after a failure.'
+              'A skipped mode is not a successful runtime test. Clamped simulated viewports require validation on a suitable desktop. Other modes may be unexecuted after a failure.'
             )
             $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY
             $summary | Write-Output
@@ -112,8 +112,8 @@ jobs:
         shell: powershell
         env:
           IDENTITY_NAME: ${{ inputs.identity_name || 'MaigaTechLab.SysHealthPro' }}
-          PUBLISHER: ${{ inputs.publisher || 'CN=MaigaTechLab' }}
-          PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'MaigaTechLab' }}
+          PUBLISHER: ${{ inputs.publisher || 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' }}
+          PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'Maiga Tech Lab' }}
           PACKAGE_VERSION: ${{ inputs.package_version || '3.1.0.0' }}
         run: |
           & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Release/net48 -OutputDirectory store-artifacts -IdentityName $env:IDENTITY_NAME -Publisher $env:PUBLISHER -PublisherDisplayName $env:PUBLISHER_DISPLAY_NAME -Version $env:PACKAGE_VERSION

@@ -48,3 +48,10 @@ The Community GUI and live read-only scans were exercised on one Windows system.
 - [ ] Run layout checks on actual Windows DPI scales when available.
 - [ ] Configure and verify required reviewers for the `beta-release-approval` environment.
 - [ ] Complete signing/Smart App Control and broader independent compatibility validation.
+
+### Microsoft Store identity
+
+- [x] Product identity assigned in Partner Center for Maiga Tech Lab.
+- [x] Configure registered MSIX identity defaults and packaged-manifest verification.
+- [ ] Independently verify the updated CI and MSIX artifact.
+- [ ] Complete actual Windows DPI testing, Store listing assets, certification checks and signed installation validation.

@@ -2,8 +2,8 @@ param(
   [Parameter(Mandatory=$true)][string]$BuildDirectory,
   [Parameter(Mandatory=$true)][string]$OutputDirectory,
   [string]$IdentityName = 'MaigaTechLab.SysHealthPro',
-  [string]$Publisher = 'CN=MaigaTechLab',
-  [string]$PublisherDisplayName = 'MaigaTechLab',
+  [string]$Publisher = 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7',
+  [string]$PublisherDisplayName = 'Maiga Tech Lab',
   [string]$Version = '3.1.0.0'
 )
 $ErrorActionPreference = 'Stop'
@@ -56,6 +56,21 @@ try {
   $package = Join-Path $out.FullName 'SysHealthPro-community-x64.msix'
   & $tool.FullName pack /d $stage /p $package /o
   if ($LASTEXITCODE -ne 0) { throw "MSIX packaging failed: $LASTEXITCODE" }
+  # Inspect the generated package rather than only trusting the staging manifest.
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $archive = [System.IO.Compression.ZipFile]::OpenRead($package)
+  try {
+    $entry = $archive.GetEntry('AppxManifest.xml')
+    if (!$entry) { throw 'Packaged manifest missing.' }
+    $reader = [System.IO.StreamReader]::new($entry.Open())
+    try { [xml]$packedManifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    $id = $packedManifest.Package.Identity
+    if ($id.Name -cne $IdentityName -or $id.Publisher -cne $Publisher -or $id.Version -cne $Version -or $id.ProcessorArchitecture -cne 'x64' -or $packedManifest.Package.Properties.PublisherDisplayName -cne $PublisherDisplayName) {
+      throw 'Generated MSIX identity does not match requested package configuration.'
+    }
+    if (!$archive.GetEntry('SysHealthPro.exe')) { throw 'Packaged executable missing.' }
+    Write-Host "Verified packaged manifest: $IdentityName | $PublisherDisplayName | $Version | x64"
+  } finally { $archive.Dispose() }
   Get-FileHash $package -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLowerInvariant())  SysHealthPro-community-x64.msix" } | Set-Content (Join-Path $out.FullName 'SHA256SUMS.txt') -Encoding ascii
 } finally {
   Remove-Item -LiteralPath $stage -Recurse -Force

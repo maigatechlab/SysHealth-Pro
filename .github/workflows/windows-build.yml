@@ -60,7 +60,7 @@ jobs:
               $newLines | Write-Output
               if ($p.ExitCode -ne 0) { $failed += $mode; throw "Integration test failed: $mode ($($p.ExitCode))" }
               if ($newLines -match '^SKIP:') {
-                if ($mode -notin @('pdf-fixture','ai-unavailable') -or ($newLines -match '^PASS:')) { $failed += $mode; throw "Unexpected or ambiguous skip: $mode" }
+                if ($mode -notin @('pdf-fixture','ai-unavailable','layout-simulated') -or ($newLines -match '^PASS:')) { $failed += $mode; throw "Unexpected or ambiguous skip: $mode" }
                 $skipped += $mode
                 Write-Warning "SKIPPED (not passed): $mode"
               } elseif ($newLines -match '^PASS:') {
@@ -76,7 +76,7 @@ jobs:
               "Passed ($($passed.Count)): $($passed -join ', ')"
               "Skipped ($($skipped.Count)): $($skipped -join ', ')"
               "Failed ($($failed.Count)): $($failed -join ', ')"
-              'A skipped optional mode is not a successful runtime test. Other modes may be unexecuted after a failure.'
+              'A skipped mode is not a successful runtime test. Clamped simulated viewports require validation on a suitable desktop. Other modes may be unexecuted after a failure.'
             )
             $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY
             $summary | Write-Output

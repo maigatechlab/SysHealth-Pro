@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap rescap">
-  <Identity Name="MaigaTechLab.SysHealthPro" Publisher="CN=MaigaTechLab" Version="3.1.0.0" ProcessorArchitecture="x64" />
-  <Properties><DisplayName>SysHealth Pro</DisplayName><PublisherDisplayName>MaigaTechLab</PublisherDisplayName><Logo>Assets\StoreLogo.png</Logo></Properties>
+  <Identity Name="MaigaTechLab.SysHealthPro" Publisher="CN=D373EB93-8F4C-4B1A-9507-24B8241828F7" Version="3.1.0.0" ProcessorArchitecture="x64" />
+  <Properties><DisplayName>SysHealth Pro</DisplayName><PublisherDisplayName>Maiga Tech Lab</PublisherDisplayName><Logo>Assets\StoreLogo.png</Logo></Properties>
   <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
   <Resources><Resource Language="en-us" /></Resources>
   <Applications>

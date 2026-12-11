@@ -54,7 +54,7 @@ MIT. Maintained by MaigaTechLab. Contributions and reproducible bug reports are 
 
 ## Community edition and Microsoft Store
 
-A standard-user edition and unsigned MSIX packaging workflow are available for development validation. See [Store preparation](docs/STORE.md) and [Community MSIX builds](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/store-package.yml). The default MSIX identity is a placeholder; the application is not yet available from the Microsoft Store. The existing administrator edition remains an unsigned preview.
+A standard-user edition and unsigned MSIX packaging workflow are available for development validation. See [Store preparation](docs/STORE.md) and [Community MSIX builds](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/store-package.yml). The default MSIX identity is registered to Maiga Tech Lab in Partner Center; the application is not yet available from the Microsoft Store. The existing administrator edition remains an unsigned preview.
 
 ## v2.1 Advanced diagnostic dashboard
 
