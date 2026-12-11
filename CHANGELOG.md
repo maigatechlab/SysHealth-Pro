@@ -1,0 +1,29 @@
+# Changelog
+
+## Proposed v3.1.0-beta — unreleased
+
+This is a draft release summary. No version tag, package, commit, or GitHub release has been created.
+
+### Candidate changes
+
+- Correct physical-disk severity mapping so Windows `Warning` remains Warning, `Unhealthy` is High, and unknown provider values remain Unknown.
+- Report WER distinct IDs as Unknown when every captured record lacks a usable report ID, rather than presenting zero deduplicated incidents.
+- Keep missing or invalid live CPU, RAM, and SSD temperature data explicit as unavailable.
+- Persist the opt-in history preference and serialize atomic history and preference writes across application processes.
+- Retry transient history-file replacement conflicts while the cross-process mutex is held; add a two-process race regression test.
+- Preserve historical-event wording and avoid stating potential hardware or graphics causes as confirmed diagnoses.
+- Cancel live monitoring and LocalAI requests when stopped or when the owning window closes; report timeouts, unavailable models, and malformed responses clearly.
+- Show immediate scan progress and an explicit completed status that identifies whether the report came from an elevated or standard-user process.
+- Label optional WinDbg and Ollama panels experimental, explain their dependency requirements, and keep the core app usable when either dependency is missing.
+- Replace raw provider exception messages with safe diagnostic errors; explicitly show unavailable SSD temperature, missing/partial reliability counters, and Unknown provider state.
+- Treat a missing optional SSD `CounterError` field as the normal success case and cover it with a regression check.
+- Keep LocalAI fixed to the loopback endpoint with proxying and redirects disabled; exercise request behavior with a synthetic protocol handler.
+- Add WPF layout simulation at 100%, 125%, 150%, and 200% plus a synthetic Edge PDF save check. Simulated scaling does not alter or measure Windows display DPI.
+- Require a manually dispatched workflow on a beta tag and the `beta-release-approval` environment before creating a beta release; development pushes only build unsigned artifacts.
+- Add regression checks for WHEA/APIC grouping, WER deduplication, storage severity, missing providers, cancellation checkpoints, HTML encoding, CSV formula injection, local AI unavailability, corrupted history, and concurrent history writes.
+
+### QA disposition
+
+Both x64 Release editions compile with zero warnings and errors. The Community self-test and all 16 integration modes pass on one Windows system. The suite generated a synthetic PDF, and both pages were visually reviewed after a split-card pagination defect was fixed. WPF layout tests passed at four simulated scales, but actual Windows DPI rendering was not tested. The operator reports completing an elevated Professional scan on the earlier build and is rerunning the final binary; independent UI evidence is pending because the desktop inspection surface cannot enumerate the elevated window. WinDbg has not analyzed a real dump and Ollama model generation was not tested. See [TEST-RESULTS.md](TEST-RESULTS.md).
+
+The candidate is not ready for public beta recommendation until the elevated scan is independently verified, actual Windows scaling is checked, and distribution trust and independent validation work are resolved. Ollama and real-dump WinDbg remain optional experimental integrations and have not passed physical-device runtime validation.

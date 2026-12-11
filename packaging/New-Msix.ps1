@@ -4,7 +4,7 @@ param(
   [string]$IdentityName = 'MaigaTechLab.SysHealthPro',
   [string]$Publisher = 'CN=MaigaTechLab',
   [string]$PublisherDisplayName = 'MaigaTechLab',
-  [string]$Version = '2.0.1.0'
+  [string]$Version = '3.1.0.0'
 )
 $ErrorActionPreference = 'Stop'
 $build = (Resolve-Path $BuildDirectory).Path

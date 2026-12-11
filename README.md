@@ -8,7 +8,7 @@ SysHealth Pro is an AI-assisted engineering portfolio project inspired by a real
 
 ## Status
 
-**Development preview — not production-ready.** The code is intended for Windows 10/11 x64 with .NET Framework 4.8 or compatible in-place runtime. The GitHub Actions workflow compiles the executable and runs synthetic CHKDSK parser checks. A passing workflow is not proof of live hardware compatibility, full UI behavior, data integrity, or Smart App Control acceptance. A trusted publisher signature is not yet available.
+**Development preview — not production-ready.** The proposed v3.1.0-beta builds both x64 editions with zero warnings and errors; the Community self-test and 16 integration modes pass on one Windows system. The synthetic saved PDF was visually reviewed after a pagination fix. Simulated WPF layouts passed at 100%, 125%, 150%, and 200%, but those checks do not measure actual Windows DPI rendering. The operator reports a completed elevated scan on the earlier build and is rerunning the final binary; independent UI evidence is pending. These results do not establish broad hardware compatibility, data integrity, signing trust, or Smart App Control acceptance. See [TEST-RESULTS.md](TEST-RESULTS.md) and the proposed, unreleased [v3.1.0-beta summary](CHANGELOG.md).
 
 ## Diagnostic modules
 
@@ -22,7 +22,7 @@ SysHealth Pro is an AI-assisted engineering portfolio project inspired by a real
 | App security | Selected Code Integrity and AppLocker events |
 | Reporting | Findings, raw evidence, session history, HTML/JSON/TXT/CSV export |
 
-No automatic repair, driver changes, registry changes, telemetry, or external AI inference is implemented. Analysis uses deterministic rules; AI assisted the development process, not the local diagnostic runtime.
+No automatic repair, driver changes, registry changes, telemetry, cloud AI, or external AI inference is implemented. Analysis uses deterministic rules; optional local AI is available only after consent and targets the fixed loopback Ollama endpoint. Request protocol and failure handling have synthetic regression coverage, but Ollama installation, model generation, and output quality were not validated in this QA run.
 
 ## Preview builds
 
@@ -62,4 +62,4 @@ The Overview tab presents a rule-based system assessment, evidence coverage, inv
 
 ## v3.0 advanced tools preview
 
-Adds opt-in persistent summary history (up to 50), baseline comparison, interactive offline HTML, allowlisted privacy-minimized sharing, session troubleshooting checklist, live CPU/RAM/available SSD temperature sampling, guided WinDbg import, optional Windows Update catalog query and optional loopback Ollama interpretation. Manufacturer latest BIOS/driver/SSD checks remain manual via vendor support links. WinDbg and Ollama require separate installation. No automatic repairs, updates or model downloads. See privacy policy for network and history details. Runtime tests and Store signing remain pending.
+Adds opt-in persistent summary history (up to 50), baseline comparison, interactive offline HTML, allowlisted privacy-minimized sharing, session troubleshooting checklist, live CPU/RAM/available SSD temperature sampling, guided WinDbg import, optional Windows Update catalog query and optional loopback Ollama interpretation. Manufacturer latest BIOS/driver/SSD checks remain manual via vendor support links. WinDbg and Ollama are labeled experimental, require separate installation, and fail gracefully when unavailable. No automatic repairs, updates or model downloads. See privacy policy for network and history details. A single-machine runtime test run is documented in [TEST-RESULTS.md](TEST-RESULTS.md); broad hardware validation and Store signing remain pending.

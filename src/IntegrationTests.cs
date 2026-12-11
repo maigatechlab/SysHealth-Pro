@@ -1,60 +1,96 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 namespace SysHealthPro {
  internal static class IntegrationTests {
   static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
+  sealed class CancelAtStage : IProgress<string> {readonly CancellationTokenSource source;readonly string stage;public bool Triggered{get;private set;}public CancelAtStage(CancellationTokenSource source,string stage){this.source=source;this.stage=stage;}public void Report(string value){if(!Triggered&&string.Equals(value,stage,StringComparison.Ordinal)){Triggered=true;source.Cancel();}}}
+  static bool LocalOllamaListening(){try{using(var client=new TcpClient()){client.Connect(IPAddress.Loopback,11434);return true;}}catch{return false;}}
+  sealed class FakeHttpHandler : HttpMessageHandler {
+   readonly Func<CancellationToken,Task<HttpResponseMessage>> respond;public Uri RequestUri;public string RequestBody;
+   public FakeHttpHandler(Func<CancellationToken,Task<HttpResponseMessage>> respond){this.respond=respond;}
+   protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token){RequestUri=request.RequestUri;RequestBody=await request.Content.ReadAsStringAsync();return await respond(token);}
+  }
+  static HttpResponseMessage JsonResponse(string text,HttpStatusCode status=HttpStatusCode.OK){return new HttpResponseMessage(status){Content=new StringContent(text)};}
+  static void TestLocalAIProtocol(Action<string> note){
+   var ok=new FakeHttpHandler(token=>Task.FromResult(JsonResponse("{\"response\":\"Synthetic response: missing data is unknown.\"}")));string output=Advanced.LocalAIWithHandler("qwen3.5:4b","Synthetic QA only; no machine data.",CancellationToken.None,ok,TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();Check(output.Contains("missing data is unknown"),"Local AI response parse failed.");Check(ok.RequestUri==new Uri("http://127.0.0.1:11434/api/generate")&&ok.RequestBody.Contains("Synthetic QA only; no machine data.")&&!ok.RequestBody.Contains("SECRET-HOST"),"Local AI payload destination or privacy boundary failed.");
+   var malformed=new FakeHttpHandler(token=>Task.FromResult(JsonResponse("{malformed json")));bool malformedRejected=false;try{Advanced.LocalAIWithHandler("qwen3.5:4b","synthetic",CancellationToken.None,malformed,TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();}catch(InvalidDataException ex){malformedRejected=Advanced.LocalAIError(ex).Contains("invalid response");}Check(malformedRejected,"Malformed local AI response was not rejected clearly.");
+   var missing=new FakeHttpHandler(token=>Task.FromResult(JsonResponse("{\"other\":\"value\"}")));bool missingRejected=false;try{Advanced.LocalAIWithHandler("qwen3.5:4b","synthetic",CancellationToken.None,missing,TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();}catch(InvalidDataException){missingRejected=true;}Check(missingRejected,"Local AI response without text was not rejected.");
+   var unavailable=new FakeHttpHandler(token=>Task.FromResult(JsonResponse("{\"error\":\"model not found\"}",HttpStatusCode.NotFound)));bool modelError=false;try{Advanced.LocalAIWithHandler("phase3-missing-model","synthetic",CancellationToken.None,unavailable,TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();}catch(HttpRequestException ex){modelError=Advanced.LocalAIError(ex).Contains("model is available");}Check(modelError,"Unavailable local model did not produce a useful error.");
+   var timeoutHandler=new FakeHttpHandler(async token=>{await Task.Delay(Timeout.Infinite,token);return JsonResponse("{}");});bool timedOut=false;try{Advanced.LocalAIWithHandler("qwen3.5:4b","synthetic",CancellationToken.None,timeoutHandler,TimeSpan.FromMilliseconds(100)).GetAwaiter().GetResult();}catch(OperationCanceledException){timedOut=true;}Check(timedOut,"Local AI timeout was not enforced.");
+   using(var cancel=new CancellationTokenSource()){var slow=new FakeHttpHandler(async token=>{await Task.Delay(Timeout.Infinite,token);return JsonResponse("{}");});var request=Advanced.LocalAIWithHandler("qwen3.5:4b","synthetic",cancel.Token,slow,TimeSpan.FromSeconds(5));cancel.CancelAfter(100);bool canceled=false;try{request.GetAwaiter().GetResult();}catch(OperationCanceledException){canceled=true;}Check(canceled&&cancel.IsCancellationRequested&&slow.RequestUri==new Uri("http://127.0.0.1:11434/api/generate"),"Local AI request cancellation failed.");}
+   note("PASS: local AI request uses loopback, rejects malformed/missing responses, handles unavailable model, timeout and cancellation using synthetic input");
+  }
   static Snapshot Synthetic(int index){return new Snapshot{Time=new DateTime(2025,1,1).AddMinutes(index).ToString("o"),Days=30,Elevated=true,Status="Review recommended",Metrics=new Dictionary<string,string>{{"WHEA records",index.ToString()}}};}
+  static bool LoadFails(string path){try{Advanced.LoadFrom(path);return false;}catch{return true;}}
+  static Process StartWorker(string mode,string folder,string log){
+   string exe=Process.GetCurrentProcess().MainModule.FileName;string args="--integration-test "+mode+" \""+folder+"\" \""+log+"\"";
+   var process=Process.Start(new ProcessStartInfo(exe,args){UseShellExecute=false,CreateNoWindow=true});Check(process!=null,"Could not start isolated history writer.");return process;
+  }
+  static void WaitWorker(Process p){if(!p.WaitForExit(60000)){try{p.Kill();}catch{}throw new Exception("History writer timed out.");}Check(p.ExitCode==0,"Concurrent history writer failed.");}
+  static Report SyntheticReport(){var r=new Report{Computer="Synthetic QA fixture",ScanTime="2030-01-02T12:00:00Z",Days=7,OverallAssessment=new Assessment{Status="Synthetic HTML QA fixture",Explanation="Synthetic content for browser and print layout checks; not a diagnostic result."}};for(int i=1;i<=8;i++)r.OverallAssessment.Metrics.Add(new Metric{Label="Synthetic metric "+i,Value=(i*10)+" units",Note="Fixture note "+i+"; not collected from this computer."});for(int i=1;i<=3;i++)r.OverallAssessment.Priorities.Add(new Finding{Area="Synthetic area "+i,Severity=i==1?"Warning":"Info",Evidence="Fixture evidence "+i,Action="Fixture next step "+i});return r;}
+  static string FindEdge(){var roots=new[]{Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)};foreach(var root in roots){if(string.IsNullOrWhiteSpace(root))continue;var candidate=Path.Combine(root,"Microsoft","Edge","Application","msedge.exe");if(File.Exists(candidate))return candidate;}return null;}
+  static void TestSavedSyntheticPdf(string folder,Action<string> note){string edge=FindEdge();if(edge==null){note("SKIP: Microsoft Edge is unavailable; synthetic PDF was not generated and no dependency was installed.");return;}string htmlPath=Path.Combine(folder,"synthetic-report.html"),pdfPath=Path.Combine(folder,"synthetic-report.pdf"),profile=Path.Combine(folder,"edge-synthetic-profile");var html=Advanced.Html(SyntheticReport(),"Synthetic evidence only; not collected from a computer.");Check(html.Contains("Synthetic HTML QA fixture")&&html.Contains("<details><summary>Full raw evidence — sensitive</summary>")&&html.Contains("break-inside:avoid;page-break-inside:avoid"),"Synthetic PDF input did not contain the expected report layout and print-break protection.");File.WriteAllText(htmlPath,html,new System.Text.UTF8Encoding(false));string uri=new Uri(htmlPath).AbsoluteUri;string args="--headless --disable-gpu --disable-background-networking --disable-sync --disable-extensions --no-first-run --no-default-browser-check --user-data-dir=\""+profile+"\" --print-to-pdf=\""+pdfPath+"\" \""+uri+"\"";using(var process=Process.Start(new ProcessStartInfo(edge,args){UseShellExecute=false,CreateNoWindow=true})){Check(process!=null,"Could not start the existing Microsoft Edge PDF renderer.");if(!process.WaitForExit(60000)){try{process.Kill();}catch{}throw new Exception("Synthetic PDF rendering timed out.");}Check(process.ExitCode==0,"Existing Edge renderer failed to save the synthetic PDF.");}Check(File.Exists(pdfPath)&&new FileInfo(pdfPath).Length>1000,"Saved synthetic PDF is missing or empty.");var pdf=File.ReadAllBytes(pdfPath);string signature=Encoding.ASCII.GetString(pdf,0,Math.Min(pdf.Length,8));string text=Encoding.ASCII.GetString(pdf);Check(signature.StartsWith("%PDF-",StringComparison.Ordinal)&&text.TrimEnd().EndsWith("%%EOF",StringComparison.Ordinal),"Saved synthetic PDF signature or EOF marker is invalid.");int pages=Regex.Matches(text,@"/Type\s*/Page\b").Count;Check(pages>0,"Saved synthetic PDF contains no page objects.");note("PASS: synthetic-only HTML report was saved as PDF; signature, EOF marker and "+pages+" page object(s) verified. Print-break protection is present; visual review is run separately.");}
   public static int Run(string[] args){
    if(args.Length!=4)return 2;
    string mode=args[1],folder=Path.GetFullPath(args[2]),log=Path.GetFullPath(args[3]);
    try {
-    Directory.CreateDirectory(folder);
-    string path=Path.Combine(folder,"test-summary-history.json");
-    Action<string> note=s=>File.AppendAllText(log,s+Environment.NewLine);
+    Directory.CreateDirectory(folder);string path=Path.Combine(folder,"test-summary-history.json");Action<string> note=s=>File.AppendAllText(log,s+Environment.NewLine);
     if(mode=="write"){
-     Check(!File.Exists(path),"Expected fresh test directory");
-     Check(Advanced.LoadFrom(path).Count==0,"Missing file must yield empty list");
-     for(int i=0;i<55;i++)Advanced.SaveTo(Synthetic(i),path);
-     Advanced.SaveTo(Synthetic(54),path);
-     Check(File.Exists(path),"History file missing");
-     Check(!Directory.GetFiles(folder,"*.tmp").Any(),"Temporary file leaked");
-     note("PASS: missing history, save, replace, 55 writes, duplicate save");
+     Check(!File.Exists(path),"Expected fresh test directory");Check(Advanced.LoadFrom(path).Count==0,"Missing file must yield empty list");
+     for(int i=0;i<55;i++)Advanced.SaveTo(Synthetic(i),path);Advanced.SaveTo(Synthetic(54),path);
+     Check(File.Exists(path),"History file missing");Check(!Directory.GetFiles(folder,"*.tmp").Any(),"Temporary file leaked");note("PASS: missing history, save, replace, 55 writes, duplicate save");
     }else if(mode=="read"){
-     var h=Advanced.LoadFrom(path);
-     Check(h.Count==50,"Retention or deduplication failure");
-     Check(h.First().Time==Synthetic(54).Time&&h.Last().Time==Synthetic(5).Time,"Newest-first order or retention failure");
-     Check(h.First().Metrics["WHEA records"]=="54","Persisted metric differs");
-     Check(Advanced.Compare(h.Last(),h.First()).Contains("change +49"),"Comparison delta failed");
-     var changed=Synthetic(54);changed.Days=7;
-     Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Coverage guard failed");
-     changed=Synthetic(54);changed.Elevated=false;
-     Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Privilege guard failed");
-     changed=Synthetic(54);changed.Limited=true;
-     Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Cap guard failed");
-     File.Delete(path);Check(Advanced.LoadFrom(path).Count==0,"Deletion failed");
-     note("PASS: cross-process reload, 50-entry retention, deduplication, comparison and deletion");
+     var h=Advanced.LoadFrom(path);Check(h.Count==50,"Retention or deduplication failure");Check(h.First().Time==Synthetic(54).Time&&h.Last().Time==Synthetic(5).Time,"Newest-first order or retention failure");Check(h.First().Metrics["WHEA records"]=="54","Persisted metric differs");Check(Advanced.Compare(h.Last(),h.First()).Contains("change +49"),"Comparison delta failed");
+     var changed=Synthetic(54);changed.Days=7;Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Coverage guard failed");changed=Synthetic(54);changed.Elevated=false;Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Privilege guard failed");changed=Synthetic(54);changed.Limited=true;Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Cap guard failed");
+     File.Delete(path);Check(Advanced.LoadFrom(path).Count==0,"Deletion failed");note("PASS: cross-process reload, 50-entry retention, deduplication, comparison and coverage guards");
+    }else if(mode=="race"){
+     string racePath=Path.Combine(folder,"concurrent-history.json");Check(!File.Exists(racePath),"Expected fresh race fixture");using(var first=StartWorker("race-worker-1000",folder,log))using(var second=StartWorker("race-worker-2000",folder,log)){var ready=new[]{Path.Combine(folder,"race-ready-1000"),Path.Combine(folder,"race-ready-2000")};var deadline=DateTime.UtcNow.AddSeconds(30);while(!ready.All(File.Exists)&&DateTime.UtcNow<deadline)Thread.Sleep(25);Check(ready.All(File.Exists),"Concurrent history workers did not reach the start barrier.");File.WriteAllText(Path.Combine(folder,"race-go"),"go");WaitWorker(first);WaitWorker(second);}var h=Advanced.LoadFrom(racePath);Check(h.Count==50&&h.Select(x=>x.Time).Distinct().Count()==50,"Concurrent writes lost or corrupted history entries.");Check(!Directory.GetFiles(folder,"*.tmp").Any(),"Concurrent write temporary file leaked.");note("PASS: two application processes wrote history concurrently; JSON remains valid with 50 unique snapshots");
+    }else if(mode.StartsWith("race-worker-",StringComparison.Ordinal)){
+     int offset=int.Parse(mode.Substring("race-worker-".Length));string racePath=Path.Combine(folder,"concurrent-history.json");File.WriteAllText(Path.Combine(folder,"race-ready-"+offset),"ready");var deadline=DateTime.UtcNow.AddSeconds(30);while(!File.Exists(Path.Combine(folder,"race-go"))&&DateTime.UtcNow<deadline)Thread.Sleep(25);Check(File.Exists(Path.Combine(folder,"race-go")),"Concurrent history start barrier timed out.");for(int i=0;i<30;i++)Advanced.SaveTo(Synthetic(offset+i),racePath);
+    }else if(mode=="preferences-write"){
+     string pref=Path.Combine(folder,"test-preferences.json");Advanced.SaveAutoSaveHistoryTo(true,pref);Check(Advanced.LoadAutoSaveHistoryFrom(pref),"Enabled auto-save preference was not persisted.");note("PASS: automatic history preference enabled and saved");
+    }else if(mode=="preferences-read"){
+     string pref=Path.Combine(folder,"test-preferences.json");Check(Advanced.LoadAutoSaveHistoryFrom(pref),"Enabled auto-save preference did not survive process restart.");Advanced.SaveAutoSaveHistoryTo(false,pref);note("PASS: enabled history preference reloaded in a separate process and disabled state saved");
+    }else if(mode=="preferences-off-read"){
+     Check(!Advanced.LoadAutoSaveHistoryFrom(Path.Combine(folder,"test-preferences.json")),"Disabled auto-save preference did not survive process restart.");note("PASS: disabled history preference reloaded in a separate process");
+    }else if(mode=="corrupt-history"){
+     string invalid=Path.Combine(folder,"invalid-history.json");string invalidText="[{ invalid json";File.WriteAllText(invalid,invalidText);Check(LoadFails(invalid)&&File.ReadAllText(invalid)==invalidText,"Malformed history was not safely rejected or was modified.");
+     string oversized=Path.Combine(folder,"oversized-history.json");File.WriteAllText(oversized,new string('x',1024*1024+1));Check(LoadFails(oversized)&&new FileInfo(oversized).Length==1024*1024+1,"Oversized history was not safely rejected.");
+     string pref=Path.Combine(folder,"corrupt-preferences.json");File.WriteAllText(pref,"not-json");Check(!Advanced.LoadAutoSaveHistoryFrom(pref),"Corrupt preference did not fail closed.");
+     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};Advanced.HistoryPathOverride=invalid;Advanced.PreferencesPathOverride=Path.Combine(folder,"empty-preferences.json");var window=new MainWindow();window.Show();window.UpdateLayout();Check(window.TestHistoryStatus().StartsWith("History unavailable:",StringComparison.Ordinal),"Corrupt history did not show a clear UI error.");window.Close();app.Shutdown();Advanced.HistoryPathOverride=null;Advanced.PreferencesPathOverride=null;
+     note("PASS: malformed/oversized history is preserved and rejected; corrupt settings default off; GUI remains available with a clear history error");
+    }else if(mode=="layout-simulated"){
+     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};var window=new MainWindow();window.Show();window.UpdateLayout();var synthetic=SyntheticReport();window.TestDisplay(synthetic);foreach(var scale in new[]{1.0,1.25,1.5,2.0})note(window.TestLayoutAtScale(scale));synthetic.IsElevated=true;window.TestDisplay(synthetic,true);Check(window.TestReportStatus.StartsWith("Scan complete — Elevated",StringComparison.Ordinal),"Elevated completion status was not displayed.");synthetic.IsElevated=false;window.TestDisplay(synthetic,true);Check(window.TestReportStatus.StartsWith("Scan complete — Standard user",StringComparison.Ordinal),"Standard-user completion status was not displayed.");note("PASS: synthetic scan-status binding distinguished elevated and standard-user reports; no real scan was represented.");window.Close();app.Shutdown();
+    }else if(mode=="pdf-fixture"){
+     TestSavedSyntheticPdf(folder,note);
     }else if(mode=="ui"){
-     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
-     var window=new MainWindow();
-     window.Show();window.UpdateLayout();
-     var r=new Report{Days=30};
-     r.Sections["Hardware and system event timeline"]=new List<Dictionary<string,object>>{new Dictionary<string,object>{{"Provider","Microsoft-Windows-WHEA-Logger"},{"Id",19},{"Message","A corrected hardware error has occurred.\nReported by component: Processor Core\nError Type: Internal parity error\nProcessor APIC ID: 5"},{"Time","2025-01-01T00:00:00"}}};
-     r.OverallAssessment=Assessment.Build(r);
-     window.TestDisplay(r);window.UpdateLayout();
-     window.Close();app.Shutdown();
-     note("PASS: WPF window startup, synthetic report binding, overview rendering and close");
+     string historyPath=Path.Combine(folder,"ui-history.json"),preferencesPath=Path.Combine(folder,"ui-preferences.json");Advanced.HistoryPathOverride=historyPath;Advanced.PreferencesPathOverride=preferencesPath;Advanced.SaveAutoSaveHistoryTo(true,preferencesPath);
+     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};var window=new MainWindow();window.Show();window.UpdateLayout();Check(window.TestAutoSaveEnabled(),"History auto-save preference did not initialize from saved settings.");window.TestStartMonitoring();Check(window.TestMonitorActive(),"Monitoring timer did not start.");window.TestStopMonitoring();Check(!window.TestMonitorActive()&&window.TestMonitorCancellationRequested(),"Stopping monitor did not cancel its active sampling token.");window.TestStartMonitoring();
+     var r=new Report{Days=30};r.Sections["Hardware and system event timeline"]=new List<Dictionary<string,object>>{new Dictionary<string,object>{{"Provider","Microsoft-Windows-WHEA-Logger"},{"Id",19},{"Message","A corrected hardware error has occurred.\nReported by component: Processor Core\nError Type: Internal parity error\nProcessor APIC ID: 5"},{"Time","2025-01-01T00:00:00"}}};r.OverallAssessment=Assessment.Build(r);window.TestDisplay(r);window.TestAutoSaveReport(r);Check(Advanced.LoadFrom(historyPath).Count==1,"Enabled UI auto-save did not persist a summary.");window.TestSetAutoSave(false);Check(!Advanced.LoadAutoSaveHistoryFrom(preferencesPath),"UI did not persist disabling auto-save.");var later=SyntheticReport();later.ScanTime="2031-01-01T00:00:00Z";window.TestAutoSaveReport(later);Check(Advanced.LoadFrom(historyPath).Count==1,"Disabled auto-save wrote a new summary.");window.UpdateLayout();window.Close();Check(!window.TestMonitorActive()&&window.TestMonitorCancellationRequested(),"Closing the window did not stop monitoring.");app.Shutdown();Advanced.HistoryPathOverride=null;Advanced.PreferencesPathOverride=null;
+     note("PASS: WPF startup, synthetic report binding, automatic history setting reload/save, and close");
+    }else if(mode=="html-fixture"){
+     var html=Advanced.Html(SyntheticReport(),"Synthetic evidence only: <script>alert('fixture')</script>");Check(html.Contains("Synthetic HTML QA fixture")&&html.Contains("<details><summary>Full raw evidence — sensitive</summary>")&&!html.Contains("<script")&&html.Contains("&lt;script&gt;"),"Synthetic browser fixture failed HTML encoding/safety checks.");File.WriteAllText(Path.Combine(folder,"edge-print-fixture.html"),html,new System.Text.UTF8Encoding(false));note("PASS: synthetic HTML fixture written for Edge and print-preview validation");
+    }else if(mode=="cancel-early"||mode=="cancel-late"){
+     string stage=mode=="cancel-early"?"System inventory":"Crash dump inventory";using(var source=new CancellationTokenSource()){var progress=new CancelAtStage(source,stage);bool cancelled=false;try{Engine.Scan(1,progress,source.Token);}catch(OperationCanceledException){cancelled=true;}Check(progress.Triggered&&cancelled,"Scan did not stop at the requested "+mode+" checkpoint.");note("PASS: read-only scan cancellation at "+mode+" checkpoint");}
+    }else if(mode=="ai-unavailable"){
+     if(LocalOllamaListening())note("SKIP: local Ollama endpoint is active; no test payload was sent.");else{Exception failure=null;try{Advanced.LocalAI("syshealth-phase2-test-model","Synthetic QA summary; no machine data.").GetAwaiter().GetResult();}catch(HttpRequestException ex){failure=ex;}catch(TaskCanceledException ex){failure=ex;}Check(failure!=null,"Local AI succeeded without a detected Ollama endpoint.");Check(Advanced.LocalAIError(failure).StartsWith("Local AI request failed:",StringComparison.Ordinal),"Unavailable Ollama error text missing.");note("PASS: unavailable Ollama path reports a local-service error using synthetic input");}
+    }else if(mode=="ai-protocol"){
+     TestLocalAIProtocol(note);
     }else if(mode=="scan"){
-     var r=Engine.Scan(1,new Progress<string>(),CancellationToken.None);
-     Check(r.OverallAssessment!=null&&r.Sections.ContainsKey("System inventory")&&r.Sections.ContainsKey("BIOS and firmware"),"Live runner scan did not complete");
-     Check(r.Sections["System inventory"].Any(x=>x.ContainsKey("Class")),"No system inventory captured");
-     note("PASS: live diagnostic scan on Windows CI runner, "+r.Sections.Count+" sections; provider access and hardware vary");
-     Check(Advanced.Share(r).Length>0&&Advanced.Html(r,"synthetic evidence").Contains("<details"),"Export generation failed");
-     note("PASS: real scan report generation (HTML and minimized text)");
-    }else throw new ArgumentException("Unknown test mode");
+     var r=Engine.Scan(1,new Progress<string>(),CancellationToken.None);Check(r.OverallAssessment!=null&&r.Sections.ContainsKey("System inventory")&&r.Sections.ContainsKey("BIOS and firmware"),"Live runner scan did not complete");Check(r.Sections["System inventory"].Any(x=>x.ContainsKey("Class")),"No system inventory captured");note("PASS: live Windows diagnostic scan, "+r.Sections.Count+" sections; provider access and hardware vary");
+     var html=Advanced.Html(r,"synthetic evidence");var share=Advanced.Share(r);Check(share.Length>0&&html.Contains("<details")&&html.Contains("default-src 'none'")&&html.Contains("<details><summary>Full raw evidence — sensitive</summary>")&&!html.Contains("<script"),"Export generation or HTML safety failed");var htmlPath=Path.Combine(folder,"test-report.html");File.WriteAllText(htmlPath,html);Check(File.ReadAllText(htmlPath)==html,"Interactive HTML export persistence failed");note("PASS: real scan report generation (HTML and minimized text)");
+    }else throw new ArgumentException("Unknown integration test mode");
     return 0;
    }catch(Exception ex){try{File.AppendAllText(log,"FAIL: "+ex+Environment.NewLine);}catch{}return 1;}
   }

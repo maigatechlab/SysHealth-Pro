@@ -10,7 +10,7 @@
     <DefineConstants Condition="'$(StoreBuild)' == 'true'">$(DefineConstants);STORE_BUILD</DefineConstants>
     <AssemblyName>SysHealthPro</AssemblyName>
     <RootNamespace>SysHealthPro</RootNamespace>
-    <Version>3.0.0</Version>
+    <Version>3.1.0-beta</Version>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <ItemGroup>

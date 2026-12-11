@@ -1,12 +1,5 @@
 name: Community MSIX build
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'packaging/**'
-      - 'tests/**'
-      - '.github/workflows/store-package.yml'
   workflow_dispatch:
     inputs:
       identity_name:
@@ -23,7 +16,7 @@ on:
         type: string
       package_version:
         description: Four-part package version ending in .0
-        default: 3.0.0.0
+        default: 3.1.0.0
         type: string
 
 permissions:
@@ -58,7 +51,7 @@ jobs:
           New-Item -ItemType Directory -Path $dir | Out-Null
           $log = Join-Path $dir 'integration-results.txt'
           try {
-            foreach ($mode in @('write','read','ui','scan')) {
+            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','ai-unavailable','ai-protocol','ui','scan')) {
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
               if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Integration test timed out: $mode" }
               if (Test-Path $log) { Get-Content $log }
@@ -80,7 +73,7 @@ jobs:
           IDENTITY_NAME: ${{ inputs.identity_name || 'MaigaTechLab.SysHealthPro' }}
           PUBLISHER: ${{ inputs.publisher || 'CN=MaigaTechLab' }}
           PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'MaigaTechLab' }}
-          PACKAGE_VERSION: ${{ inputs.package_version || '3.0.0.0' }}
+          PACKAGE_VERSION: ${{ inputs.package_version || '3.1.0.0' }}
         run: |
           & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Release/net48 -OutputDirectory store-artifacts -IdentityName $env:IDENTITY_NAME -Publisher $env:PUBLISHER -PublisherDisplayName $env:PUBLISHER_DISPLAY_NAME -Version $env:PACKAGE_VERSION
       - uses: actions/upload-artifact@v4

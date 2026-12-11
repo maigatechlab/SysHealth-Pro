@@ -12,6 +12,12 @@ on:
       - 'tests/**'
       - '.github/workflows/windows-build.yml'
   workflow_dispatch:
+    inputs:
+      publish_beta:
+        description: Create a prerelease from a reviewed beta tag (requires the beta-release-approval environment)
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -46,7 +52,7 @@ jobs:
           New-Item -ItemType Directory -Path $dir | Out-Null
           $log = Join-Path $dir 'integration-results.txt'
           try {
-            foreach ($mode in @('write','read','ui','scan')) {
+            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','ai-unavailable','ai-protocol','ui','scan')) {
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
               if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Integration test timed out: $mode" }
               if (Test-Path $log) { Get-Content $log }
@@ -81,8 +87,9 @@ jobs:
 
   preview-release:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish_beta == true && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    environment: beta-release-approval
     permissions:
       contents: write
     steps:
@@ -94,8 +101,13 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
         run: |
-          tag=v3.0.0-alpha
+          tag="$TAG_NAME"
+          if [[ ! "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+-beta(\.[0-9]+)?$ ]]; then
+            echo "Refusing release: dispatch must target a vX.Y.Z-beta tag."
+            exit 1
+          fi
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Preview already exists. Leaving its files unchanged."
             exit 0
@@ -104,5 +116,5 @@ jobs:
           sha256sum SysHealthPro-windows-x64-UNSIGNED-preview.zip > SHA256SUMS.txt
           gh release create "$tag" SysHealthPro-windows-x64-UNSIGNED-preview.zip SHA256SUMS.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "SysHealth Pro 3.0.0 alpha — unsigned development preview" \
-            --notes "Windows compilation and synthetic CHKDSK parser, assessment and advanced helper checks passed. This is an unsigned administrator-edition development preview, not a production or Microsoft Store release. Live hardware, full UI, trusted signing and Smart App Control compatibility remain unverified. Do not weaken Windows security protections to run it. The Community MSIX package is prepared separately for Store submission."
+            --title "SysHealth Pro ${tag#v} — unsigned beta preview" \
+            --notes "This unsigned beta preview was published only after an explicit workflow dispatch targeting a beta tag and approval through the beta-release-approval environment. It is not a production or Microsoft Store release. Review the repository CHANGELOG.md and TEST-RESULTS.md for edition-specific readiness and validation limits. Do not weaken Windows security protections to run it."
