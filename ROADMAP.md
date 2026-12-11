@@ -41,7 +41,9 @@ The Community GUI and live read-only scans were exercised on one Windows system.
 - [x] Add simulated WPF layout coverage for 100%, 125%, 150%, and 200%, without changing Windows display configuration.
 - [x] Generate a synthetic saved PDF, check its structure, and visually review both pages after correcting a split finding card.
 - [x] Label optional WinDbg and Ollama integrations experimental and improve provider reporting, including unavailable SSD temperature/counters and successful counter reads.
-- [x] Remove automatic beta publication from development pushes; require manual beta-tag dispatch through the protected approval environment.
+- [x] Disable beta publication entirely in the candidate workflow; enable development and PR CI for both editions.
+- [ ] Verify the expanded 17-mode CI suite, including lossless concurrent writes and explicit optional skips.
+- [ ] Restore release publication only in a separate reviewed change after approval controls are verified.
 - [ ] Verify the operator's completed elevated scan from cropped title/status evidence.
 - [ ] Run layout checks on actual Windows DPI scales when available.
 - [ ] Configure and verify required reviewers for the `beta-release-approval` environment.

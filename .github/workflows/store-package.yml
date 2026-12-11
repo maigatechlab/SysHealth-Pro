@@ -1,5 +1,19 @@
 name: Community MSIX build
 on:
+  push:
+    branches: [main, 'develop/**']
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'packaging/**'
+      - '.github/workflows/store-package.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'packaging/**'
+      - '.github/workflows/store-package.yml'
   workflow_dispatch:
     inputs:
       identity_name:
@@ -50,15 +64,42 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP ('syshealth-test-' + [guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Path $dir | Out-Null
           $log = Join-Path $dir 'integration-results.txt'
+          $passed = @()
+          $skipped = @()
+          $failed = @()
           try {
-            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','ai-unavailable','ai-protocol','ui','scan')) {
+            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','ai-unavailable','ai-protocol','ui','scan')) {
+              $before = 0
+              if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
-              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Integration test timed out: $mode" }
-              if (Test-Path $log) { Get-Content $log }
-              if ($p.ExitCode -ne 0) { throw "Integration test failed: $mode ($($p.ExitCode))" }
+              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; $failed += $mode; throw "Integration test timed out: $mode" }
+              $newLines = @()
+              if (Test-Path $log) { $newLines = @(Get-Content -LiteralPath $log | Select-Object -Skip $before) }
+              $newLines | Write-Output
+              if ($p.ExitCode -ne 0) { $failed += $mode; throw "Integration test failed: $mode ($($p.ExitCode))" }
+              if ($newLines -match '^SKIP:') {
+                if ($mode -notin @('pdf-fixture','ai-unavailable') -or ($newLines -match '^PASS:')) { $failed += $mode; throw "Unexpected or ambiguous skip: $mode" }
+                $skipped += $mode
+                Write-Warning "SKIPPED (not passed): $mode"
+              } elseif ($newLines -match '^PASS:') {
+                $passed += $mode
+              } else {
+                $failed += $mode
+                throw "No explicit PASS or SKIP result for $mode"
+              }
             }
           } finally {
+            $summary = @(
+              '### Integration mode results'
+              "Passed ($($passed.Count)): $($passed -join ', ')"
+              "Skipped ($($skipped.Count)): $($skipped -join ', ')"
+              "Failed ($($failed.Count)): $($failed -join ', ')"
+              'A skipped optional mode is not a successful runtime test. Other modes may be unexecuted after a failure.'
+            )
+            $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            $summary | Write-Output
             if (Test-Path $log) { Copy-Item $log integration-results.txt }
+            $summary | Add-Content -Path integration-results.txt
             Remove-Item -LiteralPath $dir -Recurse -Force
           }
       - uses: actions/upload-artifact@v4

@@ -2,7 +2,7 @@
 
 ## Proposed v3.1.0-beta — unreleased
 
-This is a draft release summary. No version tag, package, commit, or GitHub release has been created.
+This is an unreleased development candidate. Source commits are preserved on the development branch; no beta tag or public beta release has been created.
 
 ### Candidate changes
 
@@ -19,7 +19,8 @@ This is a draft release summary. No version tag, package, commit, or GitHub rele
 - Treat a missing optional SSD `CounterError` field as the normal success case and cover it with a regression check.
 - Keep LocalAI fixed to the loopback endpoint with proxying and redirects disabled; exercise request behavior with a synthetic protocol handler.
 - Add WPF layout simulation at 100%, 125%, 150%, and 200% plus a synthetic Edge PDF save check. Simulated scaling does not alter or measure Windows display DPI.
-- Require a manually dispatched workflow on a beta tag and the `beta-release-approval` environment before creating a beta release; development pushes only build unsigned artifacts.
+- Automatically build and test both editions on development pushes and pull requests. CI reports passed and skipped modes separately; the added lossless race test verifies every expected write below the retention limit.
+- Disable beta publication in the candidate workflow until a separate reviewed change restores it with verified approval controls. Workflows only produce development artifacts.
 - Add regression checks for WHEA/APIC grouping, WER deduplication, storage severity, missing providers, cancellation checkpoints, HTML encoding, CSV formula injection, local AI unavailability, corrupted history, and concurrent history writes.
 
 ### QA disposition

@@ -136,3 +136,7 @@ The proposed v3.1.0-beta is **not ready for public beta recommendation**. The ma
 ### Release disposition
 
 No commit, tag, or push was created. The beta candidate remains unreleased and is **not ready for public release recommendation** while elevated-scan evidence, actual Windows DPI validation, trusted distribution validation, and broader independent testing remain open. The synthetic PDF pagination defect was confirmed and corrected in the candidate source.
+
+## GitHub review follow-up — candidate CI (not a new local test run)
+
+The preceding phase entries describe historical local runs before the development branch was pushed. The candidate is now preserved on GitHub. The new lossless two-writer regression checks all 40 expected records below the 50-entry cap; the existing capped test now checks expected membership, mandatory recent entries and per-writer order. Both workflows run 17 modes and distinguish optional skips from passes. These changes have not yet been executed in this review. Beta publication is disabled in the candidate workflow because the environment reviewer configuration could not be independently verified; re-enabling publication requires a separate reviewed change. No merge or beta release is authorized by this follow-up.

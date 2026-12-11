@@ -41,6 +41,33 @@ namespace SysHealthPro {
   static Report SyntheticReport(){var r=new Report{Computer="Synthetic QA fixture",ScanTime="2030-01-02T12:00:00Z",Days=7,OverallAssessment=new Assessment{Status="Synthetic HTML QA fixture",Explanation="Synthetic content for browser and print layout checks; not a diagnostic result."}};for(int i=1;i<=8;i++)r.OverallAssessment.Metrics.Add(new Metric{Label="Synthetic metric "+i,Value=(i*10)+" units",Note="Fixture note "+i+"; not collected from this computer."});for(int i=1;i<=3;i++)r.OverallAssessment.Priorities.Add(new Finding{Area="Synthetic area "+i,Severity=i==1?"Warning":"Info",Evidence="Fixture evidence "+i,Action="Fixture next step "+i});return r;}
   static string FindEdge(){var roots=new[]{Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)};foreach(var root in roots){if(string.IsNullOrWhiteSpace(root))continue;var candidate=Path.Combine(root,"Microsoft","Edge","Application","msedge.exe");if(File.Exists(candidate))return candidate;}return null;}
   static void TestSavedSyntheticPdf(string folder,Action<string> note){string edge=FindEdge();if(edge==null){note("SKIP: Microsoft Edge is unavailable; synthetic PDF was not generated and no dependency was installed.");return;}string htmlPath=Path.Combine(folder,"synthetic-report.html"),pdfPath=Path.Combine(folder,"synthetic-report.pdf"),profile=Path.Combine(folder,"edge-synthetic-profile");var html=Advanced.Html(SyntheticReport(),"Synthetic evidence only; not collected from a computer.");Check(html.Contains("Synthetic HTML QA fixture")&&html.Contains("<details><summary>Full raw evidence — sensitive</summary>")&&html.Contains("break-inside:avoid;page-break-inside:avoid"),"Synthetic PDF input did not contain the expected report layout and print-break protection.");File.WriteAllText(htmlPath,html,new System.Text.UTF8Encoding(false));string uri=new Uri(htmlPath).AbsoluteUri;string args="--headless --disable-gpu --disable-background-networking --disable-sync --disable-extensions --no-first-run --no-default-browser-check --user-data-dir=\""+profile+"\" --print-to-pdf=\""+pdfPath+"\" \""+uri+"\"";using(var process=Process.Start(new ProcessStartInfo(edge,args){UseShellExecute=false,CreateNoWindow=true})){Check(process!=null,"Could not start the existing Microsoft Edge PDF renderer.");if(!process.WaitForExit(60000)){try{process.Kill();}catch{}throw new Exception("Synthetic PDF rendering timed out.");}Check(process.ExitCode==0,"Existing Edge renderer failed to save the synthetic PDF.");}Check(File.Exists(pdfPath)&&new FileInfo(pdfPath).Length>1000,"Saved synthetic PDF is missing or empty.");var pdf=File.ReadAllBytes(pdfPath);string signature=Encoding.ASCII.GetString(pdf,0,Math.Min(pdf.Length,8));string text=Encoding.ASCII.GetString(pdf);Check(signature.StartsWith("%PDF-",StringComparison.Ordinal)&&text.TrimEnd().EndsWith("%%EOF",StringComparison.Ordinal),"Saved synthetic PDF signature or EOF marker is invalid.");int pages=Regex.Matches(text,@"/Type\s*/Page\b").Count;Check(pages>0,"Saved synthetic PDF contains no page objects.");note("PASS: synthetic-only HTML report was saved as PDF; signature, EOF marker and "+pages+" page object(s) verified. Print-break protection is present; visual review is run separately.");}
+  static void RunHistoryRace(string folder,string log,int writesPerWorker,Action<string> note){
+   string raceFolder=Path.Combine(folder,"race-"+writesPerWorker);Directory.CreateDirectory(raceFolder);
+   string racePath=Path.Combine(raceFolder,"concurrent-history.json");Check(!File.Exists(racePath),"Expected fresh race fixture");
+   int[] offsets={1000,2000};
+   using(var first=StartWorker("race-worker-1000-"+writesPerWorker,raceFolder,log))
+   using(var second=StartWorker("race-worker-2000-"+writesPerWorker,raceFolder,log)){
+    var ready=offsets.Select(x=>Path.Combine(raceFolder,"race-ready-"+x)).ToArray();
+    var deadline=DateTime.UtcNow.AddSeconds(30);
+    while(!ready.All(File.Exists)&&DateTime.UtcNow<deadline)Thread.Sleep(25);
+    Check(ready.All(File.Exists),"Concurrent history workers did not reach the start barrier.");
+    File.WriteAllText(Path.Combine(raceFolder,"race-go"),"go");
+    WaitWorker(first);WaitWorker(second);
+   }
+   var h=Advanced.LoadFrom(racePath);var actual=h.Select(x=>x.Time).ToList();
+   var expected=offsets.SelectMany(offset=>Enumerable.Range(offset,writesPerWorker)).ToDictionary(i=>Synthetic(i).Time,i=>i);
+   int expectedCount=Math.Min(50,expected.Count);
+   Check(actual.Count==expectedCount&&actual.Distinct().Count()==expectedCount&&actual.All(expected.ContainsKey),"Concurrent writes lost, duplicated, or introduced history entries.");
+   foreach(var entry in h)Check(entry.Metrics["WHEA records"]==expected[entry.Time].ToString(),"Concurrent history record metric corrupted.");
+   if(expected.Count<=50)Check(new HashSet<string>(actual).SetEquals(expected.Keys),"Concurrent writes below the retention cap lost an expected record.");
+   else {
+    int maxEvicted=expected.Count-50;
+    foreach(int offset in offsets)foreach(int i in Enumerable.Range(offset+maxEvicted,writesPerWorker-maxEvicted))Check(actual.Contains(Synthetic(i).Time),"Recent history entry missing beyond the maximum possible eviction.");
+   }
+   foreach(int offset in offsets){var order=actual.Select(t=>expected[t]).Where(i=>i>=offset&&i<offset+writesPerWorker).ToList();Check(order.SequenceEqual(order.OrderByDescending(i=>i)),"Per-writer newest-first order violated.");}
+   Check(!Directory.GetFiles(raceFolder,"*.tmp").Any(),"Concurrent write temporary file leaked.");
+   note(expected.Count<=50?"PASS: all "+expected.Count+" expected concurrent writes persisted below the retention cap":"PASS: concurrent retention preserved 50 unique expected records, mandatory recent records and per-writer order");
+  }
   public static int Run(string[] args){
    if(args.Length!=4)return 2;
    string mode=args[1],folder=Path.GetFullPath(args[2]),log=Path.GetFullPath(args[3]);
@@ -55,9 +82,11 @@ namespace SysHealthPro {
      var changed=Synthetic(54);changed.Days=7;Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Coverage guard failed");changed=Synthetic(54);changed.Elevated=false;Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Privilege guard failed");changed=Synthetic(54);changed.Limited=true;Check(Advanced.Compare(h.Last(),changed).Contains("deltas suppressed"),"Cap guard failed");
      File.Delete(path);Check(Advanced.LoadFrom(path).Count==0,"Deletion failed");note("PASS: cross-process reload, 50-entry retention, deduplication, comparison and coverage guards");
     }else if(mode=="race"){
-     string racePath=Path.Combine(folder,"concurrent-history.json");Check(!File.Exists(racePath),"Expected fresh race fixture");using(var first=StartWorker("race-worker-1000",folder,log))using(var second=StartWorker("race-worker-2000",folder,log)){var ready=new[]{Path.Combine(folder,"race-ready-1000"),Path.Combine(folder,"race-ready-2000")};var deadline=DateTime.UtcNow.AddSeconds(30);while(!ready.All(File.Exists)&&DateTime.UtcNow<deadline)Thread.Sleep(25);Check(ready.All(File.Exists),"Concurrent history workers did not reach the start barrier.");File.WriteAllText(Path.Combine(folder,"race-go"),"go");WaitWorker(first);WaitWorker(second);}var h=Advanced.LoadFrom(racePath);Check(h.Count==50&&h.Select(x=>x.Time).Distinct().Count()==50,"Concurrent writes lost or corrupted history entries.");Check(!Directory.GetFiles(folder,"*.tmp").Any(),"Concurrent write temporary file leaked.");note("PASS: two application processes wrote history concurrently; JSON remains valid with 50 unique snapshots");
+     RunHistoryRace(folder,log,30,note);
+    }else if(mode=="race-lossless"){
+     RunHistoryRace(folder,log,20,note);
     }else if(mode.StartsWith("race-worker-",StringComparison.Ordinal)){
-     int offset=int.Parse(mode.Substring("race-worker-".Length));string racePath=Path.Combine(folder,"concurrent-history.json");File.WriteAllText(Path.Combine(folder,"race-ready-"+offset),"ready");var deadline=DateTime.UtcNow.AddSeconds(30);while(!File.Exists(Path.Combine(folder,"race-go"))&&DateTime.UtcNow<deadline)Thread.Sleep(25);Check(File.Exists(Path.Combine(folder,"race-go")),"Concurrent history start barrier timed out.");for(int i=0;i<30;i++)Advanced.SaveTo(Synthetic(offset+i),racePath);
+     var parts=mode.Substring("race-worker-".Length).Split('-');Check(parts.Length==2,"Invalid race worker arguments.");int offset=int.Parse(parts[0]),count=int.Parse(parts[1]);Check((offset==1000||offset==2000)&&(count==20||count==30),"Unexpected race worker parameters.");string racePath=Path.Combine(folder,"concurrent-history.json");File.WriteAllText(Path.Combine(folder,"race-ready-"+offset),"ready");var deadline=DateTime.UtcNow.AddSeconds(30);while(!File.Exists(Path.Combine(folder,"race-go"))&&DateTime.UtcNow<deadline)Thread.Sleep(25);Check(File.Exists(Path.Combine(folder,"race-go")),"Concurrent history start barrier timed out.");for(int i=0;i<count;i++)Advanced.SaveTo(Synthetic(offset+i),racePath);
     }else if(mode=="preferences-write"){
      string pref=Path.Combine(folder,"test-preferences.json");Advanced.SaveAutoSaveHistoryTo(true,pref);Check(Advanced.LoadAutoSaveHistoryFrom(pref),"Enabled auto-save preference was not persisted.");note("PASS: automatic history preference enabled and saved");
     }else if(mode=="preferences-read"){
