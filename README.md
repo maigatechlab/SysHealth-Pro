@@ -1,73 +1,63 @@
+<p align="center"><img src="store-assets/branding/SysHealth-Pro-Horizontal.svg" alt="SysHealth Pro — Windows system diagnostics by Maiga Tech Lab" width="760"></p>
+
 # SysHealth Pro
 
-[![Windows build and parser tests](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml/badge.svg)](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml)
+**Free, open-source Windows diagnostics. Diagnose. Monitor. Understand.**
 
-**A security-conscious Windows diagnostic and troubleshooting application by MaigaTechLab.**
+[![Community CI](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/store-package.yml/badge.svg?branch=develop%2Fv3.1-beta)](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/store-package.yml) [![Windows CI](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml/badge.svg?branch=develop%2Fv3.1-beta)](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml)
 
-SysHealth Pro is an AI-assisted engineering portfolio project inspired by a real Windows file-system repair incident. Its goal is to consolidate repetitive IT support checks into one evidence-based, read-only workflow.
+[Microsoft Store (private beta)](https://apps.microsoft.com/detail/restricted/9N4P266F8CQC) · [User guide (source)](docs/guide.html) · [Privacy](docs/PRIVACY.md) · [Report an issue](https://github.com/maigatechlab/SysHealth-Pro/issues)
 
-## Status
+## Availability
 
-**Development preview — not production-ready.** The proposed v3.1.0-beta builds both x64 editions with zero warnings and errors; the Community self-test and 16 integration modes pass on one Windows system. The synthetic saved PDF was visually reviewed after a pagination fix. Simulated WPF layouts passed at 100%, 125%, 150%, and 200%, but those checks do not measure actual Windows DPI rendering. The operator reports a completed elevated scan on the earlier build and is rerunning the final binary; independent UI evidence is pending. These results do not establish broad hardware compatibility, data integrity, signing trust, or Smart App Control acceptance. See [TEST-RESULTS.md](TEST-RESULTS.md) and the proposed, unreleased [v3.1.0-beta summary](CHANGELOG.md).
+Community **3.1.2** (MSIX **3.1.2.0**) passed Microsoft Store certification and is distributed to the authorized private audience. The operator reported the updated title bar icon and 3.1.2 version on their laptop. Public worldwide access is not yet enabled. Store ID: `9N4P266F8CQC`.
 
-## Diagnostic modules
+Professional **3.1.0-beta** remains an unsigned development preview. It requests administrator elevation, retains experimental Ollama functionality, and is not distributed through the Store.
 
-| Area | Evidence collected |
+The current implementation is on `develop/v3.1-beta`; the draft PR remains unmerged. GitHub release tags and the default branch are not yet aligned with the Store package. CI artifacts are unsigned development files; never disable Windows security to run them.
+
+## Features
+
+| Area | Evidence and tools |
 | --- | --- |
-| Storage | Physical disks, provider health, available SSD reliability counters |
-| File system | NTFS dirty bit, historical Wininit / CHKDSK reports and selected parsed findings |
-| Hardware | CPU, RAM, OS, device inventory, WHEA events |
-| GPU & display | Adapter and driver details; selected display and GPU error events |
-| Crashes & stability | System events, WER reports, dump-file inventory |
-| App security | Selected Code Integrity and AppLocker events |
-| Reporting | Findings, raw evidence, session history, HTML/JSON/TXT/CSV export |
+| Hardware | CPU, GPU, RAM, BIOS, battery and device inventory |
+| Storage | Physical disk health, available SSD counters, NTFS and historical CHKDSK evidence |
+| Stability | WHEA, bugchecks, WER Report ID deduplication, unexpected restarts and selected display events |
+| Assessment | Deterministic evidence-based priorities, unknown-data handling and troubleshooting |
+| Monitoring | Live CPU/RAM and available SSD temperature |
+| History | Opt-in local summaries, retention and baseline comparison |
+| Reports | HTML, JSON, text, CSV and privacy-minimized summaries |
+| Updates | Optional Windows Update search, manual OEM links |
+| WinDbg | Experimental manual debugger workflow; no bundled debugger or automatic dump analysis |
 
-No automatic repair, driver changes, registry changes, telemetry, cloud AI, or external AI inference is implemented. Analysis uses deterministic rules; optional local AI is available in the Professional edition only, after consent and targets the fixed loopback Ollama endpoint. Request protocol and failure handling have synthetic regression coverage, but Ollama installation, model generation, and output quality were not validated in this QA run.
+## Edition boundary
 
-## Preview builds
+Community is a standard-user nine-tab build with no generative AI client or UI. Professional adds an experimental local Ollama tab and administrator-oriented diagnostic access. No real model inference or final elevated scan on physical hardware has been independently verified.
 
-Visit [Actions](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml) and open a successful run to find its unsigned preview artifact. GitHub may require sign-in to download artifacts; artifacts expire. They are for development validation only, not trusted-signed public releases. If Windows blocks a preview, do not disable security controls; a trusted-signed build remains a release requirement.
+Core processing is local. No telemetry, automatic repairs, driver installation or automatic diagnostic uploads. Historical events are not root-cause diagnoses. Missing counters are unknown; storage health is not proof of integrity. RAM integrity and stress tests are not performed. CHKDSK parsing expects English output.
+
+## Validation
+
+The 3.1.2 candidate commit [c9163f1](https://github.com/maigatechlab/SysHealth-Pro/commit/c9163f1f1199ad0c07caf577ecf1a10ec96c119f) passed all four GitHub Actions workflows. Community: 16 modes passed, one simulated-layout mode skipped, zero failed. Professional: 18 passed, one skipped, zero failed. Both builds compiled with zero warnings and errors. The Store package manifest, edition boundary and embedded seven-size window icon were checked. Actual Windows DPI coverage, broader hardware coverage and independent installed-package signature verification remain open.
+
+See [QA results](TEST-RESULTS.md), [changelog](CHANGELOG.md) and [roadmap](ROADMAP.md).
 
 ## Build from source
 
-Developers can use Visual Studio or MSBuild with .NET desktop development, .NET Framework 4.8 targeting pack and Windows SDK. From the repository root:
+Use Visual Studio/MSBuild, .NET desktop development, .NET Framework 4.8 targeting pack and Windows SDK.
 
-    msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64
+```powershell
+msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true
+```
 
-Expected output: `src/bin/Release/net48/SysHealthPro.exe`.
+Omit `StoreBuild=true` for Professional. Build editions separately or clean between builds. Expected executable: `src/bin/Release/net48/SysHealthPro.exe`.
 
-The unattended parser tests return exit code 0 for success and nonzero for failure:
+CI runs the self-test and edition-specific integration modes. See [Community workflow](.github/workflows/store-package.yml) and [Professional workflow](.github/workflows/windows-build.yml).
 
-    src/bin/Release/net48/SysHealthPro.exe --self-test tests/chkdsk-fixture.txt
+## Support and contribution
 
-For a Windows GUI executable, use a process-waiting invocation (as in the CI workflow) to capture the exit code. The fixture is synthetic; do not upload personal logs or crash dumps.
-
-## Safe operation
-
-The application requests administrator elevation for diagnostic access. Back up important data independently. A clean NTFS dirty bit or zero reported bad sectors does not establish complete SSD health. Missing counters are unknown. Historical events do not establish root cause. CHKDSK parsing expects English output. Event queries are bounded, and dump files are inventoried, not analyzed.
-
-See [Security](SECURITY.md), [Privacy](docs/PRIVACY.md), [Case study](docs/CASE-STUDY.md), and [Roadmap](ROADMAP.md).
+See [Security](SECURITY.md), [Privacy](docs/PRIVACY.md), [Store packaging](docs/STORE.md), [case study](docs/CASE-STUDY.md) and [contribution guide](CONTRIBUTING.md). Report reproducible problems using sanitized evidence only. Do not commit raw reports, dumps, credentials or device identifiers.
 
 ## License
 
-MIT. Maintained by MaigaTechLab. Contributions and reproducible bug reports are welcome.
-
-## Community edition and Microsoft Store
-
-A standard-user edition and unsigned MSIX packaging workflow are available for development validation. See [Store preparation](docs/STORE.md) and [Community MSIX builds](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/store-package.yml). The default MSIX identity is registered to Maiga Tech Lab in Partner Center; the application is not yet available from the Microsoft Store. The existing administrator edition remains an unsigned preview.
-
-## v2.1 Advanced diagnostic dashboard
-
-The Overview tab presents a rule-based system assessment, evidence coverage, investigation priorities, firmware version, WHEA APIC and daily distributions, bugcheck labels and WER Report ID deduplication. Counts are captured records, not independent incidents. No health percentage, automatic repair, cloud AI or telemetry. Synthetic regression tests cover repeated parity records, duplicate WER identifiers, missing IDs and missing evidence. The unsigned preview still requires a suitable testing environment; Store certification is pending.
-
-## v3.0 advanced tools preview
-
-Adds opt-in persistent summary history (up to 50), baseline comparison, interactive offline HTML, allowlisted privacy-minimized sharing, session troubleshooting checklist, live CPU/RAM/available SSD temperature sampling, guided WinDbg import, optional Windows Update catalog query and optional loopback Ollama interpretation (Professional only). Manufacturer latest BIOS/driver/SSD checks remain manual via vendor support links. WinDbg and Ollama are labeled experimental, require separate installation, and fail gracefully when unavailable. No automatic repairs, updates or model downloads. See privacy policy for network and history details. A single-machine runtime test run is documented in [TEST-RESULTS.md](TEST-RESULTS.md); broad hardware validation and Store signing remain pending.
-
-### Candidate CI and release controls
-
-Both edition workflows run on relevant development-branch pushes and pull requests to main. The expanded 17-mode suite adds a lossless concurrent-history test; these new checks await independent CI results. Optional skipped modes are reported separately. Candidate workflows cannot publish a GitHub release; restoring publication requires a separate reviewed change after approval controls are verified.
-
-### Store edition feature boundary
-
-The Microsoft Store Community build (`StoreBuild=true`) compiles out the experimental generative AI integration, its HTTP client, UI, and AI-specific test modes. It retains nine diagnostic tabs, deterministic local assessment, optional Windows Update search, and the experimental manual WinDbg workflow. Professional retains the tenth Ollama tab and its protocol regression tests. Store candidate package version 3.1.1.0 supersedes the earlier 3.1.0.0 candidate. This is a development build, not a certified Store release.
+[MIT](LICENSE) · Maiga Tech Lab. Independent software; not affiliated with Microsoft.
