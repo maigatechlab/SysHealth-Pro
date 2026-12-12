@@ -34,8 +34,8 @@ namespace SysHealthPro {
    using(var cancel=new CancellationTokenSource()){var slow=new FakeHttpHandler(async token=>{await Task.Delay(Timeout.Infinite,token);return JsonResponse("{}");});var request=Advanced.LocalAIWithHandler("qwen3.5:4b","synthetic",cancel.Token,slow,TimeSpan.FromSeconds(5));cancel.CancelAfter(100);bool canceled=false;try{request.GetAwaiter().GetResult();}catch(OperationCanceledException){canceled=true;}Check(canceled&&cancel.IsCancellationRequested&&slow.RequestUri==new Uri("http://127.0.0.1:11434/api/generate"),"Local AI request cancellation failed.");}
    note("PASS: local AI request uses loopback, rejects malformed/missing responses, handles unavailable model, timeout and cancellation using synthetic input");
   }
-  static Snapshot Synthetic(int index){return new Snapshot{Time=new DateTime(2025,1,1).AddMinutes(index).ToString("o"),Days=30,Elevated=true,Status="Review recommended",Metrics=new Dictionary<string,string>{{"WHEA records",index.ToString()}}};}
 #endif
+  static Snapshot Synthetic(int index){return new Snapshot{Time=new DateTime(2025,1,1).AddMinutes(index).ToString("o"),Days=30,Elevated=true,Status="Review recommended",Metrics=new Dictionary<string,string>{{"WHEA records",index.ToString()}}};}
   static bool LoadFails(string path){try{Advanced.LoadFrom(path);return false;}catch{return true;}}
   static Process StartWorker(string mode,string folder,string log){
    string exe=Process.GetCurrentProcess().MainModule.FileName;string args="--integration-test "+mode+" \""+folder+"\" \""+log+"\"";
