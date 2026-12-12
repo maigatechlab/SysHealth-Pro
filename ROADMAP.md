@@ -55,3 +55,6 @@ The Community GUI and live read-only scans were exercised on one Windows system.
 - [x] Configure registered MSIX identity defaults and packaged-manifest verification.
 - [ ] Independently verify the updated CI and MSIX artifact.
 - [ ] Complete actual Windows DPI testing, Store listing assets, certification checks and signed installation validation.
+
+- [x] Separate experimental inference from the initial Store Community build at compile time.
+- [ ] Verify edition-specific CI and official-identity 3.1.1.0 package artifact, then revise Partner Center declarations and listing.

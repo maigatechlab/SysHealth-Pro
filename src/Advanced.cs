@@ -4,7 +4,9 @@ using System.Linq;
 using System.IO;
 using System.Text;
 using System.Net;
+#if !STORE_BUILD
 using System.Net.Http;
+#endif
 using System.Threading.Tasks;
 using System.Diagnostics;
 using System.Management;
@@ -71,6 +73,7 @@ namespace SysHealthPro {
    try{session=Activator.CreateInstance(Type.GetTypeFromProgID("Microsoft.Update.Session",true));dynamic s=session;searcher=s.CreateUpdateSearcher();dynamic q=searcher;q.Online=true;q.CanAutomaticallyUpgradeService=false;result=q.Search("IsInstalled=0 and IsHidden=0");dynamic r=result;updates=r.Updates;dynamic u=updates;int count=u.Count;var b=new StringBuilder("Windows Update result code: "+r.ResultCode+" (2=success; other codes may be incomplete).\nApplicable updates returned: "+count+"\n");for(int i=0;i<Math.Min(count,100);i++){object item=null;try{item=u.Item(i);dynamic d=item;b.AppendLine((string)d.Title);}finally{if(item!=null&&Marshal.IsComObject(item))Marshal.ReleaseComObject(item);}}if(count>100)b.AppendLine("Display capped at 100.");return b.AppendLine("No installation performed. Catalog results do not establish latest OEM firmware or driver versions.").ToString();}
    finally{foreach(var o in new[]{updates,result,searcher,session})if(o!=null&&Marshal.IsComObject(o))Marshal.ReleaseComObject(o);}
   }
+#if !STORE_BUILD
   const string LocalAIEndpoint="http://127.0.0.1:11434/api/generate";
   public static Task<string> LocalAI(string model,string summary){return LocalAI(model,summary,CancellationToken.None);}
   public static async Task<string> LocalAI(string model,string summary,CancellationToken cancellationToken){
@@ -85,6 +88,7 @@ namespace SysHealthPro {
    using(var body=new StringContent(payload,Encoding.UTF8,"application/json"))using(var response=await client.PostAsync(LocalAIEndpoint,body,cancellationToken)){response.EnsureSuccessStatusCode();var content=await response.Content.ReadAsStringAsync();cancellationToken.ThrowIfCancellationRequested();Dictionary<string,object> obj;try{obj=Json().Deserialize<Dictionary<string,object>>(content);}catch(Exception ex) when(ex is InvalidOperationException||ex is ArgumentException||ex is FormatException){throw new InvalidDataException("The local AI service returned malformed JSON.",ex);}object value;if(obj==null||!obj.TryGetValue("response",out value)||!(value is string)||string.IsNullOrWhiteSpace((string)value))throw new InvalidDataException("The local AI response did not contain usable text.");return (string)value;}
   }
   internal static string LocalAIError(Exception ex){if(ex is InvalidDataException)return "Local AI returned an invalid response: "+ex.Message;if(ex is HttpRequestException)return "Local AI request failed: verify Ollama is running and the selected local model is available.";if(ex is TaskCanceledException)return "Local AI request timed out. Verify Ollama is running and try again.";if(ex is OperationCanceledException)return "Local AI request was canceled.";if(ex is ArgumentException)return ex.Message;return "Local AI unavailable. Verify Ollama is running and the selected local model is available.";}
+#endif
   internal static string CpuLoadText(IEnumerable<int> values){var valid=(values??Enumerable.Empty<int>()).Where(x=>x>=0&&x<=100).ToList();return valid.Count==0?"Unknown / unavailable":Math.Round(valid.Average()).ToString("F0",CultureInfo.InvariantCulture)+"%";}
   internal static string RamUsageText(double? freeKB,double? totalKB){if(!freeKB.HasValue||!totalKB.HasValue||double.IsNaN(freeKB.Value)||double.IsNaN(totalKB.Value)||double.IsInfinity(freeKB.Value)||double.IsInfinity(totalKB.Value)||freeKB.Value<0||totalKB.Value<=0||freeKB.Value>totalKB.Value)return "Unknown / unavailable";double used=100*(1-freeKB.Value/totalKB.Value);return double.IsNaN(used)||double.IsInfinity(used)||used<0||used>100?"Unknown / unavailable":used.ToString("F1",CultureInfo.InvariantCulture)+"%";}
   internal static string TemperatureText(object value){double n;if(value==null||!double.TryParse(Convert.ToString(value,CultureInfo.InvariantCulture),NumberStyles.Float,CultureInfo.InvariantCulture,out n)||double.IsNaN(n)||double.IsInfinity(n)||n<0||n>255)return "Unknown / unavailable";return n.ToString("F0",CultureInfo.InvariantCulture)+" °C";}
@@ -103,7 +107,9 @@ namespace SysHealthPro {
    if(RamUsageText(null,0)!="Unknown / unavailable"||RamUsageText(200,100)!="Unknown / unavailable"||RamUsageText(-1,100)!="Unknown / unavailable"||RamUsageText(50,100)!="50.0%")throw new Exception("RAM monitor missing/invalid data regression failed");
    if(TemperatureText(null)!="Unknown / unavailable"||TemperatureText("bad")!="Unknown / unavailable"||TemperatureText(-1)!="Unknown / unavailable"||TemperatureText(42)!="42 °C")throw new Exception("Storage temperature missing/invalid data regression failed");
    if(!ParseDebugger("MODULE_NAME: demo").Contains("demo"))throw new Exception("Debugger parser failed");using(var c=new CancellationTokenSource()){c.Cancel();bool cancelled=false;try{Sample(c.Token);}catch(OperationCanceledException){cancelled=true;}if(!cancelled)throw new Exception("Cancelled monitor sampling must stop immediately.");}var a=Capture(r);var b=Capture(r);b.Days=a.Days+1;if(!Compare(a,b).Contains("deltas suppressed"))throw new Exception("Comparison guard failed");
+#if !STORE_BUILD
    if(LocalAIError(new InvalidOperationException("synthetic unavailable"))!="Local AI unavailable. Verify Ollama is running and the selected local model is available."||LocalAIError(new TaskCanceledException()).IndexOf("timed out",StringComparison.OrdinalIgnoreCase)<0)throw new Exception("Local AI unavailable message regression failed.");
+#endif
   }
  }
 }

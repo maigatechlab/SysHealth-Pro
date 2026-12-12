@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+#if !STORE_BUILD
 using System.Net;
 using System.Net.Http;
 using System.Net.Sockets;
+#endif
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -15,6 +17,7 @@ namespace SysHealthPro {
  internal static class IntegrationTests {
   static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
   sealed class CancelAtStage : IProgress<string> {readonly CancellationTokenSource source;readonly string stage;public bool Triggered{get;private set;}public CancelAtStage(CancellationTokenSource source,string stage){this.source=source;this.stage=stage;}public void Report(string value){if(!Triggered&&string.Equals(value,stage,StringComparison.Ordinal)){Triggered=true;source.Cancel();}}}
+#if !STORE_BUILD
   static bool LocalOllamaListening(){try{using(var client=new TcpClient()){client.Connect(IPAddress.Loopback,11434);return true;}}catch{return false;}}
   sealed class FakeHttpHandler : HttpMessageHandler {
    readonly Func<CancellationToken,Task<HttpResponseMessage>> respond;public Uri RequestUri;public string RequestBody;
@@ -32,6 +35,7 @@ namespace SysHealthPro {
    note("PASS: local AI request uses loopback, rejects malformed/missing responses, handles unavailable model, timeout and cancellation using synthetic input");
   }
   static Snapshot Synthetic(int index){return new Snapshot{Time=new DateTime(2025,1,1).AddMinutes(index).ToString("o"),Days=30,Elevated=true,Status="Review recommended",Metrics=new Dictionary<string,string>{{"WHEA records",index.ToString()}}};}
+#endif
   static bool LoadFails(string path){try{Advanced.LoadFrom(path);return false;}catch{return true;}}
   static Process StartWorker(string mode,string folder,string log){
    string exe=Process.GetCurrentProcess().MainModule.FileName;string args="--integration-test "+mode+" \""+folder+"\" \""+log+"\"";
@@ -112,10 +116,29 @@ namespace SysHealthPro {
      var html=Advanced.Html(SyntheticReport(),"Synthetic evidence only: <script>alert('fixture')</script>");Check(html.Contains("Synthetic HTML QA fixture")&&html.Contains("<details><summary>Full raw evidence — sensitive</summary>")&&!html.Contains("<script")&&html.Contains("&lt;script&gt;"),"Synthetic browser fixture failed HTML encoding/safety checks.");File.WriteAllText(Path.Combine(folder,"edge-print-fixture.html"),html,new System.Text.UTF8Encoding(false));note("PASS: synthetic HTML fixture written for Edge and print-preview validation");
     }else if(mode=="cancel-early"||mode=="cancel-late"){
      string stage=mode=="cancel-early"?"System inventory":"Crash dump inventory";using(var source=new CancellationTokenSource()){var progress=new CancelAtStage(source,stage);bool cancelled=false;try{Engine.Scan(1,progress,source.Token);}catch(OperationCanceledException){cancelled=true;}Check(progress.Triggered&&cancelled,"Scan did not stop at the requested "+mode+" checkpoint.");note("PASS: read-only scan cancellation at "+mode+" checkpoint");}
+    }else if(mode=="edition-boundary"){
+     var methods=typeof(Advanced).GetMethods(System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic).Where(x=>x.Name.StartsWith("LocalAI",StringComparison.Ordinal)).ToArray();
+     var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};Advanced.HistoryPathOverride=Path.Combine(folder,"edition-history.json");Advanced.PreferencesPathOverride=Path.Combine(folder,"edition-preferences.json");var window=new MainWindow();window.Show();window.UpdateLayout();
+     var expected=new List<string>{"Overview","Findings","Evidence and modules","History","Troubleshoot","Monitor","WinDbg (experimental)","Updates"};
+#if STORE_BUILD
+     Check(methods.Length==0,"Store binary contains an excluded inference method.");
+     Check(!typeof(Advanced).Assembly.GetReferencedAssemblies().Any(x=>x.Name=="System.Net.Http"),"Store binary unexpectedly references the inference HTTP assembly.");
+#else
+     expected.Add("Ollama (experimental)");
+     Check(methods.Any(x=>x.Name=="LocalAI")&&methods.Any(x=>x.Name=="LocalAIWithHandler"),"Professional inference methods missing.");
+#endif
+     expected.Add("Safety and limitations");Check(window.TestTabHeaders().SequenceEqual(expected),"Unexpected edition tab set.");window.TestDisplay(SyntheticReport());window.Close();app.Shutdown();Advanced.HistoryPathOverride=null;Advanced.PreferencesPathOverride=null;
+#if STORE_BUILD
+     note("PASS: Store edition has exactly nine expected tabs, no inference methods and no inference HTTP assembly reference.");
+#else
+     note("PASS: Professional edition retains ten expected tabs and experimental inference methods.");
+#endif
+#if !STORE_BUILD
     }else if(mode=="ai-unavailable"){
      if(LocalOllamaListening())note("SKIP: local Ollama endpoint is active; no test payload was sent.");else{Exception failure=null;try{Advanced.LocalAI("syshealth-phase2-test-model","Synthetic QA summary; no machine data.").GetAwaiter().GetResult();}catch(HttpRequestException ex){failure=ex;}catch(TaskCanceledException ex){failure=ex;}Check(failure!=null,"Local AI succeeded without a detected Ollama endpoint.");Check(Advanced.LocalAIError(failure).StartsWith("Local AI request failed:",StringComparison.Ordinal),"Unavailable Ollama error text missing.");note("PASS: unavailable Ollama path reports a local-service error using synthetic input");}
     }else if(mode=="ai-protocol"){
      TestLocalAIProtocol(note);
+#endif
     }else if(mode=="scan"){
      var r=Engine.Scan(1,new Progress<string>(),CancellationToken.None);Check(r.OverallAssessment!=null&&r.Sections.ContainsKey("System inventory")&&r.Sections.ContainsKey("BIOS and firmware"),"Live runner scan did not complete");Check(r.Sections["System inventory"].Any(x=>x.ContainsKey("Class")),"No system inventory captured");note("PASS: live Windows diagnostic scan, "+r.Sections.Count+" sections; provider access and hardware vary");
      var html=Advanced.Html(r,"synthetic evidence");var share=Advanced.Share(r);Check(share.Length>0&&html.Contains("<details")&&html.Contains("default-src 'none'")&&html.Contains("<details><summary>Full raw evidence — sensitive</summary>")&&!html.Contains("<script"),"Export generation or HTML safety failed");var htmlPath=Path.Combine(folder,"test-report.html");File.WriteAllText(htmlPath,html);Check(File.ReadAllText(htmlPath)==html,"Interactive HTML export persistence failed");note("PASS: real scan report generation (HTML and minimized text)");

@@ -50,7 +50,7 @@ jobs:
           $skipped = @()
           $failed = @()
           try {
-            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','ai-unavailable','ai-protocol','ui','scan')) {
+            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','edition-boundary','ai-unavailable','ai-protocol','ui','scan')) {
               $before = 0
               if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru

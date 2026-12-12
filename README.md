@@ -22,7 +22,7 @@ SysHealth Pro is an AI-assisted engineering portfolio project inspired by a real
 | App security | Selected Code Integrity and AppLocker events |
 | Reporting | Findings, raw evidence, session history, HTML/JSON/TXT/CSV export |
 
-No automatic repair, driver changes, registry changes, telemetry, cloud AI, or external AI inference is implemented. Analysis uses deterministic rules; optional local AI is available only after consent and targets the fixed loopback Ollama endpoint. Request protocol and failure handling have synthetic regression coverage, but Ollama installation, model generation, and output quality were not validated in this QA run.
+No automatic repair, driver changes, registry changes, telemetry, cloud AI, or external AI inference is implemented. Analysis uses deterministic rules; optional local AI is available in the Professional edition only, after consent and targets the fixed loopback Ollama endpoint. Request protocol and failure handling have synthetic regression coverage, but Ollama installation, model generation, and output quality were not validated in this QA run.
 
 ## Preview builds
 
@@ -62,8 +62,12 @@ The Overview tab presents a rule-based system assessment, evidence coverage, inv
 
 ## v3.0 advanced tools preview
 
-Adds opt-in persistent summary history (up to 50), baseline comparison, interactive offline HTML, allowlisted privacy-minimized sharing, session troubleshooting checklist, live CPU/RAM/available SSD temperature sampling, guided WinDbg import, optional Windows Update catalog query and optional loopback Ollama interpretation. Manufacturer latest BIOS/driver/SSD checks remain manual via vendor support links. WinDbg and Ollama are labeled experimental, require separate installation, and fail gracefully when unavailable. No automatic repairs, updates or model downloads. See privacy policy for network and history details. A single-machine runtime test run is documented in [TEST-RESULTS.md](TEST-RESULTS.md); broad hardware validation and Store signing remain pending.
+Adds opt-in persistent summary history (up to 50), baseline comparison, interactive offline HTML, allowlisted privacy-minimized sharing, session troubleshooting checklist, live CPU/RAM/available SSD temperature sampling, guided WinDbg import, optional Windows Update catalog query and optional loopback Ollama interpretation (Professional only). Manufacturer latest BIOS/driver/SSD checks remain manual via vendor support links. WinDbg and Ollama are labeled experimental, require separate installation, and fail gracefully when unavailable. No automatic repairs, updates or model downloads. See privacy policy for network and history details. A single-machine runtime test run is documented in [TEST-RESULTS.md](TEST-RESULTS.md); broad hardware validation and Store signing remain pending.
 
 ### Candidate CI and release controls
 
 Both edition workflows run on relevant development-branch pushes and pull requests to main. The expanded 17-mode suite adds a lossless concurrent-history test; these new checks await independent CI results. Optional skipped modes are reported separately. Candidate workflows cannot publish a GitHub release; restoring publication requires a separate reviewed change after approval controls are verified.
+
+### Store edition feature boundary
+
+The Microsoft Store Community build (`StoreBuild=true`) compiles out the experimental generative AI integration, its HTTP client, UI, and AI-specific test modes. It retains nine diagnostic tabs, deterministic local assessment, optional Windows Update search, and the experimental manual WinDbg workflow. Professional retains the tenth Ollama tab and its protocol regression tests. Store candidate package version 3.1.1.0 supersedes the earlier 3.1.0.0 candidate. This is a development build, not a certified Store release.

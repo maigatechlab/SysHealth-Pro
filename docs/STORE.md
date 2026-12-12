@@ -13,7 +13,7 @@ The Community MSIX workflow builds and packages an unsigned MSIX. The default pa
    - PublisherDisplayName: `Maiga Tech Lab`
    - Store ID: `9N4P266F8CQC`
    - Package family name: `MaigaTechLab.SysHealthPro_391jwzggqn0tm`
-3. Run Community MSIX CI with those exact values and a version ending in .0 (initial candidate 3.1.0.0, subject to Partner Center validation). The script verifies the generated MSIX manifest. Do not upload an artifact if its identity or version differs from Partner Center.
+3. Run Community MSIX CI with those exact values and a version ending in .0 (initial candidate 3.1.1.0, subject to Partner Center validation). The script verifies the generated MSIX manifest. Do not upload an artifact if its identity or version differs from Partner Center.
 4. Download the MSIX artifact. Complete the Store listing, privacy policy, support details, age rating, and justification for runFullTrust (WPF desktop app using local read-only Windows diagnostic APIs; no elevation or automatic repairs).
 5. Test on a suitable Windows environment and run Windows App Certification Kit as applicable. Verify standard-user behavior, protected-provider access errors, report exports, and no telemetry.
 6. Submit for certification. Microsoft signs accepted Store MSIX packages. Store certification and actual Smart App Control behavior remain unverified until tested.
@@ -24,3 +24,7 @@ References:
 - https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist
 - https://learn.microsoft.com/en-us/windows/apps/publish/faq/get-started-with-the-microsoft-store
 - https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/app-capability-declarations
+
+## Store feature boundary and listing
+
+The 3.1.1.0 candidate excludes generative AI at compile time. Do not advertise Ollama or generated interpretations in the Community Store listing. Update the Partner Center generative-AI declaration and IARC answers to match the actual package; optional Windows Update catalog results and external links remain, so evaluate the online-content question separately. Professional retains experimental local AI. CI runs an edition-specific tab and assembly-boundary regression and checks the packaged executable for the excluded inference endpoint/UI markers. No Store signing, certification or publication has occurred.

@@ -13,12 +13,20 @@ namespace SysHealthPro {
  public sealed class AdvancedPanel {
   readonly Func<Report> current;readonly Window owner;readonly TabControl tabs;
   readonly ComboBox baselines=new ComboBox{MinWidth=330,Margin=new Thickness(0,6,0,6)};
-  readonly TextBox comparison=Output(), monitor=Output(), debugger=Output(), updates=Output(), ai=Output();
+  readonly TextBox comparison=Output(), monitor=Output(), debugger=Output(), updates=Output();
+#if !STORE_BUILD
+  readonly TextBox ai=Output();
+#endif
   readonly StackPanel guide=new StackPanel();readonly ComboBox dumps=new ComboBox{MinWidth=300};
   readonly CheckBox saveHistory=new CheckBox{Content="Save summaries automatically on this device (opt-in)"};
+#if !STORE_BUILD
   readonly TextBox model=new TextBox{Text="",MinWidth=200};
+#endif
   readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(5)};
-  readonly Queue<string> samples=new Queue<string>();bool sampling;bool stopped=true;bool changingPreference;int monitorSession;CancellationTokenSource monitorCancellation,aiCancellation;
+  readonly Queue<string> samples=new Queue<string>();bool sampling;bool stopped=true;bool changingPreference;int monitorSession;CancellationTokenSource monitorCancellation;
+#if !STORE_BUILD
+  CancellationTokenSource aiCancellation;
+#endif
   List<Snapshot> history=new List<Snapshot>();
   static TextBox Output(){return new TextBox{IsReadOnly=true,TextWrapping=TextWrapping.Wrap,AcceptsReturn=true,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MinHeight=150,MaxHeight=460,Margin=new Thickness(0,8,0,8)};}
   static TextBlock Text(string text,int size=14){return new TextBlock{Text=text,FontSize=size,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,6,0,6)};}
@@ -45,9 +53,15 @@ namespace SysHealthPro {
    var u=Tab("Updates","Windows and manufacturer updates","Optional Windows Update catalog search contacts the configured update service. OEM BIOS, driver and SSD release versions require manual vendor verification. Nothing is installed.");
    u.Children.Add(AsyncButton("Check applicable Windows updates online",async()=>{if(!Consent("Contact the configured Windows Update service to search for applicable updates?"))return;updates.Text="Searching Windows Update…";try{updates.Text=await Task.Run(()=>Advanced.ReadUpdates());}catch(Exception ex){updates.Text="Update search unavailable: "+ex.Message;}}));
    foreach(var vendor in new[]{new[]{"ASUS support","https://www.asus.com/support/"},new[]{"Intel drivers","https://www.intel.com/content/www/us/en/download-center/home.html"},new[]{"NVIDIA drivers","https://www.nvidia.com/en-us/drivers/"},new[]{"Western Digital support","https://support-en.wd.com/"}}){var item=vendor;u.Children.Add(Button(item[0],()=>Open(item[1])));}u.Children.Add(updates);
+#if !STORE_BUILD
    var l=Tab("Ollama (experimental)","EXPERIMENTAL — optional local AI assistant","Requires an already-installed Ollama service and local model. If either is unavailable, the app reports that clearly and continues without AI; no installer or model download is run. Only the privacy-minimized summary is sent to 127.0.0.1:11434 after confirmation. Model output is unverified advice, not a diagnosis; no actions are executed. Ollama must be configured to use a local model.");
    l.Children.Add(Text("Installed local model name"));l.Children.Add(model);l.Children.Add(Button("Preview exact data sent",()=>ai.Text=Advanced.Share(Need())));var cancelAI=Button("Cancel local AI request",()=>aiCancellation?.Cancel());cancelAI.IsEnabled=false;l.Children.Add(AsyncButton("Generate local interpretation",async()=>{var summary=Advanced.Share(Need());if(!Consent("Send this privacy-minimized summary to your local Ollama service? Confirm the selected model runs locally, not in the cloud."))return;var request=new CancellationTokenSource();aiCancellation=request;cancelAI.IsEnabled=true;ai.Text="Generating…";try{ai.Text="Unverified model output — cross-check with evidence.\n\n"+await Advanced.LocalAI(model.Text.Trim(),summary,request.Token);}catch(OperationCanceledException){ai.Text=request.IsCancellationRequested?"Local AI request canceled.":"Local AI request timed out.";}catch(Exception ex){ai.Text=Advanced.LocalAIError(ex);}finally{cancelAI.IsEnabled=false;if(ReferenceEquals(aiCancellation,request)){aiCancellation=null;request.Dispose();}}}));l.Children.Add(cancelAI);l.Children.Add(ai);
-   owner.Closed+=(s,e)=>{StopMonitoring();aiCancellation?.Cancel();};
+#endif
+   owner.Closed+=(s,e)=>{StopMonitoring();
+#if !STORE_BUILD
+    aiCancellation?.Cancel();
+#endif
+   };
   }
   public void OnNewScan(Report r){if(saveHistory.IsChecked==true){try{Advanced.Save(Advanced.Capture(r));RefreshHistory();}catch(Exception ex){comparison.Text="Could not save history: "+ex.Message;}}}
   internal string HistoryStatusText {get{return comparison.Text;}}
@@ -57,6 +71,10 @@ namespace SysHealthPro {
   internal bool MonitorCancellationRequested {get{return monitorCancellation==null||monitorCancellation.IsCancellationRequested;}}
   internal void TestStartMonitoring(){StartMonitoring();}
   internal void TestStopMonitoring(){StopMonitoring();}
-  public void Display(Report r){guide.Children.Clear();guide.Children.Add(new CheckBox{Content="Back up important files before repairs or firmware changes",Margin=new Thickness(0,4,0,4)});foreach(var f in (r.OverallAssessment??Assessment.Build(r)).Priorities.Where(x=>x.Severity=="High"||x.Severity=="Warning"))guide.Children.Add(new CheckBox{Content=Text(f.Area+" — "+f.Action),Margin=new Thickness(0,4,0,4)});guide.Children.Add(new CheckBox{Content="Run another scan with comparable lookback and review changes",Margin=new Thickness(0,4,0,4)});List<Dictionary<string,object>> rows;dumps.ItemsSource=r.Sections.TryGetValue("Crash dump inventory",out rows)?rows.Where(x=>x.ContainsKey("Path")).Select(x=>Convert.ToString(x["Path"])).ToList():new List<string>();if(dumps.Items.Count>0)dumps.SelectedIndex=0;debugger.Clear();ai.Clear();}
+  public void Display(Report r){guide.Children.Clear();guide.Children.Add(new CheckBox{Content="Back up important files before repairs or firmware changes",Margin=new Thickness(0,4,0,4)});foreach(var f in (r.OverallAssessment??Assessment.Build(r)).Priorities.Where(x=>x.Severity=="High"||x.Severity=="Warning"))guide.Children.Add(new CheckBox{Content=Text(f.Area+" — "+f.Action),Margin=new Thickness(0,4,0,4)});guide.Children.Add(new CheckBox{Content="Run another scan with comparable lookback and review changes",Margin=new Thickness(0,4,0,4)});List<Dictionary<string,object>> rows;dumps.ItemsSource=r.Sections.TryGetValue("Crash dump inventory",out rows)?rows.Where(x=>x.ContainsKey("Path")).Select(x=>Convert.ToString(x["Path"])).ToList():new List<string>();if(dumps.Items.Count>0)dumps.SelectedIndex=0;debugger.Clear();
+#if !STORE_BUILD
+   ai.Clear();
+#endif
+  }
  }
 }

@@ -28,3 +28,9 @@ This is an unreleased development candidate. Source commits are preserved on the
 Both x64 Release editions compile with zero warnings and errors. The Community self-test and all 16 integration modes pass on one Windows system. The suite generated a synthetic PDF, and both pages were visually reviewed after a split-card pagination defect was fixed. WPF layout tests passed at four simulated scales, but actual Windows DPI rendering was not tested. The operator reports completing an elevated Professional scan on the earlier build and is rerunning the final binary; independent UI evidence is pending because the desktop inspection surface cannot enumerate the elevated window. WinDbg has not analyzed a real dump and Ollama model generation was not tested. See [TEST-RESULTS.md](TEST-RESULTS.md).
 
 The candidate is not ready for public beta recommendation until the elevated scan is independently verified, actual Windows scaling is checked, and distribution trust and independent validation work are resolved. Ollama and real-dump WinDbg remain optional experimental integrations and have not passed physical-device runtime validation.
+
+### Store candidate 3.1.1.0 (unreleased)
+
+- Exclude the experimental Ollama client, UI and AI-specific tests at compile time in the Store build; keep Professional functionality unchanged.
+- Add an edition-boundary regression in both editions and inspect the packaged Store executable for excluded inference markers.
+- Use a distinct Store package version 3.1.1.0; assembly/product candidate remains 3.1.0-beta. No tag or release created.

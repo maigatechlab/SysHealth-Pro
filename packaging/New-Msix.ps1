@@ -4,7 +4,7 @@ param(
   [string]$IdentityName = 'MaigaTechLab.SysHealthPro',
   [string]$Publisher = 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7',
   [string]$PublisherDisplayName = 'Maiga Tech Lab',
-  [string]$Version = '3.1.0.0'
+  [string]$Version = '3.1.1.0'
 )
 $ErrorActionPreference = 'Stop'
 $build = (Resolve-Path $BuildDirectory).Path
@@ -68,7 +68,18 @@ try {
     if ($id.Name -cne $IdentityName -or $id.Publisher -cne $Publisher -or $id.Version -cne $Version -or $id.ProcessorArchitecture -cne 'x64' -or $packedManifest.Package.Properties.PublisherDisplayName -cne $PublisherDisplayName) {
       throw 'Generated MSIX identity does not match requested package configuration.'
     }
-    if (!$archive.GetEntry('SysHealthPro.exe')) { throw 'Packaged executable missing.' }
+    $exeEntry = $archive.GetEntry('SysHealthPro.exe')
+    if (!$exeEntry) { throw 'Packaged executable missing.' }
+    $memory = New-Object System.IO.MemoryStream
+    $stream = $exeEntry.Open()
+    try { $stream.CopyTo($memory); $bytes = $memory.ToArray() } finally { $stream.Dispose(); $memory.Dispose() }
+    foreach ($offset in @(0,1)) {
+      $wide = [System.Text.Encoding]::Unicode.GetString($bytes, $offset, $bytes.Length - $offset)
+      foreach ($marker in @('http://127.0.0.1:11434/api/generate','Ollama (experimental)','Generate local interpretation')) {
+        if ($wide.Contains($marker)) { throw 'Store package contains excluded inference functionality.' }
+      }
+    }
+    Write-Host 'Verified Store executable does not contain excluded inference endpoint or UI markers.'
     Write-Host "Verified packaged manifest: $IdentityName | $PublisherDisplayName | $Version | x64"
   } finally { $archive.Dispose() }
   Get-FileHash $package -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLowerInvariant())  SysHealthPro-community-x64.msix" } | Set-Content (Join-Path $out.FullName 'SHA256SUMS.txt') -Encoding ascii
