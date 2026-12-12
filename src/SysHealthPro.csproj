@@ -10,11 +10,15 @@
     <DefineConstants Condition="'$(StoreBuild)' == 'true'">$(DefineConstants);STORE_BUILD</DefineConstants>
     <AssemblyName>SysHealthPro</AssemblyName>
     <RootNamespace>SysHealthPro</RootNamespace>
-    <Version>3.1.0-beta</Version>
+    <ApplicationIcon>..\store-assets\branding\SysHealthPro.ico</ApplicationIcon>
+    <Version Condition="'$(StoreBuild)' == 'true'">3.1.2.0</Version>
+    <Version Condition="'$(StoreBuild)' != 'true'">3.1.0-beta</Version>
     <Deterministic>true</Deterministic>
   </PropertyGroup>
   <ItemGroup>
+    <Resource Include="..\store-assets\branding\SysHealthPro.ico" Link="Assets\SysHealthPro.ico" />
     <Reference Include="System.Management" />
+    <Reference Include="System.Drawing" />
     <Reference Include="System.Net.Http" Condition="'$(StoreBuild)' != 'true'" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Web.Extensions" />

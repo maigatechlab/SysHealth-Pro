@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'packaging/**'
+      - 'store-assets/branding/**'
       - '.github/workflows/store-package.yml'
   pull_request:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'packaging/**'
+      - 'store-assets/branding/**'
       - '.github/workflows/store-package.yml'
   workflow_dispatch:
     inputs:
@@ -30,7 +32,7 @@ on:
         type: string
       package_version:
         description: Four-part package version ending in .0
-        default: 3.1.1.0
+        default: 3.1.2.0
         type: string
 
 permissions:
@@ -68,7 +70,7 @@ jobs:
           $skipped = @()
           $failed = @()
           try {
-            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','edition-boundary','ui','scan')) {
+            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ui','scan')) {
               $before = 0
               if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
@@ -114,7 +116,7 @@ jobs:
           IDENTITY_NAME: ${{ inputs.identity_name || 'MaigaTechLab.SysHealthPro' }}
           PUBLISHER: ${{ inputs.publisher || 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' }}
           PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'Maiga Tech Lab' }}
-          PACKAGE_VERSION: ${{ inputs.package_version || '3.1.1.0' }}
+          PACKAGE_VERSION: ${{ inputs.package_version || '3.1.2.0' }}
         run: |
           & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Release/net48 -OutputDirectory store-artifacts -IdentityName $env:IDENTITY_NAME -Publisher $env:PUBLISHER -PublisherDisplayName $env:PUBLISHER_DISPLAY_NAME -Version $env:PACKAGE_VERSION
       - uses: actions/upload-artifact@v4

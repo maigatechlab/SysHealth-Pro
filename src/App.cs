@@ -11,6 +11,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 
 namespace SysHealthPro {
@@ -36,11 +37,15 @@ namespace SysHealthPro {
   }
  }
  public sealed class MainWindow:Window {
+#if STORE_BUILD
+  const string AppVersion = "3.1.2";
+#else
   const string AppVersion = "3.1.0-beta";
+#endif
 #if STORE_BUILD
   const string Edition = "COMMUNITY / STANDARD USER";
   internal const int ExpectedTabCount = 9;
-  const string DeploymentNote = "This edition does not request administrator elevation. Protected diagnostic providers may be unavailable. Store certification is pending.";
+  const string DeploymentNote = "This edition does not request administrator elevation. Protected diagnostic providers may be unavailable.";
 #else
   const string Edition = "PROFESSIONAL / ADMINISTRATOR";
   internal const int ExpectedTabCount = 10;
@@ -58,8 +63,9 @@ namespace SysHealthPro {
   Report report; CancellationTokenSource cts; AdvancedPanel advanced;
   static Brush Color(string s){return (Brush)new BrushConverter().ConvertFromString(s);}
   static JavaScriptSerializer Serializer(){return new JavaScriptSerializer{MaxJsonLength=int.MaxValue,RecursionLimit=100};}
+  static ImageSource LoadWindowIcon(){var uri=new Uri("pack://application:,,,/Assets/SysHealthPro.ico",UriKind.Absolute);var decoder=new IconBitmapDecoder(uri,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);var frame=decoder.Frames.OrderByDescending(x=>x.PixelWidth).FirstOrDefault();if(frame==null)throw new InvalidOperationException("The embedded SysHealth Pro window icon is unavailable.");frame.Freeze();return frame;}
   public MainWindow(){
-   Title="SysHealth Pro "+AppVersion+" | "+Edition;Width=1150;Height=760;MinWidth=800;MinHeight=540;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Color("#F3F6FA");
+   Title="SysHealth Pro "+AppVersion+" | "+Edition;Icon=LoadWindowIcon();Width=1150;Height=760;MinWidth=800;MinHeight=540;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Color("#F3F6FA");
    var root=new DockPanel();layoutRoot=root;Content=root;
    var header=new StackPanel{Background=Color("#14253A"),Margin=new Thickness(0)};DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
    header.Children.Add(new TextBlock{Text="SYSHEALTH PRO  /  "+Edition,FontSize=23,FontWeight=FontWeights.Bold,Foreground=Brushes.White,Margin=new Thickness(18,16,18,3)});
@@ -85,6 +91,7 @@ namespace SysHealthPro {
   }
   internal void TestDisplay(Report r,bool scanCompleted=false){Display(r,scanCompleted);if(tabs.Items.Count!=ExpectedTabCount||overview.Children.Count<5||findings.ItemsSource==null||sections.ItemsSource==null)throw new InvalidOperationException("Dashboard binding failed.");}
   internal string[] TestTabHeaders(){return tabs.Items.OfType<TabItem>().Select(x=>Convert.ToString(x.Header)).ToArray();}
+  internal string TestSafetyText(){var safety=tabs.Items.OfType<TabItem>().FirstOrDefault(x=>Convert.ToString(x.Header)=="Safety and limitations");return (safety?.Content as TextBlock)?.Text??string.Empty;}
   internal string TestReportStatus {get{return status.Text;}}
   internal string TestLayoutAtScale(double scale){int percent=(int)Math.Round(scale*100);if(!new[]{100,125,150,200}.Contains(percent))throw new ArgumentOutOfRangeException("scale");const double deviceWidth=1600,deviceHeight=1080;Width=deviceWidth/scale;Height=deviceHeight/scale;UpdateLayout();layoutRoot.UpdateLayout();if(Math.Abs(Width-deviceWidth/scale)>1||Math.Abs(Height-deviceHeight/scale)>1)return "SKIP-SCALE: desktop work area clamped the simulated "+percent+"% viewport (requested "+(deviceWidth/scale).ToString("F0")+"x"+(deviceHeight/scale).ToString("F0")+" DIPs; actual "+Width.ToString("F0")+"x"+Height.ToString("F0")+").";if(tabs.Items.Count!=ExpectedTabCount)throw new InvalidOperationException("Unexpected edition tab count in layout test.");var client=new Rect(new Point(0,0),layoutRoot.RenderSize);if(client.Width<600||client.Height<300||!actionBar.IsVisible||actionBar.ActualWidth<500||layoutFooter.ActualWidth<500)throw new InvalidOperationException("Main window regions collapsed at simulated "+percent+"% scale.");foreach(var control in new FrameworkElement[]{scan,cancel,export,history,status}){var bounds=control.TransformToAncestor(actionBar).TransformBounds(new Rect(new Point(0,0),control.RenderSize));if(bounds.Left<-.5||bounds.Top<-.5||bounds.Right>actionBar.ActualWidth+.5||bounds.Bottom>actionBar.ActualHeight+.5)throw new InvalidOperationException("A primary action is outside the toolbar at simulated "+percent+"% scale.");}for(int index=0;index<tabs.Items.Count;index++){tabs.SelectedIndex=index;UpdateLayout();layoutRoot.UpdateLayout();var tabBounds=tabs.TransformToAncestor(layoutRoot).TransformBounds(new Rect(new Point(0,0),tabs.RenderSize));var content=(tabs.SelectedItem as TabItem)?.Content as FrameworkElement;if(content==null||!content.IsVisible||content.ActualWidth<300||content.ActualHeight<160||tabBounds.Left<-.5||tabBounds.Top<-.5||tabBounds.Right>client.Right+.5||tabBounds.Bottom>client.Bottom+.5)throw new InvalidOperationException("Tab "+index+" is clipped or collapsed at simulated "+percent+"% scale.");}return "SIMULATED WPF layout "+percent+"%: fixed 1600x1080 device-pixel viewport mapped to "+Width.ToString("F0")+"x"+Height.ToString("F0")+" DIPs; all edition tabs and primary actions remained within the client area. No desktop DPI setting changed; this does not measure actual OS DPI rendering.";}
   internal string TestHistoryStatus(){return advanced.HistoryStatusText;}

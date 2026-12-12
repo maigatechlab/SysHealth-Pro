@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 #if !STORE_BUILD
 using System.Net;
 using System.Net.Http;
@@ -13,6 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using System.Windows.Media.Imaging;
 namespace SysHealthPro {
  internal static class IntegrationTests {
   static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
@@ -43,6 +46,7 @@ namespace SysHealthPro {
   }
   static void WaitWorker(Process p){if(!p.WaitForExit(60000)){try{p.Kill();}catch{}throw new Exception("History writer timed out.");}Check(p.ExitCode==0,"Concurrent history writer failed.");}
   static Report SyntheticReport(){var r=new Report{Computer="Synthetic QA fixture",ScanTime="2030-01-02T12:00:00Z",Days=7,OverallAssessment=new Assessment{Status="Synthetic HTML QA fixture",Explanation="Synthetic content for browser and print layout checks; not a diagnostic result."}};for(int i=1;i<=8;i++)r.OverallAssessment.Metrics.Add(new Metric{Label="Synthetic metric "+i,Value=(i*10)+" units",Note="Fixture note "+i+"; not collected from this computer."});for(int i=1;i<=3;i++)r.OverallAssessment.Priorities.Add(new Finding{Area="Synthetic area "+i,Severity=i==1?"Warning":"Info",Evidence="Fixture evidence "+i,Action="Fixture next step "+i});return r;}
+  static void TestApplicationIcon(Action<string> note){string exe=Assembly.GetExecutingAssembly().Location;using(var embedded=Icon.ExtractAssociatedIcon(exe)){Check(embedded!=null,"The executable has no extractable native application icon.");using(var bitmap=embedded.ToBitmap())Check(bitmap.Width>=16&&bitmap.Height>=16,"The embedded executable icon has invalid dimensions.");}var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};var window=new MainWindow();var source=window.Icon as BitmapSource;Check(source!=null&&source.PixelWidth==256&&source.PixelHeight==256,"The WPF main window did not load the 256-pixel branding icon.");var uri=new Uri("pack://application:,,,/Assets/SysHealthPro.ico",UriKind.Absolute);var decoder=new IconBitmapDecoder(uri,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);var sizes=new HashSet<string>(decoder.Frames.Select(x=>x.PixelWidth+"x"+x.PixelHeight));foreach(int size in new[]{16,24,32,48,64,128,256})Check(sizes.Contains(size+"x"+size),"The embedded WPF icon resource is missing the "+size+"x"+size+" frame.");window.Show();window.UpdateLayout();Check(window.Icon!=null,"The visible WPF window has no icon.");window.Close();app.Shutdown();note("PASS: executable native icon is extractable and WPF MainWindow loads the embedded 7-size icon resource.");}
   static string FindEdge(){var roots=new[]{Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86),Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)};foreach(var root in roots){if(string.IsNullOrWhiteSpace(root))continue;var candidate=Path.Combine(root,"Microsoft","Edge","Application","msedge.exe");if(File.Exists(candidate))return candidate;}return null;}
   static void TestSavedSyntheticPdf(string folder,Action<string> note){string edge=FindEdge();if(edge==null){note("SKIP: Microsoft Edge is unavailable; synthetic PDF was not generated and no dependency was installed.");return;}string htmlPath=Path.Combine(folder,"synthetic-report.html"),pdfPath=Path.Combine(folder,"synthetic-report.pdf"),profile=Path.Combine(folder,"edge-synthetic-profile");var html=Advanced.Html(SyntheticReport(),"Synthetic evidence only; not collected from a computer.");Check(html.Contains("Synthetic HTML QA fixture")&&html.Contains("<details><summary>Full raw evidence — sensitive</summary>")&&html.Contains("break-inside:avoid;page-break-inside:avoid"),"Synthetic PDF input did not contain the expected report layout and print-break protection.");File.WriteAllText(htmlPath,html,new System.Text.UTF8Encoding(false));string uri=new Uri(htmlPath).AbsoluteUri;string args="--headless --disable-gpu --disable-background-networking --disable-sync --disable-extensions --no-first-run --no-default-browser-check --user-data-dir=\""+profile+"\" --print-to-pdf=\""+pdfPath+"\" \""+uri+"\"";using(var process=Process.Start(new ProcessStartInfo(edge,args){UseShellExecute=false,CreateNoWindow=true})){Check(process!=null,"Could not start the existing Microsoft Edge PDF renderer.");if(!process.WaitForExit(60000)){try{process.Kill();}catch{}throw new Exception("Synthetic PDF rendering timed out.");}Check(process.ExitCode==0,"Existing Edge renderer failed to save the synthetic PDF.");}Check(File.Exists(pdfPath)&&new FileInfo(pdfPath).Length>1000,"Saved synthetic PDF is missing or empty.");var pdf=File.ReadAllBytes(pdfPath);string signature=Encoding.ASCII.GetString(pdf,0,Math.Min(pdf.Length,8));string text=Encoding.ASCII.GetString(pdf);Check(signature.StartsWith("%PDF-",StringComparison.Ordinal)&&text.TrimEnd().EndsWith("%%EOF",StringComparison.Ordinal),"Saved synthetic PDF signature or EOF marker is invalid.");int pages=Regex.Matches(text,@"/Type\s*/Page\b").Count;Check(pages>0,"Saved synthetic PDF contains no page objects.");note("PASS: synthetic-only HTML report was saved as PDF; signature, EOF marker and "+pages+" page object(s) verified. Print-break protection is present; visual review is run separately.");}
   static void RunHistoryRace(string folder,string log,int writesPerWorker,Action<string> note){
@@ -116,14 +120,19 @@ namespace SysHealthPro {
      var html=Advanced.Html(SyntheticReport(),"Synthetic evidence only: <script>alert('fixture')</script>");Check(html.Contains("Synthetic HTML QA fixture")&&html.Contains("<details><summary>Full raw evidence — sensitive</summary>")&&!html.Contains("<script")&&html.Contains("&lt;script&gt;"),"Synthetic browser fixture failed HTML encoding/safety checks.");File.WriteAllText(Path.Combine(folder,"edge-print-fixture.html"),html,new System.Text.UTF8Encoding(false));note("PASS: synthetic HTML fixture written for Edge and print-preview validation");
     }else if(mode=="cancel-early"||mode=="cancel-late"){
      string stage=mode=="cancel-early"?"System inventory":"Crash dump inventory";using(var source=new CancellationTokenSource()){var progress=new CancelAtStage(source,stage);bool cancelled=false;try{Engine.Scan(1,progress,source.Token);}catch(OperationCanceledException){cancelled=true;}Check(progress.Triggered&&cancelled,"Scan did not stop at the requested "+mode+" checkpoint.");note("PASS: read-only scan cancellation at "+mode+" checkpoint");}
+    }else if(mode=="icon-assets"){
+     TestApplicationIcon(note);
     }else if(mode=="edition-boundary"){
      var methods=typeof(Advanced).GetMethods(System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic).Where(x=>x.Name.StartsWith("LocalAI",StringComparison.Ordinal)).ToArray();
      var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};Advanced.HistoryPathOverride=Path.Combine(folder,"edition-history.json");Advanced.PreferencesPathOverride=Path.Combine(folder,"edition-preferences.json");var window=new MainWindow();window.Show();window.UpdateLayout();
      var expected=new List<string>{"Overview","Findings","Evidence and modules","History","Troubleshoot","Monitor","WinDbg (experimental)","Updates"};
 #if STORE_BUILD
+     Check(new Report().Version=="3.1.2"&&window.Title.StartsWith("SysHealth Pro 3.1.2 |",StringComparison.Ordinal),"Community application/report version is not 3.1.2.");
      Check(methods.Length==0,"Store binary contains an excluded inference method.");
      Check(!typeof(Advanced).Assembly.GetReferencedAssemblies().Any(x=>x.Name=="System.Net.Http"),"Store binary unexpectedly references the inference HTTP assembly.");
+     string safetyText=window.TestSafetyText();Check(safetyText.IndexOf("certification is pending",StringComparison.OrdinalIgnoreCase)<0&&safetyText.IndexOf("certification pending",StringComparison.OrdinalIgnoreCase)<0,"Store safety text contains stale certification-pending messaging.");
 #else
+     Check(new Report().Version=="3.1.0-beta"&&window.Title.StartsWith("SysHealth Pro 3.1.0-beta |",StringComparison.Ordinal),"Professional preview application/report version changed unexpectedly.");
      expected.Add("Ollama (experimental)");
      Check(methods.Any(x=>x.Name=="LocalAI")&&methods.Any(x=>x.Name=="LocalAIWithHandler"),"Professional inference methods missing.");
 #endif

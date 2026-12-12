@@ -14,7 +14,11 @@ namespace SysHealthPro {
   public string Area {get;set;} public string Severity {get;set;} public string Evidence {get;set;} public string Action {get;set;}
  }
  public sealed class Report {
+#if STORE_BUILD
+  public string Version {get;set;} = "3.1.2";
+#else
   public string Version {get;set;} = "3.1.0-beta";
+#endif
   public string Computer {get;set;} = Environment.MachineName;
   public string ScanTime {get;set;} = DateTimeOffset.Now.ToString("o");
   public int Days {get;set;}

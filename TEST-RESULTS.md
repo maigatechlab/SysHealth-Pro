@@ -150,3 +150,27 @@ The previous GitHub candidate runs compiled both editions and passed the strengt
 The preceding official-identity 3.1.0.0 Community CI build passed 16 modes, skipped the clamped simulated layout mode, and generated an unsigned MSIX. The 3.1.1.0 follow-up removes the inference UI, HTTP methods and AI-specific tests from the Store build at compile time; Professional retains them. The Community workflow now runs 16 modes (including the edition boundary), Professional runs 18. New checks assert exact tab headers, compiled method presence/absence, no Store HTTP assembly reference, and no excluded endpoint/UI markers in the packaged executable. These changes await execution; prior results do not establish that the new binary passes. No merge, tag, signing or Store submission is authorized.
 
 The first edition-separated CI run passed both Professional workflows but failed Community compilation (CS0103) because the shared synthetic history fixture was accidentally inside the Professional-only preprocessor block. The follow-up moves only that shared fixture outside the guard; the inference client and its tests remain excluded. New CI execution is required before using the Store package.
+
+## Version 3.1.2 branding maintenance — 2026-12-12
+
+### Builds and regression results
+
+- Built the production Community and Professional x64 Release editions after the final source change: **0 warnings and 0 errors** each. Community assembly/product version is 3.1.2.0 and the UI/report version is 3.1.2. Professional remains the 3.1.0-beta development preview with its administrator manifest.
+- Community parser self-test passed; all **17/17** Community integration modes passed with no skips. This includes assertions for the 3.1.2 title/report version, nine-tab edition boundary, Ollama exclusion, removal of the stale Store certification-pending message, native executable icon, WPF icon load, synthetic PDF save, simulated layout, and read-only scan/export.
+- Professional parser self-test passed; all **19/19** Professional integration modes passed with no skips using a temporary test-only copy of the same source and an `asInvoker` manifest. Its production binary still requires administrator rights. The test copy covered the ten-tab boundary, experimental Ollama-unavailable/protocol paths, icon checks, synthetic PDF/layout, and a standard-user live scan/export; it does not establish elevated Professional scan behavior.
+- The icon regression extracted an icon from each built executable and loaded the WPF window icon at 256x256. It decoded all seven embedded resource frames: 16, 24, 32, 48, 64, 128, and 256 pixels.
+- WPF layout simulation passed at 100%, 125%, 150%, and 200% by mapping a fixed 1600x1080 device-pixel viewport to DIPs. These remain simulated layout checks; actual Windows DPI scaling was not measured and no display setting was changed.
+- The saved-PDF integration check rendered synthetic-only report data and verified the PDF signature, EOF marker, and page objects. It passed in both editions; visual page review was not repeated in this branding-only pass.
+
+### Packaging, screenshots, and privacy
+
+- The MSIX staging script now derives the Store logos from the official `Store-Icon-300.png`, and both executable builds use the same shield branding. The approved portable .NET SDK and net48 reference pack were downloaded only for local validation; no system-wide SDK install was made. Package creation was not run because Windows SDK `MakeAppx.exe` is unavailable, so package-level logos and manifest were not validated in an MSIX. No packaging dependency was installed, and no MSIX was submitted or installed.
+- Actual local app-window screenshots are saved under `store-assets/screenshots`: Community overview (1280x689), Community limitations (759x503), and Professional QA-only preview (1280x689). The Professional image is from the non-elevated test copy and is not evidence of an elevated scan. The screenshots show the new window icon and contain no diagnostic results.
+- This entry contains summary counts only. It includes no machine identifiers, usernames, personal file paths, raw event logs, credentials, or crash dump contents. Live scan outputs and generated test reports stayed in the temporary QA directory, which was removed after validation; none were added to tracked documentation.
+
+### Readiness
+
+- **Community:** build, parser test, integration suite, icon verification, and version metadata pass. The current MSIX candidate remains unreleased; package-level logo/manifest verification, trusted distribution/Store certification, actual Windows DPI checks, and broader independent device testing remain open.
+- **Professional:** production build and Professional-code regression suite pass. The Professional suite used an `asInvoker` test copy because repeated UAC prompts interrupted process automation; the production elevated flow and an elevated scan on this build remain unverified. Signing/trust and broader compatibility checks remain open.
+
+No commit, push, merge, tag, Store installation, or publication was made in this maintenance pass.

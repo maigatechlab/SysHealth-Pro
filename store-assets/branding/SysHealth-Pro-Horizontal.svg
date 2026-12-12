@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="560" viewBox="0 0 1800 560" role="img" aria-labelledby="title desc">
+  <title id="title">SysHealth Pro horizontal brand</title>
+  <desc id="desc">Blue shield and diagnostic pulse with the SysHealth Pro wordmark and product message.</desc>
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="0.86" y2="1"><stop stop-color="#60A5FA"/><stop offset="0.48" stop-color="#2563EB"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1B3552"/><stop offset="1" stop-color="#102036"/></linearGradient>
+  </defs>
+  <rect width="1800" height="560" rx="36" fill="#14253A"/>
+  <g transform="translate(74 45) scale(.92)">
+    <rect width="512" height="512" rx="112" fill="url(#tile)" stroke="#274260" stroke-width="3"/>
+    <path d="M256 52C207 78 158 91 111 103v129c0 105 58 184 145 229 87-45 145-124 145-229V103C354 91 305 78 256 52Z" fill="url(#shield)" stroke="#93C5FD" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M142 259h67l28-62 38 122 34-82 22 22h39" fill="none" stroke="#F8FAFC" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="142" cy="259" r="7" fill="#DBEAFE"/><circle cx="370" cy="259" r="7" fill="#DBEAFE"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <text x="610" y="205" font-size="106" font-weight="700" letter-spacing="-3"><tspan fill="#F8FAFC">SysHealth </tspan><tspan fill="#60A5FA">Pro</tspan></text>
+    <text x="618" y="278" fill="#DBEAFE" font-size="42" font-weight="500" letter-spacing="1">Windows System Diagnostics</text>
+    <path d="M620 319h630" stroke="#31506F" stroke-width="2"/>
+    <text x="618" y="382" fill="#F8FAFC" font-size="39" font-weight="600">Diagnose. Monitor. Understand.</text>
+    <text x="618" y="444" fill="#93C5FD" font-size="30" font-weight="500">Free • Open Source • Privacy-first</text>
+    <text x="618" y="506" fill="#A9BDD3" font-size="23" font-weight="700" letter-spacing="2">Maiga Tech Lab</text>
+  </g>
+</svg>
