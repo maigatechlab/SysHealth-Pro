@@ -1,22 +1,35 @@
 # Roadmap
 
-- [x] Initialize public repository.
-- [x] Publish the C# / WPF source, synthetic parser fixture, CI definition and MIT license.
-- [ ] Confirm a successful Windows compilation and unattended parser tests.
-- [ ] Review unsigned CI preview on an approved Windows test environment.
-- [ ] Validate all diagnostic providers, cancellation, exports and data handling against known Windows tools.
-- [ ] Investigate and apply for free trusted signing if eligible; obtain approval and verify signing.
-- [ ] Validate signed binaries on Windows 11 with Smart App Control enabled.
-- [ ] Publish a versioned, tested release with integrity hashes.
-- [ ] Add battery/power, Windows integrity, temperature and richer correlation capabilities.
-- [ ] Publish a portfolio case study with measured results and anonymized screenshots.
+## Completed
 
-No paid service is authorized. Signing acceptance and completion dates are not guaranteed.
+- [x] Public MIT repository, deterministic read-only diagnostics and edition-specific CI.
+- [x] Real standard-user scans on one Windows laptop; synthetic regression coverage for history, privacy, exports, error handling and cancellation.
+- [x] Register Microsoft Store product identity and compile out Community generative AI.
+- [x] Verify official-identity MSIX builds and package contents in CI.
+- [x] Pass Microsoft Store certification for Community 3.1.1.0 and 3.1.2.0; publish to configured private audience (operator evidence).
+- [x] Verify 3.1.2 title bar icon and version on the operator's laptop (reported by operator).
+- [x] Prepare official website, user guide, privacy page and repository presentation on development branch.
 
-## Signing and distribution update
+## Next: distribution and quality
 
-SignPath Foundation declined the initial application because the project is new and lacks sufficient independent reputation. Continue with genuine adoption and free Microsoft Store MSIX distribution evaluation. Community standard-user packaging is under development; Partner Center identity, certification and signed Store installation remain outstanding.
+- [ ] Activate GitHub Pages and verify deployed URLs, responsive layout and links.
+- [ ] Add reviewed, authentic synthetic application screenshots to the website; local screenshot files are not yet available in the repository.
+- [ ] Independently verify installed Store signature and repeat full 3.1.2 acceptance tests, including update and uninstall/reinstall as appropriate.
+- [ ] Validate actual Windows DPI and broader hardware compatibility; simulations do not establish real desktop scaling coverage.
+- [ ] Obtain explicit approval and review before merging the existing draft PR or aligning release tags.
+- [ ] Confirm private beta feedback and obtain explicit approval before public worldwide Store availability.
+- [ ] Prepare launch announcement and professional portfolio case study without unverified performance claims.
 
-## v3.0 implementation
+## Professional preview
 
-Implemented preview: summary history, comparison, HTML report, minimized export, guided checklist, live sampling, battery inventory, WinDbg text import, Windows Update search and local AI endpoint. Remaining: validate on Windows; direct debugger automation, verified OEM version feeds, GPU/CPU temperature providers, signed distribution, and independent community testing.
+- [ ] Independently verify a real elevated scan and compare coverage with Community.
+- [ ] Validate real WinDbg dump analysis and optional local Ollama generation; both remain experimental.
+- [ ] Establish trusted signing for Professional before general binary distribution. SignPath Foundation initially declined the new project.
+- [ ] Review publication controls before restoring any GitHub release workflow.
+
+## Maintenance
+
+- [ ] Update deprecated Node.js-based CI actions after compatibility review.
+- [ ] Improve provider coverage and test additional systems.
+
+No paid service, public application launch, merge or release publication is authorized by website preparation. Historical QA details remain in [TEST-RESULTS.md](TEST-RESULTS.md) and [CHANGELOG.md](CHANGELOG.md).

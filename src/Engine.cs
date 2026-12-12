@@ -14,7 +14,11 @@ namespace SysHealthPro {
   public string Area {get;set;} public string Severity {get;set;} public string Evidence {get;set;} public string Action {get;set;}
  }
  public sealed class Report {
-  public string Version {get;set;} = "3.0.0-alpha";
+#if STORE_BUILD
+  public string Version {get;set;} = "3.1.2";
+#else
+  public string Version {get;set;} = "3.1.0-beta";
+#endif
   public string Computer {get;set;} = Environment.MachineName;
   public string ScanTime {get;set;} = DateTimeOffset.Now.ToString("o");
   public int Days {get;set;}
@@ -43,6 +47,30 @@ namespace SysHealthPro {
   static object Value(ManagementBaseObject o,string key) { try { return o[key]; } catch(ManagementException) {return null;} }
   static string Text(object v) {return v==null?"Unknown":v is Array?string.Join(", ",((Array)v).Cast<object>()):Convert.ToString(v,CultureInfo.InvariantCulture);}
   static ulong? Unsigned(object v) {ulong n; return v!=null && ulong.TryParse(Text(v),out n)?(ulong?)n:null;}
+  internal static string StorageHealthStatusText(ulong? status) {if(!status.HasValue)return "Unknown";switch(status.Value){case 0:return "Healthy";case 1:return "Warning";case 2:return "Unhealthy";case 5:return "Unknown";default:return "Unknown";}}
+  internal static string StorageHealthSeverity(ulong? status) {if(!status.HasValue)return "Unknown";switch(status.Value){case 0:return "Info";case 1:return "Warning";case 2:return "High";default:return "Unknown";}}
+  internal static string StorageHealthAction(ulong? status) {if(status==2)return "Prioritize backup and investigate the drive/controller.";if(status==1)return "Review reliability counters and vendor guidance; a warning does not confirm imminent drive failure.";if(status==0)return "Reported status alone does not establish file integrity or complete SSD health.";return "Health status is unavailable; review provider support and vendor diagnostics. Unknown is not healthy.";}
+  internal static string ProviderErrorText(Exception ex) {if(ex is UnauthorizedAccessException)return "Access denied by Windows or the diagnostic provider.";var management=ex as ManagementException;if(management!=null)return "Windows management provider error: "+management.ErrorCode.ToString()+".";if(ex is TimeoutException)return "The diagnostic provider timed out.";if(ex is IOException)return "The diagnostic provider could not read the requested data.";return "Diagnostic provider error ("+(ex==null?"unknown":ex.GetType().Name)+").";}
+  internal static string StorageValueStatus(object value) {return value==null?"Unavailable":"Available";}
+  internal static string StorageCounterStatus(int count,string error) {return count==1&&string.IsNullOrWhiteSpace(error)?"Read":"Unavailable";}
+  internal static string StorageCounterError(IDictionary<string,object> row) {object value;return row!=null&&row.TryGetValue("CounterError",out value)?Convert.ToString(value,CultureInfo.InvariantCulture):null;}
+  internal static string StorageReliabilityStatus(IDictionary<string,object> row,IEnumerable<string> keys) {return row!=null&&keys!=null&&keys.All(k=>row.ContainsKey(k)&&row[k]!=null)?"Complete":"Partial or unavailable";}
+  // Some Windows battery providers surface BATTERY_UNKNOWN_TIME (UINT32_MAX seconds) as 71582788 minutes.
+  internal static ulong? BatteryRuntimeMinutes(object v) { var n=Unsigned(v);return n.HasValue&&n.Value<71582788UL?n:null; }
+  internal static string BatteryStatusText(object v) {
+   var n=Unsigned(v);if(!n.HasValue)return "Unknown / unavailable";
+   switch(n.Value){case 1:return "Discharging";case 2:return "Unknown (AC power; not discharging)";case 3:return "Fully charged";case 4:return "Low";case 5:return "Critical";case 6:return "Charging";case 7:return "Charging (high)";case 8:return "Charging (low)";case 9:return "Charging (critical)";case 10:return "Undefined";case 11:return "Partially charged";default:return "Unrecognized status ("+n.Value+")";}
+  }
+  public static void SelfTest(){
+   if(BatteryRuntimeMinutes(71582788U).HasValue||BatteryRuntimeMinutes(uint.MaxValue).HasValue||BatteryRuntimeMinutes(45U)!=45UL||BatteryRuntimeMinutes(null)!=null)throw new Exception("Battery runtime sentinel test failed");
+   if(BatteryStatusText(2U)!="Unknown (AC power; not discharging)"||BatteryStatusText(6U)!="Charging"||BatteryStatusText(null)!="Unknown / unavailable")throw new Exception("Battery status interpretation test failed");
+   if(StorageHealthStatusText(0)!="Healthy"||StorageHealthSeverity(0)!="Info"||StorageHealthStatusText(1)!="Warning"||StorageHealthSeverity(1)!="Warning"||StorageHealthStatusText(2)!="Unhealthy"||StorageHealthSeverity(2)!="High"||StorageHealthStatusText(5)!="Unknown"||StorageHealthSeverity(5)!="Unknown"||StorageHealthSeverity(null)!="Unknown"||StorageHealthAction(1).Contains("Prioritize backup"))throw new Exception("Storage health severity regression failed.");
+   var failed=new Report();Section(failed,"synthetic provider error",rows=>{throw new InvalidOperationException("synthetic unavailable");},new Progress<string>(),CancellationToken.None);if(Text(failed.Sections["synthetic provider error"].First()["Error"])!="Diagnostic provider error (InvalidOperationException)."||!failed.Findings.Any(x=>x.Severity=="Unknown"))throw new Exception("Unavailable providers must be explicit and unknown without retaining raw provider messages.");
+   var empty=new Report();Section(empty,"synthetic empty provider",rows=>{},new Progress<string>(),CancellationToken.None);if(Text(empty.Sections["synthetic empty provider"].First()["Status"])!="No matching records returned"||empty.Findings.Last().Severity!="Unknown")throw new Exception("Empty providers must not be interpreted as healthy.");
+   string[] keys="Temperature TemperatureMax Wear PowerOnHours ReadErrorsTotal WriteErrorsTotal ReadErrorsUncorrected WriteErrorsUncorrected".Split(' ');var missingCounters=keys.ToDictionary(k=>k,k=>(object)null);var completeCounters=keys.ToDictionary(k=>k,k=>(object)0);
+   var noCounterError=new Dictionary<string,object>();var failedCounter=new Dictionary<string,object>{{"CounterError","provider unavailable"}};
+   if(StorageValueStatus(null)!="Unavailable"||StorageValueStatus(0)!="Available"||StorageCounterStatus(0,"Expected one counter")!="Unavailable"||StorageCounterStatus(1,"provider error")!="Unavailable"||StorageCounterStatus(1,StorageCounterError(noCounterError))!="Read"||StorageCounterError(failedCounter)!="provider unavailable"||StorageCounterStatus(2,null)!="Unavailable"||StorageReliabilityStatus(missingCounters,keys)!="Partial or unavailable"||StorageReliabilityStatus(completeCounters,keys)!="Complete"||ProviderErrorText(new UnauthorizedAccessException("synthetic path"))!="Access denied by Windows or the diagnostic provider."||ProviderErrorText(new TimeoutException())!="The diagnostic provider timed out.")throw new Exception("Missing storage measurements or provider errors were mislabeled.");
+  }
   static double? GiB(object v) { var n=Unsigned(v);return n.HasValue?(double?)Math.Round(n.Value/1073741824.0,2):null; }
   static Dictionary<string,object> Props(ManagementBaseObject o,string keys) {var d=new Dictionary<string,object>();foreach(var k in keys.Split(' '))d[k]=Value(o,k);return d;}
   static void Query(string ns,string sql,Action<ManagementObject> action,CancellationToken token) {
@@ -52,7 +80,7 @@ namespace SysHealthPro {
   static void Section(Report r,string name,Action<List<Dictionary<string,object>>> collect,IProgress<string> progress,CancellationToken token) {
    token.ThrowIfCancellationRequested();progress.Report(name);var rows=new List<Dictionary<string,object>>();r.Sections[name]=rows;
    try {collect(rows);if(rows.Count==0){rows.Add(Row("Status","No matching records returned"));r.Add(name,"Unknown","No matching records returned.","Check provider support or retained log coverage as applicable.");}}
-   catch(OperationCanceledException){throw;}catch(Exception ex){rows.Add(Row("Error",ex.Message));r.Add(name,"Unknown",ex.Message,"Review access or provider support. Other sections may still be available.");}
+   catch(OperationCanceledException){throw;}catch(Exception ex){string message=ProviderErrorText(ex);rows.Add(Row("Status","Unavailable","Error",message));r.Add(name,"Unknown",name+" data unavailable. "+message,"Review access or provider support. Other sections may still be available.");}
   }
   static List<Dictionary<string,object>> Events(string log,string xpath,Func<EventRecord,bool> filter,int cap,CancellationToken token,Report r) {
    var rows=new List<Dictionary<string,object>>();int examined=0;const int readCap=50000;
@@ -71,19 +99,24 @@ namespace SysHealthPro {
     foreach(var q in new[]{"Win32_ComputerSystem|Manufacturer Model TotalPhysicalMemory","Win32_OperatingSystem|Caption Version BuildNumber LastBootUpTime FreePhysicalMemory TotalVisibleMemorySize","Win32_Processor|Name NumberOfCores NumberOfLogicalProcessors MaxClockSpeed","Win32_PhysicalMemory|BankLabel Capacity Speed ConfiguredClockSpeed Manufacturer PartNumber"}){var p=q.Split('|');Query(Cim,"SELECT "+p[1].Replace(' ',',')+" FROM "+p[0],o=>{var row=Props(o,p[1]);row["Class"]=p[0];rows.Add(row);},token);}
    },progress,token);
    Section(r,"BIOS and firmware",rows=>Query(Cim,"SELECT Manufacturer,SMBIOSBIOSVersion,Version,ReleaseDate FROM Win32_BIOS",o=>rows.Add(Props(o,"Manufacturer SMBIOSBIOSVersion Version ReleaseDate")),token),progress,token);
-   Section(r,"Battery and power",rows=>Query(Cim,"SELECT Name,BatteryStatus,EstimatedChargeRemaining,EstimatedRunTime FROM Win32_Battery",o=>rows.Add(Props(o,"Name BatteryStatus EstimatedChargeRemaining EstimatedRunTime")),token),progress,token);
+   Section(r,"Battery and power",rows=>Query(Cim,"SELECT Name,BatteryStatus,EstimatedChargeRemaining,EstimatedRunTime FROM Win32_Battery",o=>{
+    var rawRuntime=Value(o,"EstimatedRunTime");var runtime=BatteryRuntimeMinutes(rawRuntime);var rawStatus=Value(o,"BatteryStatus");
+    rows.Add(Row("Name",Value(o,"Name"),"BatteryStatus",BatteryStatusText(rawStatus),"BatteryStatusCode",rawStatus,"EstimatedChargeRemaining",Value(o,"EstimatedChargeRemaining"),"EstimatedRunTime",runtime,"EstimatedRunTimeNote",runtime.HasValue?runtime.Value+" minutes estimated":"No reliable runtime estimate available"));
+   },token),progress,token);
    Section(r,"Volumes and dirty bit",rows=>Query(Cim,"SELECT DeviceID,FileSystem,Size,FreeSpace,VolumeDirty FROM Win32_LogicalDisk WHERE DriveType=3",o=>{
     var id=Text(Value(o,"DeviceID"));var fs=Text(Value(o,"FileSystem"));var dirty=Value(o,"VolumeDirty");var status=fs!="NTFS"?"Not applicable":dirty is bool?((bool)dirty?"Dirty":"Clean"):"Unknown";
     rows.Add(Row("Drive",id,"FileSystem",fs,"CapacityGiB",GiB(Value(o,"Size")),"FreeGiB",GiB(Value(o,"FreeSpace")),"DirtyBit",status));
     if(status=="Dirty")r.Add("File system","Warning",id+" dirty bit is set.","Back up and review storage events before repair.");else if(status=="Unknown")r.Add("File system","Unknown",id+" dirty bit unavailable.","Verify using Windows diagnostics.");
    },token),progress,token);
    Section(r,"Physical disks and SSD counters",rows=>Query(Storage,"SELECT * FROM MSFT_PhysicalDisk",o=>{
-    var row=Props(o,"FriendlyName DeviceId MediaType BusType HealthStatus OperationalStatus Size");row["SizeGiB"]=GiB(row["Size"]);string name=Text(row["FriendlyName"]);var h=Unsigned(row["HealthStatus"]);row["Health"]=h==0?"Healthy":h==1?"Warning":h==2?"Unhealthy":"Unknown";
-    r.Add("Storage",h==1||h==2?"High":h==0?"Info":"Unknown",name+" reports "+row["Health"],h==1||h==2?"Prioritize backup and investigate drive/controller.":"Reported status alone does not establish file integrity or complete SSD health.");
-    string[] keys="Temperature TemperatureMax Wear PowerOnHours ReadErrorsTotal WriteErrorsTotal ReadErrorsUncorrected WriteErrorsUncorrected".Split(' ');foreach(var k in keys)row[k]=null;
-    try{using(var counters=o.GetRelated("MSFT_StorageReliabilityCounter","MSFT_PhysicalDiskToStorageReliabilityCounter",null,null,null,null,false,new EnumerationOptions{Timeout=TimeSpan.FromSeconds(30)})){int count=0;foreach(ManagementObject c in counters)using(c){count++;if(count==1)foreach(var k in keys)row[k]=Value(c,k);}if(count!=1){foreach(var k in keys)row[k]=null;row["CounterError"]="Expected one associated counter object; found "+count;}}}
-    catch(Exception ex){row["CounterError"]=ex.Message;}
-    if(keys.Any(k=>row[k]==null))r.Add("Storage","Unknown",name+" reliability counters incomplete or unavailable.","Review counter error and SSD vendor utility; missing values are not zero.");
+    var row=Props(o,"FriendlyName DeviceId MediaType BusType HealthStatus OperationalStatus Size");row["SizeGiB"]=GiB(row["Size"]);string name=Text(row["FriendlyName"]);var h=Unsigned(row["HealthStatus"]);row["Health"]=StorageHealthStatusText(h);
+    r.Add("Storage",StorageHealthSeverity(h),name+" reports "+row["Health"],StorageHealthAction(h));
+    string[] keys="Temperature TemperatureMax Wear PowerOnHours ReadErrorsTotal WriteErrorsTotal ReadErrorsUncorrected WriteErrorsUncorrected".Split(' ');foreach(var k in keys)row[k]=null;int counterCount=0;
+    try{using(var counters=o.GetRelated("MSFT_StorageReliabilityCounter","MSFT_PhysicalDiskToStorageReliabilityCounter",null,null,null,null,false,new EnumerationOptions{Timeout=TimeSpan.FromSeconds(30)})){foreach(ManagementObject c in counters)using(c){token.ThrowIfCancellationRequested();counterCount++;if(counterCount==1)foreach(var k in keys)row[k]=Value(c,k);}if(counterCount!=1){foreach(var k in keys)row[k]=null;row["CounterError"]="Expected one associated reliability-counter object; found "+counterCount+".";}}}
+    catch(OperationCanceledException){throw;}catch(Exception ex){row["CounterError"]=ProviderErrorText(ex);}
+    row["CounterStatus"]=StorageCounterStatus(counterCount,StorageCounterError(row));row["TemperatureStatus"]=StorageValueStatus(row["Temperature"]);row["ReliabilityStatus"]=StorageReliabilityStatus(row,keys);
+    if(row["Temperature"]==null)r.Add("Storage telemetry","Unknown",name+" temperature is unavailable from the Windows storage reliability provider.","No temperature reading is not 0 °C and does not establish overheating; use vendor-supported diagnostics if a temperature is required.");
+    string[] missing=keys.Where(k=>row[k]==null).ToArray();if(missing.Length>0)r.Add("Storage telemetry","Unknown",name+" reliability values unavailable or incomplete: "+string.Join(", ",missing)+". Missing values are not zero.","Provider support varies by drive, controller and firmware. Review the optional counter error and vendor documentation.");
     if(Unsigned(row["ReadErrorsUncorrected"])>0||Unsigned(row["WriteErrorsUncorrected"])>0)r.Add("Storage","High",name+" reports uncorrected I/O errors.","Back up and investigate drive/controller.");
     if(Unsigned(row["Wear"])>=100)r.Add("Storage","High",name+" reports wear at or above 100%.","Verify vendor endurance indicator and plan replacement.");rows.Add(row);
    },token),progress,token);
@@ -95,12 +128,12 @@ namespace SysHealthPro {
    },progress,token);
    Section(r,"Hardware and system event timeline",rows=>{
     var ev=Events("System","*[System["+time+" and (Level=1 or Level=2 or Level=3 or EventID=41 or EventID=1001 or EventID=4101 or EventID=6008 or EventID=1201 or EventID=1101 or EventID=1102)]]",e=>SystemProviders.IsMatch(e.ProviderName??""),500,token,r);rows.AddRange(ev);
-    foreach(var g in ev.GroupBy(x=>Text(x["Provider"])+" / "+Text(x["Id"]))){var e=g.First();var provider=Text(e["Provider"]);int id=(int)e["Id"];bool high=(Has(provider,"whea")&&id==18)||(IsStorage(provider)&&new[]{7,51,55,98,129,153,157}.Contains(id));r.Add("System events",high?"High":Has(provider,"memorydiagnostics")&&id==1201?"Info":"Warning",g.Key+": "+g.Count()+" captured; latest "+Text(e["Time"]),high?"Prioritize backup and investigate hardware/storage path.":"Review event message and nearby timestamps; Event 41 and correlation alone do not identify cause.");}
+    foreach(var g in ev.GroupBy(x=>Text(x["Provider"])+" / "+Text(x["Id"]))){var e=g.First();var provider=Text(e["Provider"]);int id=(int)e["Id"];bool high=(Has(provider,"whea")&&id==18)||(IsStorage(provider)&&new[]{7,51,55,98,129,153,157}.Contains(id));r.Add("System events",high?"High":Has(provider,"memorydiagnostics")&&id==1201?"Info":"Warning","Historical window: "+g.Key+" — "+g.Count()+" captured; latest "+Text(e["Time"]),high?"Prioritize backup and investigate hardware/storage path.":"Review event message and nearby timestamps; Event 41 and correlation alone do not identify cause.");}
    },progress,token);
    Section(r,"GPU and display",rows=>Query(Cim,"SELECT Name,DriverVersion,DriverDate,Status,ConfigManagerErrorCode,CurrentHorizontalResolution,CurrentVerticalResolution,CurrentRefreshRate FROM Win32_VideoController",o=>rows.Add(Props(o,"Name DriverVersion DriverDate Status ConfigManagerErrorCode CurrentHorizontalResolution CurrentVerticalResolution CurrentRefreshRate")),token),progress,token);
    Section(r,"Problem devices",rows=>Query(Cim,"SELECT Name,PNPClass,ConfigManagerErrorCode,Status FROM Win32_PnPEntity WHERE ConfigManagerErrorCode <> 0",o=>{var d=Props(o,"Name PNPClass ConfigManagerErrorCode Status");rows.Add(d);r.Add("Devices","Warning",Text(d["Name"])+" error code "+Text(d["ConfigManagerErrorCode"]),"Review device status in Device Manager.");},token),progress,token);
    Section(r,"Crash dump inventory",rows=>{string root=Environment.GetFolderPath(Environment.SpecialFolder.Windows);foreach(var dir in new[]{Path.Combine(root,"Minidump"),Path.Combine(root,"LiveKernelReports")}){token.ThrowIfCancellationRequested();if(!Directory.Exists(dir))continue;foreach(var f in new DirectoryInfo(dir).EnumerateFiles("*.dmp",SearchOption.AllDirectories).OrderByDescending(x=>x.LastWriteTimeUtc).Take(30))rows.Add(Row("Path",f.FullName,"Modified",f.LastWriteTime.ToString("o"),"Bytes",f.Length));}var full=new FileInfo(Path.Combine(root,"MEMORY.DMP"));if(full.Exists)rows.Add(Row("Path",full.FullName,"Modified",full.LastWriteTime.ToString("o"),"Bytes",full.Length));},progress,token);
-   Section(r,"Windows Error Reporting",rows=>{var ev=Events("Application","*[System["+time+" and EventID=1001]]",e=>Has(e.ProviderName,"Windows Error Reporting"),500,token,r);rows.AddRange(ev.Where(e=>Has(Text(e["Message"]),"LiveKernelEvent|BlueScreen")));if(rows.Count>0)r.Add("Crash reports","Warning",rows.Count+" captured LiveKernelEvent or BlueScreen reports.","Inspect event details and dump files; no dump analysis was performed.");},progress,token);
+   Section(r,"Windows Error Reporting",rows=>{var ev=Events("Application","*[System["+time+" and EventID=1001]]",e=>Has(e.ProviderName,"Windows Error Reporting"),500,token,r);rows.AddRange(ev.Where(e=>Has(Text(e["Message"]),"LiveKernelEvent|BlueScreen")));if(rows.Count>0)r.Add("Crash reports","Warning","Historical window: "+rows.Count+" captured LiveKernelEvent or BlueScreen reports.","Inspect event details and dump files; no dump analysis was performed.");},progress,token);
    Section(r,"Code Integrity (app blocking)",rows=>rows.AddRange(Events("Microsoft-Windows-CodeIntegrity/Operational","*[System["+time+" and (EventID=3076 or EventID=3077 or EventID=3089)]]",e=>true,200,token,r)),progress,token);
    Section(r,"AppLocker script and MSI events",rows=>rows.AddRange(Events("Microsoft-Windows-AppLocker/MSI and Script","*[System["+time+" and (EventID=8028 or EventID=8029 or EventID=8006 or EventID=8007)]]",e=>true,200,token,r)),progress,token);
    progress.Report("Building overall assessment");token.ThrowIfCancellationRequested();r.OverallAssessment=Assessment.Build(r);

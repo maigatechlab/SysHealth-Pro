@@ -2,9 +2,9 @@ param(
   [Parameter(Mandatory=$true)][string]$BuildDirectory,
   [Parameter(Mandatory=$true)][string]$OutputDirectory,
   [string]$IdentityName = 'MaigaTechLab.SysHealthPro',
-  [string]$Publisher = 'CN=MaigaTechLab',
-  [string]$PublisherDisplayName = 'MaigaTechLab',
-  [string]$Version = '2.0.1.0'
+  [string]$Publisher = 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7',
+  [string]$PublisherDisplayName = 'Maiga Tech Lab',
+  [string]$Version = '3.1.2.0'
 )
 $ErrorActionPreference = 'Stop'
 $build = (Resolve-Path $BuildDirectory).Path
@@ -25,37 +25,56 @@ try {
   $manifest.Save((Join-Path $stage 'AppxManifest.xml'))
   $assets = New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Assets')
   Add-Type -AssemblyName System.Drawing
+  $brandingLogo = Join-Path (Split-Path $PSScriptRoot -Parent) 'store-assets\branding\Store-Icon-300.png'
+  if (!(Test-Path -LiteralPath $brandingLogo -PathType Leaf)) { throw 'Official SysHealth Pro branding logo not found.' }
+  $sourceLogo = [System.Drawing.Image]::FromFile($brandingLogo)
+  try {
   foreach ($name in @('StoreLogo.png','Square150x150Logo.png','Square44x44Logo.png')) {
     $size = switch ($name) { 'StoreLogo.png' {50} 'Square150x150Logo.png' {150} default {44} }
     $bitmap = [System.Drawing.Bitmap]::new($size,$size)
     $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
-    $pen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(96,165,250),[float]($size*0.075))
     try {
       $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-      $graphics.Clear([System.Drawing.Color]::FromArgb(20,37,58))
-      $pts = [System.Drawing.PointF[]]@(
-        [System.Drawing.PointF]::new(($size*.5),($size*.13))
-        [System.Drawing.PointF]::new(($size*.8),($size*.25))
-        [System.Drawing.PointF]::new(($size*.73),($size*.65))
-        [System.Drawing.PointF]::new(($size*.5),($size*.85))
-        [System.Drawing.PointF]::new(($size*.27),($size*.65))
-        [System.Drawing.PointF]::new(($size*.2),($size*.25))
-      )
-      $graphics.DrawPolygon($pen,$pts)
-      $graphics.DrawLines($pen,[System.Drawing.PointF[]]@(
-        [System.Drawing.PointF]::new(($size*.35),($size*.49))
-        [System.Drawing.PointF]::new(($size*.45),($size*.6))
-        [System.Drawing.PointF]::new(($size*.66),($size*.38))
-      ))
+      $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $graphics.PixelOffsetMode = [System.Drawing.Drawing2D.PixelOffsetMode]::HighQuality
+      $graphics.CompositingQuality = [System.Drawing.Drawing2D.CompositingQuality]::HighQuality
+      $graphics.DrawImage($sourceLogo,0,0,$size,$size)
       $bitmap.Save((Join-Path $assets.FullName $name),[System.Drawing.Imaging.ImageFormat]::Png)
-    } finally { $pen.Dispose(); $graphics.Dispose(); $bitmap.Dispose() }
+    } finally { $graphics.Dispose(); $bitmap.Dispose() }
   }
+  } finally { $sourceLogo.Dispose() }
   $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\bin'
   $tool = Get-ChildItem $sdk -Filter MakeAppx.exe -Recurse -File | Where-Object { $_.Directory.Name -eq 'x64' } | Sort-Object FullName -Descending | Select-Object -First 1
   if (!$tool) { throw 'Windows SDK MakeAppx.exe not found.' }
   $package = Join-Path $out.FullName 'SysHealthPro-community-x64.msix'
   & $tool.FullName pack /d $stage /p $package /o
   if ($LASTEXITCODE -ne 0) { throw "MSIX packaging failed: $LASTEXITCODE" }
+  # Inspect the generated package rather than only trusting the staging manifest.
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $archive = [System.IO.Compression.ZipFile]::OpenRead($package)
+  try {
+    $entry = $archive.GetEntry('AppxManifest.xml')
+    if (!$entry) { throw 'Packaged manifest missing.' }
+    $reader = [System.IO.StreamReader]::new($entry.Open())
+    try { [xml]$packedManifest = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    $id = $packedManifest.Package.Identity
+    if ($id.Name -cne $IdentityName -or $id.Publisher -cne $Publisher -or $id.Version -cne $Version -or $id.ProcessorArchitecture -cne 'x64' -or $packedManifest.Package.Properties.PublisherDisplayName -cne $PublisherDisplayName) {
+      throw 'Generated MSIX identity does not match requested package configuration.'
+    }
+    $exeEntry = $archive.GetEntry('SysHealthPro.exe')
+    if (!$exeEntry) { throw 'Packaged executable missing.' }
+    $memory = New-Object System.IO.MemoryStream
+    $stream = $exeEntry.Open()
+    try { $stream.CopyTo($memory); $bytes = $memory.ToArray() } finally { $stream.Dispose(); $memory.Dispose() }
+    foreach ($offset in @(0,1)) {
+      $wide = [System.Text.Encoding]::Unicode.GetString($bytes, $offset, $bytes.Length - $offset)
+      foreach ($marker in @('http://127.0.0.1:11434/api/generate','Ollama (experimental)','Generate local interpretation')) {
+        if ($wide.Contains($marker)) { throw 'Store package contains excluded inference functionality.' }
+      }
+    }
+    Write-Host 'Verified Store executable does not contain excluded inference endpoint or UI markers.'
+    Write-Host "Verified packaged manifest: $IdentityName | $PublisherDisplayName | $Version | x64"
+  } finally { $archive.Dispose() }
   Get-FileHash $package -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLowerInvariant())  SysHealthPro-community-x64.msix" } | Set-Content (Join-Path $out.FullName 'SHA256SUMS.txt') -Encoding ascii
 } finally {
   Remove-Item -LiteralPath $stage -Recurse -Force

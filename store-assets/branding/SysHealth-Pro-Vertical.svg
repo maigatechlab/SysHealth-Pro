@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1200" viewBox="0 0 1000 1200" role="img" aria-labelledby="title desc">
+  <title id="title">SysHealth Pro vertical brand</title>
+  <desc id="desc">Stacked SysHealth Pro shield mark, product description and privacy-first message.</desc>
+  <defs>
+    <linearGradient id="shield" x1="0" y1="0" x2="0.86" y2="1"><stop stop-color="#60A5FA"/><stop offset="0.48" stop-color="#2563EB"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1B3552"/><stop offset="1" stop-color="#102036"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#2563EB" stop-opacity=".18"/><stop offset="1" stop-color="#2563EB" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1000" height="1200" rx="40" fill="#14253A"/>
+  <circle cx="500" cy="330" r="390" fill="url(#glow)"/>
+  <g transform="translate(244 72)">
+    <rect width="512" height="512" rx="112" fill="url(#tile)" stroke="#274260" stroke-width="3"/>
+    <path d="M256 52C207 78 158 91 111 103v129c0 105 58 184 145 229 87-45 145-124 145-229V103C354 91 305 78 256 52Z" fill="url(#shield)" stroke="#93C5FD" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M142 259h67l28-62 38 122 34-82 22 22h39" fill="none" stroke="#F8FAFC" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="142" cy="259" r="7" fill="#DBEAFE"/><circle cx="370" cy="259" r="7" fill="#DBEAFE"/>
+  </g>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle">
+    <text x="500" y="700" font-size="86" font-weight="700" letter-spacing="-2"><tspan fill="#F8FAFC">SysHealth </tspan><tspan fill="#60A5FA">Pro</tspan></text>
+    <text x="500" y="779" fill="#DBEAFE" font-size="38" font-weight="500">Windows System Diagnostics</text>
+    <path d="M205 827h590" stroke="#31506F" stroke-width="2"/>
+    <text x="500" y="902" fill="#F8FAFC" font-size="37" font-weight="600">Diagnose. Monitor. Understand.</text>
+    <text x="500" y="971" fill="#93C5FD" font-size="29" font-weight="500">Free • Open Source • Privacy-first</text>
+    <text x="500" y="1070" fill="#A9BDD3" font-size="24" font-weight="700" letter-spacing="2">Maiga Tech Lab</text>
+  </g>
+</svg>
