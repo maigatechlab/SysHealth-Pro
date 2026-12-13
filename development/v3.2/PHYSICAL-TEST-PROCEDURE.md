@@ -30,6 +30,24 @@ Run each profile in each edition where applicable, and repeat in English and Fre
 
 ## Per-run measurements
 
+The repository includes `tools/Measure-SysHealthAcceptance.ps1`, a PowerShell 5.1-compatible helper for collecting process and recorder measurements into CSV. It observes an already-running process and the explicit recorder directory; it does not launch or control the application. Use one 30-minute `IdleBaseline` with FreezeGuard off, then the paired recording profile and set `ReferenceTestId` to the baseline run ID. For the long profiles choose `Recording2h`, `Recording8h` or `Recording24h` and the matching duration. See `ACCEPTANCE-TEST-MATRIX.md` for all profile rows and outcome fields.
+
+Example, after an operator has launched the approved signed candidate and located its process ID:
+
+```powershell
+.\tools\Measure-SysHealthAcceptance.ps1 -Profile IdleBaseline -DurationMinutes 30 `
+  -ProcessId 1234 -RecorderPath "$env:LOCALAPPDATA\MaigaTechLab\SysHealthPro\Preview-3.2\Community\FreezeGuard" `
+  -CsvPath 'D:\AcceptanceEvidence\deviceA-idle.csv' -TestId 'deviceA-idle-01'
+
+.\tools\Measure-SysHealthAcceptance.ps1 -Profile Recording30m -DurationMinutes 30 `
+  -ProcessId 1234 -RecorderPath "$env:LOCALAPPDATA\MaigaTechLab\SysHealthPro\Preview-3.2\Community\FreezeGuard" `
+  -CsvPath 'D:\AcceptanceEvidence\deviceA-record-30m.csv' -TestId 'deviceA-rec-30m-01' `
+  -ReferenceTestId 'deviceA-idle-01' -PackageIdentityName '<Partner-Center identity>' `
+  -PackagePath 'D:\ApprovedTestArtifacts\SysHealthPro-Preview.msix'
+```
+
+The CSV records aggregate package metadata and signature status only, not the package path or signer subject. Its latest-segment scan is limited to 64 KiB and may report provider coverage or checkpoint timestamps as unknown. `Win32_Process` CIM provides read-only process I/O counters; WMI provider, Event Log, DWM, kernel and other Windows process work is not attributed to SysHealth Pro, and process counters do not equal physical disk throughput. The CIM query and directory scans add observer overhead. Per-provider invocation counts are not exposed to this external script and remain unavailable on physical runs unless a separate approved instrumentation method is selected. A recorded checkpoint timestamp is an observation from the journal, not independent hardware verification of durable media. Do not treat a blank/unknown field as zero. The helper does not approve a candidate threshold or calculate a pass/fail result.
+
 Record a CSV or worksheet with one row per profile and checkpoints. Use local secure storage and do not attach raw system event XML or personal paths to public issues.
 
 | Measure | Method |
@@ -40,7 +58,7 @@ Record a CSV or worksheet with one row per profile and checkpoints. Use local se
 | Working set | Same checkpoints; record delta and transient peaks |
 | Process I/O | Read/write transfer bytes for the application process; describe as process I/O, not physical device throughput |
 | Disk telemetry | Average valid `disk.read.bytes_per_second` and `disk.write.bytes_per_second` samples; also note unavailable/partial count and queue/latency coverage |
-| Provider execution | Per-provider invocation counts and timeouts/unavailable results; verify no duplicate Monitor work for coalesced providers |
+| Provider execution | Hosted regression instrumentation records invocation counts; external physical toolkit does not expose per-provider invocation counts. Record provider coverage/timeouts and note any separately approved counter source. |
 | Recorder growth | Total bytes and owned file count in the isolated recorder directory; compare with configured 50 MiB/64-segment caps |
 | Durability | Last successful durable checkpoint/sample timestamp, latest attempt, dropped records and stop confirmation |
 | UI responsiveness | Dispatcher pulse p50/p95/max at 100 ms probe interval while viewing dashboard; record visible stale sample states |

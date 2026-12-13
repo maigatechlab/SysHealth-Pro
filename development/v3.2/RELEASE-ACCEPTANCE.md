@@ -2,7 +2,7 @@
 
 ## Current decision
 
-Phase 3B is accepted as an **automated engineering baseline only**. Phase 3C Windows automation and preview package inspection passed on code commit `24b3eb54495aa02923dbeeb358958fd181f6767b`; Phase 3C release acceptance is **not yet complete**. A green hosted workflow is necessary, but does not pass physical-device, interactive, practitioner, DPI, signing or release-owner gates. Do not merge, tag, publish or submit to the Microsoft Store as part of Phase 3C.
+Phase 3B and Phase 3C are accepted as **automated engineering baselines only**. Phase 3C Windows automation and preview package inspection passed on code commit `24b3eb54495aa02923dbeeb358958fd181f6767b`; Phase 4 prepares the remaining release gates, which are **not yet complete**. A green hosted workflow is necessary, but does not pass physical-device, interactive, practitioner, DPI, signing or release-owner gates. No production release or Store submission is authorized by this preparation.
 
 Current experimental preview target: application `3.2.0-preview.6`, package `3.2.5.0`, identity `MaigaTechLab.SysHealthPro.Preview`, artifact names containing `EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE`. Certified Community Store package remains `3.1.2.0` with its production identity. Never package the certified identity/version as the 3.2 preview.
 

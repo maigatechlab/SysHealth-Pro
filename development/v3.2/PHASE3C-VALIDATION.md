@@ -4,7 +4,7 @@
 
 Phase 3C implementation is on `develop/v3.2-freezeguard-i18n`, based on `8eae7bcfb8944cb868e18c01ff123a34fa11c1aa`; the accepted Phase 3B application baseline is `83c30f42ef610a030992eda38e1c4672ba995ad1`. Phase 3B remains accepted as an automated engineering baseline only. This report is being finalized against the next experimental preview (`3.2.0-preview.6`, package `3.2.5.0`, separate `MaigaTechLab.SysHealthPro.Preview` identity). No Store submission or package installation is part of this phase.
 
-**Automated Windows CI status: pending the Phase 3C branch push.** Do not treat this report as a passed build, release approval, or acceptance of physical-device, human, DPI, accessibility, or signed-installation checks. Actual run links, warning counts, test results, resource checks, package inspection and hosted measurements will be added after GitHub Actions completes. A local .NET SDK or Visual Studio MSBuild is not installed; no additional dependency was installed.
+**Automated Windows CI status: passed on source commit `24b3eb54495aa02923dbeeb358958fd181f6767b`.** Phase 3C is accepted as an automated engineering baseline only. The exact run links, warning counts, regression results, resource/package inspection and hosted measurements are recorded below. This does not approve a production release or pass physical-device, human, DPI, accessibility, signed-installation or Store-submission checks. The report's earlier pending-status wording was stale and has been reconciled against the actual workflow records during Phase 4 preparation.
 
 ## Changes and architecture
 
@@ -150,4 +150,4 @@ The following inventory is the complete tracked diff from Phase 3C baseline `8ea
 
 ## Recommended next phase
 
-Do not begin Phase 4 from this change. First complete the release acceptance and physical test procedure in `RELEASE-ACCEPTANCE.md` and `PHYSICAL-TEST-PROCEDURE.md`, resolve any observed blockers, obtain practitioner/accessibility review, and perform signed installation validation through an approved route. FreezeGuard must remain informational and opt-in; Phase 3C adds no recovery automation.
+Phase 4 acceptance preparation is underway; see `PHASE4-PREPARATION.md`, `STORE-PRIVATE-PREVIEW.md`, `ACCEPTANCE-TEST-MATRIX.md`, `FRENCH-REVIEW.md` and `ACCESSIBILITY-CHECKLIST.md`. Complete the release acceptance and physical test procedures, resolve any observed blockers, obtain practitioner/accessibility review, approve performance limits, and perform signed installation validation through an approved route before any release decision. FreezeGuard remains informational and opt-in; Phase 3C adds no recovery automation.
