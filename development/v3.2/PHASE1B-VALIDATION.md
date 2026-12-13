@@ -3,11 +3,11 @@
 - Branch: `develop/v3.2-freezeguard-i18n`
 - Baseline: `a094aaab59bd7193ac49f5f155309a1978dc038c`
 - Preview identifier: product `3.2.0-preview.2`; preview MSIX identity `MaigaTechLab.SysHealthPro.Preview`, package version `3.2.1.0`
-- Status: implementation prepared for Windows CI; update this report from the actual workflow results before Phase 1B acceptance.
+- Status: **automated Windows validation PASSED** for code commit `269b87e6a3eb7f4048557299f59c77784b5832f6`. Phase 1B acceptance remains open for French practitioner review, interactive accessibility, and physical-display validation. FreezeGuard is not implemented.
 
 ## Architecture changes
 
-`Engine.ParseCheck` now parses separate English and French formatted CHKDSK summaries, normalizes accents and supported Unicode space separators, and validates thousands groups independently of the current UI culture. It retains field-level evidence states and a report-level state (`Confirmed`, `Unknown`, `Incomplete`, `Ambiguous`, or `Unsupported`). Missing fields remain null/unknown; malformed or contradictory evidence is not normalized to zero or a clean result. Parsed evidence includes volume, summary/repair status, bitmap corrections, no-further-action text, file records, bad file records, orphan recovery, bad sectors, unused security descriptors, volume totals, stage 4/5 evidence, and completion wording. The application only reads the existing event message; it does not start CHKDSK or perform repairs.
+`Engine.ParseCheck` now parses separate English and French formatted CHKDSK summaries, normalizes accents, French `œ`/`æ` ligatures and supported Unicode space separators, and validates thousands groups independently of the current UI culture. It retains field-level evidence states and a report-level state (`Confirmed`, `Unknown`, `Incomplete`, `Ambiguous`, or `Unsupported`). Missing fields remain null/unknown; malformed or contradictory evidence is not normalized to zero or a clean result. Parsed evidence includes volume, summary/repair status, bitmap corrections, no-further-action text, file records, bad file records, orphan recovery, bad sectors, unused security descriptors, volume totals, stage 4/5 evidence, and completion wording. The application only reads the existing event message; it does not start CHKDSK or perform repairs.
 
 `Engine.Events` now adds event version and an `EventAnalysis` summary built from `EventRecord.ToXml()`. XML input has a document-size limit, DTD processing disabled, no resolver, and provider/channel/event ID/version checks. The formatted `Message` is preserved separately and unchanged. Structured values are extracted by an explicit provider-specific allowlist; unrelated `EventData` values are not retained, and unvalidated `UserData` is left unsupported. No raw XML is put into the report.
 
@@ -54,32 +54,48 @@ All fixtures are synthetic or sanitized and contain no real machine identity or 
 
 ## Changed files
 
-Pending final inventory after the CI correction cycle. Expected source/workflow areas include:
+The Phase 1B diff from baseline `a094aaab59bd7193ac49f5f155309a1978dc038c` contains 29 files:
 
-- `src/Engine.cs`, `src/Assessment.cs`, `src/Advanced.cs`, `src/App.cs`, `src/Localization.cs`, `src/IntegrationTests.cs`, and `src/SysHealthPro.csproj`.
-- `src/Resources/Strings.resx`, `src/Resources/Strings.fr.resx`.
-- `.github/workflows/windows-build.yml`, `.github/workflows/store-package.yml`, `.github/workflows/v32-preview.yml`.
-- `tests/fixtures/phase1b/*`, `development/v3.2/PLAN.md`, `development/v3.2/LOCALIZATION.md`, and this report.
+- Workflows: `.github/workflows/store-package.yml`, `.github/workflows/v32-preview.yml`, `.github/workflows/windows-build.yml`.
+- Documentation: `development/v3.2/LOCALIZATION.md`, `development/v3.2/PHASE1B-VALIDATION.md`, `development/v3.2/PLAN.md`.
+- Application: `src/Advanced.cs`, `src/App.cs`, `src/Assessment.cs`, `src/Engine.cs`, `src/IntegrationTests.cs`, `src/Localization.cs`, `src/SysHealthPro.csproj`, `src/Resources/Strings.resx`, `src/Resources/Strings.fr.resx`.
+- Synthetic CHKDSK fixtures: `tests/fixtures/phase1b/chkdsk.ambiguous.en-US.txt`, `chkdsk.en-US.txt`, `chkdsk.fr-FR.txt`, `chkdsk.incomplete.fr-FR.txt`, `chkdsk.unsupported.txt`.
+- Synthetic structured event fixtures: `tests/fixtures/phase1b/event-bugcheck-1001.xml`, `event-disk-153.xml`, `event-display-4101.xml`, `event-eventlog-6008.xml`, `event-kernel-power-41.xml`, `event-ntfs-55.xml`, `event-storahci-129.xml`, `event-wer-1001-livekernel.xml`, `event-whea-18.xml`.
 
 ## Test results
 
-Local static checks so far: English/French catalog XML parses, both catalogs have 430 unique and matching keys, and `git diff --check` passes. Local C# build/test status is **BLOCKED** because the machine has a .NET 8 host but no installed .NET SDK; only legacy .NET Framework MSBuild is available, which cannot build this SDK-style project. No dependency was installed.
+### Final Windows Actions results
 
-Windows workflow results are **PENDING** until the pushed commit runs:
+The final source-validation commit was `269b87e6a3eb7f4048557299f59c77784b5832f6`. All three final runs succeeded:
 
-| Check | Result | Details |
+| Workflow | Result | Observed totals and build output |
 |---|---|---|
-| Community build and regression modes | PENDING | Include CHKDSK, structured events, culture/export consistency, preview isolation, existing modes, and edition boundary |
-| Professional build and regression modes | PENDING | Includes Community-shared modes plus existing `ai-unavailable` and `ai-protocol` tests |
-| English/French key and placeholder parity | PENDING | Localization regression mode |
-| French satellite in Community/Professional build output | PENDING | Existing workflow checks retained |
-| French satellite in preview MSIX | PENDING | Preview packager inspects the actual archive |
-| Preview identity/version/asInvoker and not-for-Store markers | PENDING | Preview package identity `.Preview`, package version `3.2.1.0`, `asInvoker`, and explicit experimental label |
-| Production/preview data-root isolation | PENDING | Fixture-only temporary paths; no migration or data writes |
-| `layout-simulated` / physical DPI / accessibility | PENDING / UNTESTED | Runner may clamp viewport; physical display and screen reader testing are not claimed |
-| Physical hardware and real CHKDSK/event-log coverage | UNTESTED | Tests use synthetic fixtures; no repair or hardware stress was run |
+| [Windows build and parser tests — run 49066835489](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49066835489) | **PASSED** | Professional build; 26 regression modes passed, `layout-simulated` skipped; 0 compiler warnings and 0 errors. French satellite found in build output. |
+| [Community MSIX build — run 49066835543](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49066835543) | **PASSED** | Community build; 24 regression modes passed, `layout-simulated` skipped; 0 compiler warnings and 0 errors. French satellite found in build output. |
+| [SysHealth Pro 3.2 bilingual preview — run 49066835533](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49066835533) | **PASSED** | Built both editions; Community 24 modes passed / 1 skipped, Professional 26 passed / 1 skipped (50 passed, 2 skipped total); both builds had 0 compiler warnings and 0 errors. |
 
-After CI completes, replace every `PENDING` with `PASSED`, `FAILED`, `SKIPPED`, or `UNTESTED`, include run links, exact pass/skip/failure totals, compilation warning/error counts, artifact checks, and any correction commits.
+Final CI failures: **none**. Earlier validation attempts did fail and were corrected on this branch before the successful runs: build/API and local-name errors, lost self-test failure detail, CHKDSK cleanup-prefixed/grouped-number parsing, WHEA parity classification precedence, and French ligature normalization. The final reruns above include those corrections. GitHub Actions emitted a runner-level Node.js 20 deprecation advisory for the pinned `checkout@v4`, `upload-artifact@v4`, and `setup-msbuild@v2` actions; it was not a compiler warning or test failure.
+
+### Feature checks
+
+| Check | Result | Evidence |
+|---|---|---|
+| Resource key/value and placeholder parity | **PASSED** | Shared English/French catalogs (430 keys) passed parity; the Professional build also checked 19 Professional-only keys and placeholders. Four culture fallbacks (`en-US`, `en-CA`, `fr-CA`, `fr-FR`) passed in the edition regression suites. |
+| English/French CHKDSK and regional grouping | **PASSED** | Synthetic independent fixtures validated confirmed fields, volume/status, bitmap/orphan/record/sector/surface evidence, grouping, and unknown/ambiguous/incomplete/unsupported cases. No repair was run. |
+| Structured event XML classification | **PASSED** | Kernel-Power, WHEA, WER, display, and NTFS fixtures passed; missing, duplicate, malformed, DTD, unexpected-version, mismatched metadata, range-check, and privacy-allowlist cases passed. |
+| Culture-independent assessments and exports | **PASSED** | English/French canonical assessment and severity parity, APIC and bugcheck facts, history comparison across language changes, localized TXT/CSV/HTML, and unchanged JSON compatibility passed. |
+| Preview data isolation and language persistence | **PASSED** | Temporary-directory Community/Professional/production path separation, repeated language selection, preference merge, cross-process persistence, and no migration/overwrite checks passed. |
+| Community edition boundary | **PASSED** | Community regression verified no Professional resources, inference methods, or Ollama endpoint/UI markers in executable and French satellite. |
+| Professional functionality | **PASSED** | Ten-tab/inference boundary plus `ai-unavailable` and `ai-protocol` synthetic regression modes passed; no paid or external translation service was added. |
+| French resource in actual preview MSIX | **PASSED** | Packager inspected the generated archive and found `fr/SysHealthPro.resources.dll`; it also verified the packed manifest and package metadata. |
+| Preview MSIX identity, labels, execution level | **PASSED** | Generated package uses `MaigaTechLab.SysHealthPro.Preview`, publisher `CN=D373EB93-8F4C-4B1A-9507-24B8241828F7`, x64, version `3.2.1.0`, four declared locales, and experimental “not approved for Store submission” branding. The packaged executable manifest was extracted with Windows SDK `mt.exe` and checked for `asInvoker` / `uiAccess=false`. It was not installed. |
+| MSIX and artifact separation from certified 3.1.2.0 | **PASSED** | The preview build requires a `.Preview` identity and rejects version `3.1.2.0`; actual package filename is `SysHealthPro-v3.2-community-x64-UNSIGNED-preview.msix`. The combined artifact is [UNSIGNED development preview](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49066835533/artifacts/16655419605); the Professional files are in the [Professional preview artifact](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49066835489/artifacts/16655774753). Neither artifact was installed or submitted. |
+| Synthetic PDF/export and report safety | **PASSED** | Existing Edge renderer produced a synthetic two-page PDF with valid signature/EOF; localized HTML/TXT/CSV output and JSON compatibility passed. No real diagnostics were included. |
+| Full simulated layout | **SKIPPED** | Hosted desktop clamped at least one simulated viewport. Other viewport assertions and standard/elevated status binding completed, but this does not establish real DPI behavior. |
+| Local machine compile | **UNTESTED LOCALLY / BLOCKED** | `dotnet --list-sdks` returned no SDK (the host had runtimes only); no Visual Studio MSBuild installation was found. The only local MSBuild was `C:\Windows\Microsoft.NET\Framework64\v4.0.30319\MSBuild.exe`, which cannot build this SDK-style project. No dependency was installed. Windows CI located Visual Studio 2022 Enterprise / MSBuild 17.14.60 and compiled both editions successfully. |
+| Physical DPI, interactive accessibility, French practitioner review, real-world CHKDSK language variants and physical hardware | **UNTESTED** | No interactive desktop review or physical hardware run was performed. CI live scan exercised the hosted Windows runner only. |
+
+The final report and plan update are documentation-only changes made after the tested source commit; no program files changed after the successful workflows.
 
 ## Privacy and security impact
 
@@ -89,10 +105,11 @@ The new event parser bounds XML size, prohibits DTDs/external resolution, and co
 
 - English and French summary forms are fixture-tested; actual Wininit output from all Windows builds/regions is not yet sampled. Less common wording remains unsupported and must remain unknown.
 - French technical terminology, long-label layout, screen-reader names, keyboard-only navigation, actual DPI (100/125/150/200%), and real print output need practitioner/interactive review.
+- Unicode fallback now folds common French `œ`/`æ` ligatures in parser/classifier text; this is not a general transliteration engine, and other untested language variants remain unsupported.
 - Raw OS event messages, provider names, event IDs, error symbols, bugcheck names, WMI values, third-party update titles, and unsupported event payloads are intentionally not translated.
 - WER 1001 has multiple providers and schema variants. Only the allowlisted application WER fixture pattern is interpreted; unknown versions/fields are not generalized.
 - WHEA parity classification still uses a narrow English/French formatted-message fallback when structured fields cannot establish the sub-type. The report flags this result incomplete. `ErrorType` numeric values are not mapped.
-- No runtime screenshots are captured by this report unless an interactive desktop run becomes available; no screenshot-based accessibility or DPI claim is made.
+- No runtime screenshots are included: validation used hosted Windows runners without an interactive desktop review surface. No screenshot-based accessibility or DPI claim is made.
 - GitHub artifact generation and MSIX inspection do not authorize installation, signing, Store submission, release publication, or merge.
 
 ## Recommended FreezeGuard sequence

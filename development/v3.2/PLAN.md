@@ -1,6 +1,6 @@
 # SysHealth Pro 3.2 — FreezeGuard and bilingual application
 
-Status: Phase 1 automated Windows validation passed on the development branch. Phase 1B diagnostic/localization hardening is in progress and awaits its own Windows workflow results and maintainer acceptance. See `PHASE1-VALIDATION.md` and `PHASE1B-VALIDATION.md`. The preview is `3.2.0-preview.2` with a separate preview MSIX identity/version; certified Community package defaults remain 3.1.2.0.
+Status: Phase 1 automated Windows validation passed on the development branch. Phase 1B automated Windows build, regression, resource and preview MSIX validation also passed on `develop/v3.2-freezeguard-i18n`; practitioner, interactive accessibility, and physical-display acceptance remain open. See `PHASE1-VALIDATION.md` and `PHASE1B-VALIDATION.md`. The preview is `3.2.0-preview.2` with a separate preview MSIX identity/version; certified Community package defaults remain 3.1.2.0.
 
 ## Branch isolation
 - Public website and certified Community maintenance: develop/v3.1-beta (Pages /docs).
@@ -21,12 +21,12 @@ Acceptance requires bilingual end-to-end tests and actual Windows runtime testin
 4. Test both editions, EN/FR, packaging resources and permissions, security, resource use, cancellation and recovery from a synthetic abruptly stopped recorder. Test real DPI; verify Store installation on a separate approved release cycle.
 5. Consider optional separate watchdog/ETW only as a later explicitly approved design; evaluate Store policy and permissions separately.
 
-Phase 1 localization architecture and automated Windows build/package validation completed on `develop/v3.2-freezeguard-i18n`; interactive physical-device, accessibility, DPI and bilingual practitioner review remain acceptance requirements. Phase 1B adds tested English/French CHKDSK parsing, allowlisted structured event analysis, preview data isolation, culture-consistency checks and expanded regression workflows. Phase 1B remains open until CI results are reviewed and the report is updated with actual outcomes. FreezeGuard is not implemented and must not start until Phase 1B acceptance is explicitly recorded.
+Phase 1 localization architecture and automated Windows build/package validation completed on `develop/v3.2-freezeguard-i18n`; interactive physical-device, accessibility, DPI and bilingual practitioner review remain acceptance requirements. Phase 1B adds tested English/French CHKDSK parsing, allowlisted structured event analysis, preview data isolation, culture-consistency checks and expanded regression workflows. Phase 1B automated Windows validation passed on code commit `269b87e6a3eb7f4048557299f59c77784b5832f6`; its detailed report records the run links, 50 combined preview regression passes, 2 hosted-layout skips, package inspection, and untested acceptance items. Phase 1B acceptance remains open for those remaining reviews. FreezeGuard is not implemented and must not start until Phase 1B acceptance is explicitly recorded.
 
 ## Phase status and gates
 
 1. **Phase 1 — localization foundation:** automated Windows validation passed for both editions and preview packaging; interactive accessibility, real DPI, signed installation, and bilingual practitioner review are still untested.
-2. **Phase 1B — diagnostic/localization hardening:** implementation is in progress; wait for Community, Professional, preview MSIX and localization regression outcomes in `PHASE1B-VALIDATION.md`.
+2. **Phase 1B — diagnostic/localization hardening:** automated Community, Professional, localization, and preview MSIX checks passed; complete the open practitioner, accessibility, and physical-DPI acceptance items in `PHASE1B-VALIDATION.md` before Phase 1B is accepted.
 3. **Phase 2 — FreezeGuard core:** not started. Use the fake event providers and clock described in `FREEZEGUARD.md`; first implement bounded incident recording and deterministic classification, then recovery UI and reports. Keep the feature opt-in and read-only, with no process termination, forced restart, service, driver, automatic repair or security bypass.
 4. **Phase 3 — FreezeGuard UI and retention:** only after core validation and privacy review; include localization and preview/production data-path tests.
 5. **Acceptance:** verify both editions, culture fallbacks, isolated data, satellite resources and actual preview MSIX in Windows CI; then complete interactive accessibility, long-label layout, physical DPI and French terminology review on an approved test machine. No installation or release is implied by CI artifact generation.
