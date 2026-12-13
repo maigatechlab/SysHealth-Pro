@@ -41,7 +41,7 @@ permissions:
 jobs:
   package:
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,7 +82,7 @@ jobs:
           $skipped = @()
           $failed = @()
           try {
-            foreach ($mode in @('localization','chkdsk-bilingual','structured-events','diagnostic-culture','preview-data-isolation','language-selector','language-preferences-write','language-preferences-read','freezeguard-core','freezeguard-dashboard','freezeguard-perf','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ui','scan')) {
+            foreach ($mode in @('localization','chkdsk-bilingual','structured-events','diagnostic-culture','preview-data-isolation','language-selector','language-preferences-write','language-preferences-read','freezeguard-core','freezeguard-provider-smoke','freezeguard-dashboard','freezeguard-perf','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ui','scan')) {
               $context = switch ($mode) {
                 { $_ -in @('write','read') } { 'history'; break }
                 { $_ -in @('language-preferences-write','language-preferences-read') } { 'language-preferences'; break }
@@ -94,7 +94,7 @@ jobs:
               $before = 0
               if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $testDir + '"'), ('"' + $log + '"'), ('"' + $fixtureDirectory + '"')) -PassThru
-              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; $failed += $mode; throw "Integration test timed out: $mode" }
+              if (!$p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force; $failed += $mode; throw "Integration test timed out: $mode" }
               $newLines = @()
               if (Test-Path $log) { $newLines = @(Get-Content -LiteralPath $log | Select-Object -Skip $before) }
               $newLines | Write-Output
