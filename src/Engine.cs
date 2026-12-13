@@ -52,7 +52,7 @@ namespace SysHealthPro {
   static bool Has(string s,string pattern) { return Regex.IsMatch(s??"",pattern,RegexOptions.IgnoreCase|RegexOptions.Multiline); }
   static string NormalizeDiagnosticText(string value) {
    if(value==null)return string.Empty;var decomposed=value.Normalize(NormalizationForm.FormD);var b=new StringBuilder(decomposed.Length);foreach(char c in decomposed)if(CharUnicodeInfo.GetUnicodeCategory(c)!=UnicodeCategory.NonSpacingMark)b.Append(c);
-   return b.ToString().Replace('\u2019','\'').Replace('\u2018','\'').Replace('\u00a0',' ').Replace('\u202f',' ').ToLowerInvariant();
+   return b.ToString().Replace('\u2019','\'').Replace('\u2018','\'').Replace('\u00a0',' ').Replace('\u202f',' ').ToLowerInvariant().Replace("œ","oe").Replace("æ","ae");
   }
   static bool TryParseGroupedInteger(string raw,out long value) {
    value=0;if(string.IsNullOrWhiteSpace(raw))return false;string s=raw.Trim().TrimEnd('.').Trim();if(s.Length==0||s.Any(c=>(c<'0'||c>'9')&&c!=','&&c!='.'&&c!=' '&&c!='\u00a0'&&c!='\u202f'))return false;
