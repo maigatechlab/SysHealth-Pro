@@ -15,7 +15,8 @@
 - [x] Activate GitHub Pages; deployment succeeded and the maintainer verified desktop homepage rendering.
 - [x] Prepare prominent product headline, dedicated download information, About, changelog, canonical URLs, sitemap and social preview.
 - [ ] Verify latest deployment, mobile rendering and link behavior; search-engine indexing and social card rendering are not guaranteed.
-- [ ] Add reviewed, authentic synthetic application screenshots to the website; local screenshot files are not yet available in the repository.
+- [x] Prepare and integrate six reviewed, authentic interface screenshots from the earlier 3.1.1.0 synthetic demonstration build.
+- [ ] Verify the deployed screenshot gallery and refresh captures to show the current 3.1.2 branding before worldwide launch.
 - [ ] Independently verify installed Store signature and repeat full 3.1.2 acceptance tests, including update and uninstall/reinstall as appropriate.
 - [ ] Validate actual Windows DPI and broader hardware compatibility; simulations do not establish real desktop scaling coverage.
 - [ ] Obtain explicit approval and review before merging the existing draft PR or aligning release tags.
