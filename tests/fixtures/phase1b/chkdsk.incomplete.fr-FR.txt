@@ -1,0 +1,4 @@
+Vérification du système de fichiers sur D:
+Le type du système de fichiers est NTFS.
+Étape 4 : Recherche de clusters défectueux dans les données ... 25 % terminé.
+1 234 enregistrements de fichiers traités.

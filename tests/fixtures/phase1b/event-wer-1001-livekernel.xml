@@ -1,0 +1,14 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Windows Error Reporting" />
+    <EventID>1001</EventID><Version>0</Version><Channel>Application</Channel>
+    <TimeCreated SystemTime="2025-01-03T00:00:00.0000000Z" />
+  </System>
+  <EventData>
+    <Data Name="EventName">LiveKernelEvent</Data>
+    <Data Name="P1">141</Data>
+    <Data Name="ReportId">11111111-2222-3333-4444-555555555555</Data>
+    <Data Name="AttachedFiles">C:\synthetic\fixture.dmp</Data>
+    <Data Name="AccountName">synthetic-user-not-collected</Data>
+  </EventData>
+</Event>

@@ -1,0 +1,7 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Ntfs" />
+    <EventID>55</EventID><Version>0</Version><Channel>System</Channel>
+    <TimeCreated SystemTime="2025-01-05T00:00:00.0000000Z" />
+  </System>
+</Event>

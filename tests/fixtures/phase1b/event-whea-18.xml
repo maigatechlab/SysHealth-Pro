@@ -1,0 +1,15 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-WHEA-Logger" />
+    <EventID>18</EventID><Version>0</Version><Channel>System</Channel>
+    <TimeCreated SystemTime="2025-01-02T00:00:00.0000000Z" />
+  </System>
+  <EventData>
+    <Data Name="ErrorSource">3</Data>
+    <Data Name="ApicId">8</Data>
+    <Data Name="MCABank">5</Data>
+    <Data Name="MciStat">0xbea0000001000108</Data>
+    <Data Name="ErrorType">9</Data>
+    <Data Name="RawData">SYNTHETIC-REDACTED</Data>
+  </EventData>
+</Event>

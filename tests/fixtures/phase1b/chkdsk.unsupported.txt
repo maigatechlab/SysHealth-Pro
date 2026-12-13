@@ -1,0 +1,3 @@
+CHKDSK-Ergebnis für Laufwerk F:
+Dateisystemprüfung abgeschlossen.
+Keine Probleme gefunden.

@@ -204,8 +204,8 @@ A healthy storage status, zero bad sectors or no captured events cannot prove da
   <data name="NoteRam" xml:space="preserve"><value>Inventory only; no memory test</value></data>
   <data name="LimitReadOnly" xml:space="preserve"><value>Read-only snapshot; no repair or file-content validation.</value></data>
   <data name="LimitMissing" xml:space="preserve"><value>Missing counters are unknown, not zero. Storage provider support varies.</value></data>
-  <data name="LimitChkdsk" xml:space="preserve"><value>CHKDSK parser expects English. Zero bad sectors is not a full SSD health test.</value></data>
-  <data name="LimitEvents" xml:space="preserve"><value>Events are selected and capped; absence is not proof of health. Timestamps do not prove causation.</value></data>
+  <data name="LimitChkdsk" xml:space="preserve"><value>CHKDSK English and French summaries are parsed; unsupported or incomplete output remains unknown. Zero bad sectors is not a full SSD health test.</value></data>
+  <data name="LimitEvents" xml:space="preserve"><value>Events are selected and capped; structured fields are allowlisted and provider/version-specific. Raw messages may remain in the Windows display language. Absence is not proof of health; timestamps do not prove causation.</value></data>
   <data name="LimitCrash" xml:space="preserve"><value>Crash dumps are inventoried, not analyzed. No stress or memory test is run.</value></data>
   <data name="ActionDriveHigh" xml:space="preserve"><value>Prioritize backup and investigate the drive/controller.</value></data>
   <data name="ActionDriveWarning" xml:space="preserve"><value>Review reliability counters and vendor guidance; a warning does not confirm imminent drive failure.</value></data>
@@ -401,4 +401,41 @@ A healthy storage status, zero bad sectors or no captured events cannot prove da
   <data name="FieldHorizontalResolution" xml:space="preserve"><value>Horizontal resolution</value></data>
   <data name="FieldVerticalResolution" xml:space="preserve"><value>Vertical resolution</value></data>
   <data name="FieldRefreshRate" xml:space="preserve"><value>Refresh rate</value></data>
+  <data name="ValueConfirmed" xml:space="preserve"><value>Confirmed</value></data>
+  <data name="ValueIncomplete" xml:space="preserve"><value>Incomplete</value></data>
+  <data name="ValueAmbiguous" xml:space="preserve"><value>Ambiguous</value></data>
+  <data name="ValueUnsupported" xml:space="preserve"><value>Unsupported</value></data>
+  <data name="ValueMalformed" xml:space="preserve"><value>Malformed</value></data>
+  <data name="ValueStructured" xml:space="preserve"><value>Structured event fields</value></data>
+  <data name="ValueLocalizedMessageFallback" xml:space="preserve"><value>Localized formatted-message fallback</value></data>
+  <data name="FieldEvidenceState" xml:space="preserve"><value>{0} evidence state</value></data>
+  <data name="ValueProblemsReported" xml:space="preserve"><value>Problems reported</value></data>
+  <data name="LanguageMixed" xml:space="preserve"><value>Mixed</value></data>
+  <data name="DiagnosticUnexpectedRestart" xml:space="preserve"><value>Unexpected restart</value></data>
+  <data name="DiagnosticUnexpectedShutdown" xml:space="preserve"><value>Unexpected shutdown</value></data>
+  <data name="DiagnosticFatalWhea" xml:space="preserve"><value>Fatal WHEA record</value></data>
+  <data name="DiagnosticCorrectedWhea" xml:space="preserve"><value>Corrected WHEA record</value></data>
+  <data name="DiagnosticWer" xml:space="preserve"><value>Windows Error Reporting</value></data>
+  <data name="DiagnosticDisplayTimeout" xml:space="preserve"><value>Display driver timeout</value></data>
+  <data name="DiagnosticNtfs" xml:space="preserve"><value>NTFS event</value></data>
+  <data name="DiagnosticDisk" xml:space="preserve"><value>Disk event</value></data>
+  <data name="DiagnosticStorageTimeout" xml:space="preserve"><value>Storage controller timeout</value></data>
+  <data name="DiagnosticBugcheck" xml:space="preserve"><value>Bugcheck report</value></data>
+  <data name="FieldParseState" xml:space="preserve"><value>Parse state</value></data>
+  <data name="FieldParserLanguage" xml:space="preserve"><value>Parser language</value></data>
+  <data name="FieldSurfaceCompleted" xml:space="preserve"><value>Surface test completed</value></data>
+  <data name="FieldSurfaceState" xml:space="preserve"><value>Surface test state</value></data>
+  <data name="FieldFieldStates" xml:space="preserve"><value>Field states</value></data>
+  <data name="FieldEventVersion" xml:space="preserve"><value>Event version</value></data>
+  <data name="FieldAnalysisKey" xml:space="preserve"><value>Analysis classification</value></data>
+  <data name="FieldAnalysisState" xml:space="preserve"><value>Classification state</value></data>
+  <data name="FieldAnalysisSource" xml:space="preserve"><value>Classification source</value></data>
+  <data name="FieldBugcheckCode" xml:space="preserve"><value>Bugcheck code</value></data>
+  <data name="FieldApicId" xml:space="preserve"><value>APIC ID</value></data>
+  <data name="FieldErrorSource" xml:space="preserve"><value>Error source code</value></data>
+  <data name="FieldWerEventName" xml:space="preserve"><value>WER event name</value></data>
+  <data name="FieldWerCode" xml:space="preserve"><value>WER code</value></data>
+  <data name="FieldReportId" xml:space="preserve"><value>Report ID</value></data>
+  <data name="FieldPowerButtonSignal" xml:space="preserve"><value>Power button signal present</value></data>
+  <data name="FieldSleepInProgress" xml:space="preserve"><value>Sleep in progress code</value></data>
 </root>

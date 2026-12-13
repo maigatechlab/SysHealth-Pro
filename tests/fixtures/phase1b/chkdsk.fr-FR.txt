@@ -1,0 +1,17 @@
+Vérification du système de fichiers sur C:
+Le type du système de fichiers est NTFS.
+Windows a analysé le système de fichiers et a détecté des problèmes.
+Windows a apporté des corrections au système de fichiers.
+Aucune autre action n’est requise.
+Correction des erreurs dans la bitmap du volume.
+
+123 456 enregistrements de fichiers traités.
+0 enregistrements de fichiers incorrects traités.
+2 fichiers non indexés récupérés dans le dossier lost and found.
+0 Ko dans les secteurs défectueux.
+42 descripteurs de sécurité inutilisés traités.
+100 000 000 Ko d’espace disque au total.
+50 000 000 Ko disponibles sur le disque.
+
+Étape 4 : Recherche de clusters défectueux dans les données des fichiers utilisateur ... 100 % terminé.
+Étape 5 : Recherche de clusters défectueux libres ... 100 % terminé.

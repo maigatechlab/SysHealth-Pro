@@ -1,0 +1,5 @@
+Checking file system on E:
+Windows has scanned the file system and found no problems.
+Windows has made corrections to the file system.
+1,23 KB in bad sectors.
+0 KB in bad sectors.

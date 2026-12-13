@@ -204,8 +204,8 @@ Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d�
   <data name="NoteRam" xml:space="preserve"><value>Inventaire uniquement ; aucun test mémoire</value></data>
   <data name="LimitReadOnly" xml:space="preserve"><value>Instantané en lecture seule ; aucune réparation ni validation du contenu des fichiers.</value></data>
   <data name="LimitMissing" xml:space="preserve"><value>Les compteurs absents sont inconnus, et non égaux à zéro. La prise en charge des fournisseurs de stockage varie.</value></data>
-  <data name="LimitChkdsk" xml:space="preserve"><value>L’analyse de CHKDSK attend l’anglais. Zéro secteur défectueux ne constitue pas un test complet de l’état du SSD.</value></data>
-  <data name="LimitEvents" xml:space="preserve"><value>Les événements sont filtrés et limités ; leur absence ne prouve pas un état sain. Les horodatages ne prouvent pas de lien causal.</value></data>
+  <data name="LimitChkdsk" xml:space="preserve"><value>Les résumés CHKDSK en anglais et en français sont analysés ; une sortie non prise en charge ou incomplète reste inconnue. Zéro secteur défectueux ne constitue pas un test complet de l’état du SSD.</value></data>
+  <data name="LimitEvents" xml:space="preserve"><value>Les événements sont sélectionnés et limités ; les champs structurés sont explicitement autorisés selon le fournisseur et la version. Les messages bruts peuvent rester dans la langue d’affichage de Windows. Leur absence ne prouve pas un bon état ; les horodatages ne prouvent pas un lien de causalité.</value></data>
   <data name="LimitCrash" xml:space="preserve"><value>Les vidages mémoire sont répertoriés, mais non analysés. Aucun test de charge ni test mémoire n’est effectué.</value></data>
   <data name="ActionDriveHigh" xml:space="preserve"><value>Priorisez la sauvegarde et examinez le disque ou le contrôleur.</value></data>
   <data name="ActionDriveWarning" xml:space="preserve"><value>Examinez les compteurs de fiabilité et les recommandations du fabricant ; un avertissement ne confirme pas une panne imminente.</value></data>
@@ -401,4 +401,41 @@ Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d�
   <data name="FieldHorizontalResolution" xml:space="preserve"><value>Résolution horizontale</value></data>
   <data name="FieldVerticalResolution" xml:space="preserve"><value>Résolution verticale</value></data>
   <data name="FieldRefreshRate" xml:space="preserve"><value>Fréquence de rafraîchissement</value></data>
+  <data name="ValueConfirmed" xml:space="preserve"><value>Confirmé</value></data>
+  <data name="ValueIncomplete" xml:space="preserve"><value>Incomplet</value></data>
+  <data name="ValueAmbiguous" xml:space="preserve"><value>Ambigu</value></data>
+  <data name="ValueUnsupported" xml:space="preserve"><value>Non pris en charge</value></data>
+  <data name="ValueMalformed" xml:space="preserve"><value>Mal formé</value></data>
+  <data name="ValueStructured" xml:space="preserve"><value>Champs structurés de l’événement</value></data>
+  <data name="ValueLocalizedMessageFallback" xml:space="preserve"><value>Repli sur le message formaté localisé</value></data>
+  <data name="FieldEvidenceState" xml:space="preserve"><value>État de la donnée « {0} »</value></data>
+  <data name="ValueProblemsReported" xml:space="preserve"><value>Problèmes signalés</value></data>
+  <data name="LanguageMixed" xml:space="preserve"><value>Mixte</value></data>
+  <data name="DiagnosticUnexpectedRestart" xml:space="preserve"><value>Redémarrage inattendu</value></data>
+  <data name="DiagnosticUnexpectedShutdown" xml:space="preserve"><value>Arrêt inattendu</value></data>
+  <data name="DiagnosticFatalWhea" xml:space="preserve"><value>Enregistrement WHEA fatal</value></data>
+  <data name="DiagnosticCorrectedWhea" xml:space="preserve"><value>Enregistrement WHEA corrigé</value></data>
+  <data name="DiagnosticWer" xml:space="preserve"><value>Rapports d’erreurs Windows</value></data>
+  <data name="DiagnosticDisplayTimeout" xml:space="preserve"><value>Délai d’attente du pilote d’affichage</value></data>
+  <data name="DiagnosticNtfs" xml:space="preserve"><value>Événement NTFS</value></data>
+  <data name="DiagnosticDisk" xml:space="preserve"><value>Événement disque</value></data>
+  <data name="DiagnosticStorageTimeout" xml:space="preserve"><value>Délai d’attente du contrôleur de stockage</value></data>
+  <data name="DiagnosticBugcheck" xml:space="preserve"><value>Rapport d’arrêt système</value></data>
+  <data name="FieldParseState" xml:space="preserve"><value>État de l’analyse</value></data>
+  <data name="FieldParserLanguage" xml:space="preserve"><value>Langue reconnue</value></data>
+  <data name="FieldSurfaceCompleted" xml:space="preserve"><value>Test de surface terminé</value></data>
+  <data name="FieldSurfaceState" xml:space="preserve"><value>État du test de surface</value></data>
+  <data name="FieldFieldStates" xml:space="preserve"><value>État des champs</value></data>
+  <data name="FieldEventVersion" xml:space="preserve"><value>Version de l’événement</value></data>
+  <data name="FieldAnalysisKey" xml:space="preserve"><value>Classification de l’analyse</value></data>
+  <data name="FieldAnalysisState" xml:space="preserve"><value>État de la classification</value></data>
+  <data name="FieldAnalysisSource" xml:space="preserve"><value>Source de la classification</value></data>
+  <data name="FieldBugcheckCode" xml:space="preserve"><value>Code d’arrêt</value></data>
+  <data name="FieldApicId" xml:space="preserve"><value>ID APIC</value></data>
+  <data name="FieldErrorSource" xml:space="preserve"><value>Code de source d’erreur</value></data>
+  <data name="FieldWerEventName" xml:space="preserve"><value>Nom d’événement WER</value></data>
+  <data name="FieldWerCode" xml:space="preserve"><value>Code WER</value></data>
+  <data name="FieldReportId" xml:space="preserve"><value>ID du rapport</value></data>
+  <data name="FieldPowerButtonSignal" xml:space="preserve"><value>Signal du bouton d’alimentation présent</value></data>
+  <data name="FieldSleepInProgress" xml:space="preserve"><value>Code de mise en veille en cours</value></data>
 </root>

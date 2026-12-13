@@ -1,0 +1,4 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System><Provider Name="storahci" /><EventID>129</EventID><Version>0</Version><Channel>System</Channel><TimeCreated SystemTime="2025-01-07T00:00:00.0000000Z" /></System>
+  <EventData><Data Name="DeviceName">SYNTHETIC-DEVICE</Data><Data Name="PortNumber">1</Data></EventData>
+</Event>

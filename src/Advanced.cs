@@ -26,8 +26,25 @@ namespace SysHealthPro {
   public static JavaScriptSerializer Json(){return new JavaScriptSerializer{MaxJsonLength=16*1024*1024,RecursionLimit=100};}
   internal static string HistoryPathOverride;
   internal static string PreferencesPathOverride;
-  public static string HistoryPath {get{return HistoryPathOverride??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MaigaTechLab","SysHealthPro","summary-history.json");}}
-  public static string PreferencesPath {get{return PreferencesPathOverride??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"MaigaTechLab","SysHealthPro","preferences.json");}}
+  public static string HistoryPath {get{return HistoryPathOverride??Path.Combine(CurrentDataRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),"summary-history.json");}}
+  public static string PreferencesPath {get{return PreferencesPathOverride??Path.Combine(CurrentDataRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),"preferences.json");}}
+  public static string FreezeGuardDataPath {get{return Path.Combine(CurrentDataRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),"FreezeGuard");}}
+  static bool IsPreviewBuild(){
+#if PREVIEW_BUILD
+   return true;
+#else
+   return false;
+#endif
+  }
+  internal static string CurrentDataRoot(string localAppData){return DataRoot(localAppData,IsPreviewBuild(),IsProfessionalBuild());}
+  static bool IsProfessionalBuild(){
+#if STORE_BUILD
+   return false;
+#else
+   return true;
+#endif
+  }
+  internal static string DataRoot(string localAppData,bool previewBuild,bool professional){string root=Path.Combine(localAppData,"MaigaTechLab","SysHealthPro");return previewBuild?Path.Combine(root,"Preview-3.2",professional?"Professional":"Community"):root;}
   public static Snapshot Capture(Report r){
    var a=r.OverallAssessment??Assessment.Build(r);
    return new Snapshot{Time=r.ScanTime,Days=r.Days,Elevated=r.IsElevated,Status=a.Status,Metrics=a.Metrics.ToDictionary(x=>x.Label,x=>x.Value),High=a.Priorities.Count(x=>x.Severity=="High"),Warning=a.Priorities.Count(x=>x.Severity=="Warning"),Limited=r.Findings.Any(x=>(x.Evidence??"").IndexOf("collection limit",StringComparison.OrdinalIgnoreCase)>=0)};
@@ -107,6 +124,7 @@ namespace SysHealthPro {
    token.ThrowIfCancellationRequested();return b.AppendLine(Localization.Get("MonitorTemperaturesNotMeasured")).ToString();
   }
   public static void SelfTest(){
+   string root=DataRoot(Path.Combine(Path.GetTempPath(),"syshealth-isolation-fixture"),false,false);string community=DataRoot(Path.Combine(Path.GetTempPath(),"syshealth-isolation-fixture"),true,false);string professional=DataRoot(Path.Combine(Path.GetTempPath(),"syshealth-isolation-fixture"),true,true);if(root==community||root==professional||community==professional||!community.Contains("Preview-3.2")||!professional.Contains("Preview-3.2"))throw new Exception("Preview persistence is not isolated from production and edition-specific data.");
    var r=new Report{Computer="SECRET-HOST",ScanTime="\"<img src=x onerror=alert(1)>"};r.Add("Test <script>","High","SECRET-PATH <script>alert(1)</script>","Test & review");r.OverallAssessment=Assessment.Build(r);var html=Html(r,"<script>alert(1)</script>");if(Share(r).Contains("SECRET")||html.Contains("<script")||html.Contains("<img")||!html.Contains("&lt;script&gt;")||!html.Contains("&lt;img src=x onerror=alert(1)&gt;"))throw new Exception("Privacy/HTML encoding regression failed");
    foreach(var value in new[]{"=1+1","+1","-1","@SUM(A1:A2)"," \t=HYPERLINK(\"https://example.invalid\")"})if(!MainWindow.Csv(value).StartsWith("\"'",StringComparison.Ordinal))throw new Exception("CSV formula-injection regression failed");if(MainWindow.Csv("safe,\"text\"")!="\"safe,\"\"text\"\"\"")throw new Exception("CSV quoting regression failed");
    if(CpuLoadText(null)!="Unknown / unavailable"||CpuLoadText(new[]{-1,101})!="Unknown / unavailable"||CpuLoadText(new[]{0})!="0%")throw new Exception("CPU monitor missing/invalid data regression failed");

@@ -1,0 +1,19 @@
+Checking file system on C:
+The type of the file system is NTFS.
+Volume label is System.
+
+Windows has scanned the file system and found problems.
+Windows has made corrections to the file system.
+No further action is required.
+Correcting errors in the Volume Bitmap.
+
+123,456 file records processed.
+0 bad file records processed.
+2 unindexed files recovered to lost and found.
+0 KB in bad sectors.
+42 unused security descriptors processed.
+100,000,000 KB total disk space.
+50,000,000 KB available on disk.
+
+Stage 4: Looking for bad clusters in user file data ... 100% completed.
+Stage 5: Looking for bad, free clusters ... 100% completed.

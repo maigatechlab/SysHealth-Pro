@@ -1,0 +1,4 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System><Provider Name="disk" /><EventID>153</EventID><Version>0</Version><Channel>System</Channel><TimeCreated SystemTime="2025-01-06T00:00:00.0000000Z" /></System>
+  <EventData><Data Name="DeviceName">SYNTHETIC-DEVICE</Data></EventData>
+</Event>

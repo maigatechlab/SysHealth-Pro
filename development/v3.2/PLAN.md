@@ -1,6 +1,6 @@
 # SysHealth Pro 3.2 — FreezeGuard and bilingual application
 
-Status: Phase 1 implementation in progress; Windows build/runtime acceptance is not complete. See `PHASE1-VALIDATION.md`. Proposed product track remains 3.2.0; the unsigned preview is labeled `3.2.0-preview.1` and the Store package defaults remain 3.1.2.0.
+Status: Phase 1 automated Windows validation passed on the development branch. Phase 1B diagnostic/localization hardening is in progress and awaits its own Windows workflow results and maintainer acceptance. See `PHASE1-VALIDATION.md` and `PHASE1B-VALIDATION.md`. The preview is `3.2.0-preview.2` with a separate preview MSIX identity/version; certified Community package defaults remain 3.1.2.0.
 
 ## Branch isolation
 - Public website and certified Community maintenance: develop/v3.1-beta (Pages /docs).
@@ -21,7 +21,15 @@ Acceptance requires bilingual end-to-end tests and actual Windows runtime testin
 4. Test both editions, EN/FR, packaging resources and permissions, security, resource use, cancellation and recovery from a synthetic abruptly stopped recorder. Test real DPI; verify Store installation on a separate approved release cycle.
 5. Consider optional separate watchdog/ETW only as a later explicitly approved design; evaluate Store policy and permissions separately.
 
-Phase 1 implementation has started on `develop/v3.2-freezeguard-i18n`: resource catalogs, `ResourceManager`, language preference, localized presentation, regression modes, and isolated preview packaging are in place. Phase 1 remains open until the Windows workflows and actual runtime/package checks pass; do not treat compilation-independent catalog checks as acceptance. The next implementation phase is FreezeGuard core only after Phase 1 closure.
+Phase 1 localization architecture and automated Windows build/package validation completed on `develop/v3.2-freezeguard-i18n`; interactive physical-device, accessibility, DPI and bilingual practitioner review remain acceptance requirements. Phase 1B adds tested English/French CHKDSK parsing, allowlisted structured event analysis, preview data isolation, culture-consistency checks and expanded regression workflows. Phase 1B remains open until CI results are reviewed and the report is updated with actual outcomes. FreezeGuard is not implemented and must not start until Phase 1B acceptance is explicitly recorded.
+
+## Phase status and gates
+
+1. **Phase 1 — localization foundation:** automated Windows validation passed for both editions and preview packaging; interactive accessibility, real DPI, signed installation, and bilingual practitioner review are still untested.
+2. **Phase 1B — diagnostic/localization hardening:** implementation is in progress; wait for Community, Professional, preview MSIX and localization regression outcomes in `PHASE1B-VALIDATION.md`.
+3. **Phase 2 — FreezeGuard core:** not started. Use the fake event providers and clock described in `FREEZEGUARD.md`; first implement bounded incident recording and deterministic classification, then recovery UI and reports. Keep the feature opt-in and read-only, with no process termination, forced restart, service, driver, automatic repair or security bypass.
+4. **Phase 3 — FreezeGuard UI and retention:** only after core validation and privacy review; include localization and preview/production data-path tests.
+5. **Acceptance:** verify both editions, culture fallbacks, isolated data, satellite resources and actual preview MSIX in Windows CI; then complete interactive accessibility, long-label layout, physical DPI and French terminology review on an approved test machine. No installation or release is implied by CI artifact generation.
 
 ## Launch remains a separate track
 Website gallery is already committed and GitHub Pages deployment succeeded on 7181d8a. Screenshots show the earlier version and are labeled synthetic. Current Store 3.1.2.0 remains private. Public launch gates include installed signature evidence, actual DPI testing, user review of the draft PR and explicit Store visibility approval. FreezeGuard and translation are not prerequisites for publishing the existing release unless the maintainer decides otherwise.
