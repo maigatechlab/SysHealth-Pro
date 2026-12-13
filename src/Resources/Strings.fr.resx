@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="LanguageLabel" xml:space="preserve"><value>Langue</value></data>
+  <data name="LanguageSystem" xml:space="preserve"><value>Langue du système</value></data>
+  <data name="LanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="LanguageFrench" xml:space="preserve"><value>Français</value></data>
+  <data name="LanguageRestart" xml:space="preserve"><value>Préférence de langue enregistrée. Redémarrez SysHealth Pro pour l’appliquer. / Language preference saved. Restart SysHealth Pro to apply it.</value></data>
+  <data name="LanguageSaveError" xml:space="preserve"><value>Impossible d’enregistrer la préférence de langue : {0}</value></data>
+  <data name="LanguageSelectName" xml:space="preserve"><value>Langue de l’application</value></data>
+  <data name="EditionCommunity" xml:space="preserve"><value>COMMUNAUTÉ / UTILISATEUR STANDARD</value></data>
+  <data name="EditionProfessional" xml:space="preserve"><value>PROFESSIONNEL / ADMINISTRATEUR</value></data>
+  <data name="EditionCommunityHeader" xml:space="preserve"><value>COMMUNAUTÉ / UTILISATEUR STANDARD</value></data>
+  <data name="EditionProfessionalHeader" xml:space="preserve"><value>PROFESSIONNEL / ADMINISTRATEUR</value></data>
+  <data name="DeploymentCommunity" xml:space="preserve"><value>Cette édition ne demande pas l’élévation des privilèges. Certains fournisseurs de diagnostic protégés peuvent être indisponibles.</value></data>
+  <data name="DeploymentProfessional" xml:space="preserve"><value>Ceci est un aperçu de développement 3.2 non signé. La signature de confiance et la validation Smart App Control sont en attente.</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>SysHealth Pro {0} | {1}</value></data>
+  <data name="HeaderTitle" xml:space="preserve"><value>SYSHEALTH PRO  /  {0}</value></data>
+  <data name="HeaderDescription" xml:space="preserve"><value>Diagnostics Windows en lecture seule  •  Aucune réparation  •  Export local de rapports</value></data>
+  <data name="Lookback" xml:space="preserve"><value>Période (jours)</value></data>
+  <data name="RunDiagnostics" xml:space="preserve"><value>Lancer le diagnostic complet</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="ExportReport" xml:space="preserve"><value>Exporter le rapport</value></data>
+  <data name="ReadyNoScan" xml:space="preserve"><value>Prêt — aucun diagnostic effectué</value></data>
+  <data name="FooterWarning" xml:space="preserve"><value>Les erreurs historiques ne déterminent pas la cause. Vérifiez les données sensibles avant de partager les rapports.</value></data>
+  <data name="TabOverview" xml:space="preserve"><value>Vue d’ensemble</value></data>
+  <data name="TabFindings" xml:space="preserve"><value>Constats</value></data>
+  <data name="TabEvidence" xml:space="preserve"><value>Données et modules</value></data>
+  <data name="TabHistory" xml:space="preserve"><value>Historique</value></data>
+  <data name="TabTroubleshoot" xml:space="preserve"><value>Dépannage</value></data>
+  <data name="TabMonitor" xml:space="preserve"><value>Surveillance</value></data>
+  <data name="TabWinDbg" xml:space="preserve"><value>WinDbg (expérimental)</value></data>
+  <data name="TabUpdates" xml:space="preserve"><value>Mises à jour</value></data>
+  <data name="TabSafety" xml:space="preserve"><value>Sécurité et limites</value></data>
+  <data name="InitialOverview" xml:space="preserve"><value>Lancez le diagnostic complet pour afficher l’évaluation globale.</value></data>
+  <data name="ColumnSeverity" xml:space="preserve"><value>Gravité</value></data>
+  <data name="ColumnArea" xml:space="preserve"><value>Domaine</value></data>
+  <data name="ColumnEvidence" xml:space="preserve"><value>Éléments observés</value></data>
+  <data name="ColumnAction" xml:space="preserve"><value>Action</value></data>
+  <data name="SafetyText" xml:space="preserve"><value>L’application utilise directement les API WMI et du journal des événements Windows. Elle n’exécute ni PowerShell, ni CMD, ni commande de réparation.
+
+Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d’événements ne prouvent pas l’intégrité des données. L’analyse de CHKDSK attend une sortie anglaise ; les champs manquants restent inconnus. Aucun vidage mémoire n’est analysé et aucun test de charge n’est effectué.
+
+{0}</value></data>
+  <data name="ScanPreparing" xml:space="preserve"><value>Analyse : préparation des fournisseurs en lecture seule…</value></data>
+  <data name="ScanProgress" xml:space="preserve"><value>Analyse : {0}</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Analyse annulée ; le rapport précédent est conservé</value></data>
+  <data name="ScanBuildingAssessment" xml:space="preserve"><value>Construction de l’évaluation globale</value></data>
+  <data name="CancelRequested" xml:space="preserve"><value>Annulation demandée ; attente du fournisseur…</value></data>
+  <data name="ScanFailed" xml:space="preserve"><value>Échec de l’analyse</value></data>
+  <data name="DiagnosticError" xml:space="preserve"><value>Erreur de diagnostic</value></data>
+  <data name="ScanComplete" xml:space="preserve"><value>Analyse terminée</value></data>
+  <data name="ReportLoaded" xml:space="preserve"><value>Rapport chargé</value></data>
+  <data name="StatusSummary" xml:space="preserve"><value>{0} — {1} — Élevé {2}  |  Avertissement {3}  |  Inconnu {4}</value></data>
+  <data name="ExportComplete" xml:space="preserve"><value>Exportation terminée</value></data>
+  <data name="ReportExported" xml:space="preserve"><value>Rapport exporté. Vérifiez les détails sensibles avant de le partager.</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Échec de l’exportation</value></data>
+  <data name="ReportFileName" xml:space="preserve"><value>SysHealthPro-{0}</value></data>
+  <data name="HtmlFilter" xml:space="preserve"><value>Rapport HTML (*.html)|*.html</value></data>
+  <data name="JsonFilter" xml:space="preserve"><value>Rapport JSON (*.json)|*.json</value></data>
+  <data name="TextFilter" xml:space="preserve"><value>Rapport texte (*.txt)|*.txt</value></data>
+  <data name="CsvFilter" xml:space="preserve"><value>Constats CSV (*.csv)|*.csv</value></data>
+  <data name="SectionIconUnavailable" xml:space="preserve"><value>L’icône intégrée de la fenêtre SysHealth Pro est indisponible.</value></data>
+  <data name="DialogSysHealth" xml:space="preserve"><value>SysHealth Pro</value></data>
+  <data name="OverallAssessment" xml:space="preserve"><value>ÉVALUATION GLOBALE DU SYSTÈME</value></data>
+  <data name="PrioritizedSteps" xml:space="preserve"><value>Constats prioritaires et prochaines étapes recommandées</value></data>
+  <data name="NextStep" xml:space="preserve"><value>Prochaine étape : {0}</value></data>
+  <data name="NoRecords" xml:space="preserve"><value>Aucun enregistrement correspondant ; cela ne prouve pas leur absence.</value></data>
+  <data name="ProcessorParity" xml:space="preserve"><value>Erreurs de parité interne du processeur par ID APIC</value></data>
+  <data name="CapturedWhea" xml:space="preserve"><value>Enregistrements WHEA capturés par jour</value></data>
+  <data name="BugcheckCodes" xml:space="preserve"><value>Codes d’arrêt (enregistrements système capturés)</value></data>
+  <data name="WerCodes" xml:space="preserve"><value>Codes WER (rapports bruts)</value></data>
+  <data name="CrashCoverage" xml:space="preserve"><value>Couverture des rapports d’incident</value></data>
+  <data name="CrashCoverageText" xml:space="preserve"><value>{0} enregistrements WER capturés ; {1} ID de rapport distincts et utilisables ; {2} enregistrements sans ID utilisable. Les ID distincts ne garantissent pas le nombre d’incidents indépendants.</value></data>
+  <data name="HistoryAutoSave" xml:space="preserve"><value>Enregistrer automatiquement les résumés sur cet appareil (facultatif)</value></data>
+  <data name="HistoryDescription" xml:space="preserve"><value>Seuls les résumés sont conservés, jusqu’à 50 instantanés. L’enregistrement est facultatif ; les éléments bruts restent en mémoire sauf exportation.</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Enregistrer le résumé actuel</value></data>
+  <data name="ReloadSummaries" xml:space="preserve"><value>Recharger les résumés enregistrés</value></data>
+  <data name="CompareBaseline" xml:space="preserve"><value>Comparer la référence sélectionnée à l’analyse actuelle</value></data>
+  <data name="DeleteSummaries" xml:space="preserve"><value>Supprimer tout l’historique enregistré</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Confirmation</value></data>
+  <data name="ConfirmDeleteHistory" xml:space="preserve"><value>Supprimer l’historique de résumés enregistré localement ?</value></data>
+  <data name="RunScanFirst" xml:space="preserve"><value>Lancez d’abord une analyse de diagnostic.</value></data>
+  <data name="SaveBaselineFirst" xml:space="preserve"><value>Enregistrez ou sélectionnez d’abord une référence.</value></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>Historique indisponible : {0}</value></data>
+  <data name="HistorySaveError" xml:space="preserve"><value>Impossible d’enregistrer l’historique : {0}</value></data>
+  <data name="PreferenceHistorySaveError" xml:space="preserve"><value>Impossible d’enregistrer la préférence d’historique : {0}</value></data>
+  <data name="TroubleshootTitle" xml:space="preserve"><value>Dépannage guidé</value></data>
+  <data name="TroubleshootDescription" xml:space="preserve"><value>Suivez la liste fondée sur les éléments observés, une modification à la fois. Les cases cochées ne durent que pendant la session ; aucune commande ni réparation n’est exécutée automatiquement.</value></data>
+  <data name="CopyPrivateSummary" xml:space="preserve"><value>Copier le résumé à données réduites</value></data>
+  <data name="ExportPrivateSummary" xml:space="preserve"><value>Exporter le résumé à données réduites</value></data>
+  <data name="ShareFileName" xml:space="preserve"><value>SysHealthPro-resume</value></data>
+  <data name="StartMonitoring" xml:space="preserve"><value>Démarrer la surveillance</value></data>
+  <data name="StopMonitoring" xml:space="preserve"><value>Arrêter la surveillance</value></data>
+  <data name="MonitorDescription" xml:space="preserve"><value>Échantillonnage toutes les cinq secondes pendant l’activation : charge CPU, utilisation de la mémoire et températures SSD disponibles. Aucune surveillance en arrière-plan après la fermeture.</value></data>
+  <data name="WinDbgTitle" xml:space="preserve"><value>EXPÉRIMENTAL — procédure WinDbg facultative</value></data>
+  <data name="WinDbgDescription" xml:space="preserve"><value>WinDbg n’est pas inclus. S’il est indisponible, le reste de l’application demeure utilisable ; aucun vidage mémoire n’est analysé. S’il est installé, sélectionnez un vidage capturé, copiez son chemin, ouvrez-le dans WinDbg, exécutez !analyze -v, puis importez le texte enregistré. Les vidages ne sont ni téléversés ni exécutés automatiquement.</value></data>
+  <data name="CopyDumpPath" xml:space="preserve"><value>Copier le chemin du vidage sélectionné</value></data>
+  <data name="NoDumpSelected" xml:space="preserve"><value>Aucun vidage sélectionné.</value></data>
+  <data name="OpenWinDbgInstructions" xml:space="preserve"><value>Ouvrir les instructions Microsoft WinDbg</value></data>
+  <data name="CopyDebuggerCommands" xml:space="preserve"><value>Copier les commandes du débogueur</value></data>
+  <data name="ImportDebuggerOutput" xml:space="preserve"><value>Importer le texte de WinDbg</value></data>
+  <data name="TextFilesFilter" xml:space="preserve"><value>Fichiers texte (*.txt;*.log)|*.txt;*.log</value></data>
+  <data name="TextLimit" xml:space="preserve"><value>Le texte dépasse la limite de 2 Mo.</value></data>
+  <data name="UpdatesTitle" xml:space="preserve"><value>Mises à jour Windows et fabricant</value></data>
+  <data name="UpdatesDescription" xml:space="preserve"><value>La recherche facultative dans le catalogue Windows Update contacte le service configuré. Les versions de BIOS, de pilotes et de SSD du fabricant nécessitent une vérification manuelle. Rien n’est installé.</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>Rechercher les mises à jour Windows applicables en ligne</value></data>
+  <data name="ConfirmUpdateSearch" xml:space="preserve"><value>Contacter le service Windows Update configuré pour rechercher les mises à jour applicables ?</value></data>
+  <data name="SearchingUpdates" xml:space="preserve"><value>Recherche dans Windows Update…</value></data>
+  <data name="UpdateSearchUnavailable" xml:space="preserve"><value>Recherche de mises à jour indisponible : {0}</value></data>
+  <data name="BackupFiles" xml:space="preserve"><value>Sauvegardez les fichiers importants avant toute réparation ou modification du micrologiciel</value></data>
+  <data name="RepeatScan" xml:space="preserve"><value>Relancer une analyse avec une période comparable et examiner les changements</value></data>
+  <data name="ReportHeading" xml:space="preserve"><value>Rapport de diagnostic SysHealth Pro</value></data>
+  <data name="ReportOverall" xml:space="preserve"><value>ÉVALUATION GLOBALE</value></data>
+  <data name="ReportMetrics" xml:space="preserve"><value>MESURES</value></data>
+  <data name="ReportPriorities" xml:space="preserve"><value>PRIORITÉS</value></data>
+  <data name="ReportApic" xml:space="preserve"><value>ID APIC</value></data>
+  <data name="ReportWheaDays" xml:space="preserve"><value>WHEA PAR JOUR</value></data>
+  <data name="ReportBugchecks" xml:space="preserve"><value>CODES D’ARRÊT</value></data>
+  <data name="ReportWerCodes" xml:space="preserve"><value>CODES WER (BRUTS)</value></data>
+  <data name="ReportLookback" xml:space="preserve"><value>Période</value></data>
+  <data name="ReportComputer" xml:space="preserve"><value>Ordinateur</value></data>
+  <data name="ReportScan" xml:space="preserve"><value>Analyse</value></data>
+  <data name="ReportLimitations" xml:space="preserve"><value>LIMITES</value></data>
+  <data name="ReportFindings" xml:space="preserve"><value>CONSTATS</value></data>
+  <data name="ReportFullEvidence" xml:space="preserve"><value>Éléments bruts complets — sensibles</value></data>
+  <data name="ReportPrioritiesHtml" xml:space="preserve"><value>Priorités</value></data>
+  <data name="ReportHtmlTitle" xml:space="preserve"><value>Rapport SysHealth Pro</value></data>
+  <data name="RawEventNote" xml:space="preserve"><value>Le texte brut des événements Windows est affiché dans la langue d’origine du système d’exploitation.</value></data>
+  <data name="ValueUnknownUnavailable" xml:space="preserve"><value>Inconnu / indisponible</value></data>
+  <data name="ValueUnknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="ValueNotTested" xml:space="preserve"><value>Non testé</value></data>
+  <data name="SeverityHigh" xml:space="preserve"><value>Élevé</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Avertissement</value></data>
+  <data name="SeverityUnknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="SeverityInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="PrivilegeStandard" xml:space="preserve"><value>Utilisateur standard</value></data>
+  <data name="PrivilegeElevated" xml:space="preserve"><value>Privilèges élevés</value></data>
+  <data name="MetricWhea" xml:space="preserve"><value>Enregistrements WHEA</value></data>
+  <data name="MetricRestarts" xml:space="preserve"><value>Redémarrages inattendus</value></data>
+  <data name="MetricBugchecks" xml:space="preserve"><value>Enregistrements d’arrêt</value></data>
+  <data name="MetricWerIds" xml:space="preserve"><value>ID de rapport WER distincts</value></data>
+  <data name="MetricStorage" xml:space="preserve"><value>État du stockage</value></data>
+  <data name="MetricDirtyBit" xml:space="preserve"><value>Bit d’intégrité NTFS</value></data>
+  <data name="MetricRamIntegrity" xml:space="preserve"><value>Intégrité de la mémoire vive</value></data>
+  <data name="MetricBios" xml:space="preserve"><value>Version BIOS / SMBIOS</value></data>
+  <data name="AreaHardware" xml:space="preserve"><value>Stabilité matérielle</value></data>
+  <data name="AreaProcessor" xml:space="preserve"><value>Processeur / micrologiciel</value></data>
+  <data name="AreaGraphics" xml:space="preserve"><value>Stabilité graphique</value></data>
+  <data name="AreaRestarts" xml:space="preserve"><value>Redémarrages système</value></data>
+  <data name="AreaCrash" xml:space="preserve"><value>Analyse des incidents</value></data>
+  <data name="AreaCoverage" xml:space="preserve"><value>Couverture des éléments</value></data>
+  <data name="AreaStorage" xml:space="preserve"><value>Stockage</value></data>
+  <data name="AreaTelemetry" xml:space="preserve"><value>Télémétrie du stockage</value></data>
+  <data name="AreaChkdsk" xml:space="preserve"><value>CHKDSK</value></data>
+  <data name="AreaFilesystem" xml:space="preserve"><value>Système de fichiers</value></data>
+  <data name="AreaDevices" xml:space="preserve"><value>Périphériques</value></data>
+  <data name="AreaSystemEvents" xml:space="preserve"><value>Événements système</value></data>
+  <data name="AreaCrashReports" xml:space="preserve"><value>Rapports d’incident</value></data>
+  <data name="AreaPermissions" xml:space="preserve"><value>Autorisations</value></data>
+  <data name="FieldSystemInventory" xml:space="preserve"><value>Inventaire système</value></data>
+  <data name="FieldBios" xml:space="preserve"><value>BIOS et micrologiciel</value></data>
+  <data name="FieldBattery" xml:space="preserve"><value>Batterie et alimentation</value></data>
+  <data name="FieldVolumes" xml:space="preserve"><value>Volumes et bit d’intégrité</value></data>
+  <data name="FieldPhysicalDisks" xml:space="preserve"><value>Disques physiques et compteurs SSD</value></data>
+  <data name="FieldChkdsk" xml:space="preserve"><value>Rapports CHKDSK</value></data>
+  <data name="FieldTimeline" xml:space="preserve"><value>Chronologie matérielle et des événements système</value></data>
+  <data name="FieldGpu" xml:space="preserve"><value>GPU et affichage</value></data>
+  <data name="FieldProblemDevices" xml:space="preserve"><value>Périphériques problématiques</value></data>
+  <data name="FieldCrashDumps" xml:space="preserve"><value>Inventaire des vidages mémoire</value></data>
+  <data name="FieldWer" xml:space="preserve"><value>Rapports d’erreurs Windows</value></data>
+  <data name="FieldCodeIntegrity" xml:space="preserve"><value>Intégrité du code (blocage d’application)</value></data>
+  <data name="FieldAppLocker" xml:space="preserve"><value>Événements AppLocker de script et MSI</value></data>
+  <data name="SeverityCodeHigh" xml:space="preserve"><value>Élevé</value></data>
+  <data name="SeverityCodeWarning" xml:space="preserve"><value>Avertissement</value></data>
+  <data name="SeverityCodeUnknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="SeverityCodeInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="ValueHealthy" xml:space="preserve"><value>Sain</value></data>
+  <data name="ValueUnhealthy" xml:space="preserve"><value>Défaillant</value></data>
+  <data name="ValueAvailable" xml:space="preserve"><value>Disponible</value></data>
+  <data name="ValueUnavailable" xml:space="preserve"><value>Indisponible</value></data>
+  <data name="ValueClean" xml:space="preserve"><value>Propre</value></data>
+  <data name="ValueDirty" xml:space="preserve"><value>Marqué comme incorrect</value></data>
+  <data name="ValueNotApplicable" xml:space="preserve"><value>Sans objet</value></data>
+  <data name="ValueRead" xml:space="preserve"><value>Lu</value></data>
+  <data name="ValuePartial" xml:space="preserve"><value>Partiel ou indisponible</value></data>
+  <data name="ValueComplete" xml:space="preserve"><value>Complet</value></data>
+  <data name="ValueCorrectionsReported" xml:space="preserve"><value>Corrections signalées</value></data>
+  <data name="ValueNoProblems" xml:space="preserve"><value>Aucun problème signalé</value></data>
+  <data name="ValueReviewRaw" xml:space="preserve"><value>Inconnu / consulter le rapport brut</value></data>
+  <data name="ValueNoRecords" xml:space="preserve"><value>Aucun enregistrement correspondant</value></data>
+  <data name="CultureNumber" xml:space="preserve"><value>{0:F1}</value></data>
+  <data name="AssessmentAttention" xml:space="preserve"><value>La stabilité du système nécessite une attention particulière</value></data>
+  <data name="AssessmentReview" xml:space="preserve"><value>Examen recommandé</value></data>
+  <data name="AssessmentIncomplete" xml:space="preserve"><value>Évaluation incomplète</value></data>
+  <data name="AssessmentNoHigh" xml:space="preserve"><value>Aucun constat de priorité élevée capturé</value></data>
+  <data name="AssessmentExplanation" xml:space="preserve"><value>Examen fondé sur des règles de la période d’événements historiques sélectionnée et de l’inventaire actuel ; il ne s’agit ni d’un diagnostic ni d’un pourcentage de santé. Deux enregistrements matériels corrigés ou plus déclenchent une priorité d’examen élevée (règle prudente du projet, et non seuil du fabricant). Les données manquantes et les limites de collecte restreignent les conclusions. Aucune réparation automatique.</value></data>
+  <data name="NoteWhea" xml:space="preserve"><value>Enregistrements capturés, pas incidents matériels indépendants</value></data>
+  <data name="NoteRestarts" xml:space="preserve"><value>Kernel-Power 41 ; ne diagnostique pas la cause</value></data>
+  <data name="NoteBugcheck" xml:space="preserve"><value>Événement système 1001</value></data>
+  <data name="NoteRam" xml:space="preserve"><value>Inventaire uniquement ; aucun test mémoire</value></data>
+  <data name="LimitReadOnly" xml:space="preserve"><value>Instantané en lecture seule ; aucune réparation ni validation du contenu des fichiers.</value></data>
+  <data name="LimitMissing" xml:space="preserve"><value>Les compteurs absents sont inconnus, et non égaux à zéro. La prise en charge des fournisseurs de stockage varie.</value></data>
+  <data name="LimitChkdsk" xml:space="preserve"><value>L’analyse de CHKDSK attend l’anglais. Zéro secteur défectueux ne constitue pas un test complet de l’état du SSD.</value></data>
+  <data name="LimitEvents" xml:space="preserve"><value>Les événements sont filtrés et limités ; leur absence ne prouve pas un état sain. Les horodatages ne prouvent pas de lien causal.</value></data>
+  <data name="LimitCrash" xml:space="preserve"><value>Les vidages mémoire sont répertoriés, mais non analysés. Aucun test de charge ni test mémoire n’est effectué.</value></data>
+  <data name="ActionDriveHigh" xml:space="preserve"><value>Priorisez la sauvegarde et examinez le disque ou le contrôleur.</value></data>
+  <data name="ActionDriveWarning" xml:space="preserve"><value>Examinez les compteurs de fiabilité et les recommandations du fabricant ; un avertissement ne confirme pas une panne imminente.</value></data>
+  <data name="ActionDriveHealthy" xml:space="preserve"><value>L’état signalé ne prouve ni l’intégrité des fichiers ni l’état complet du SSD.</value></data>
+  <data name="ActionDriveUnknown" xml:space="preserve"><value>État de santé indisponible ; vérifiez la prise en charge du fournisseur et les diagnostics du fabricant. Inconnu ne signifie pas sain.</value></data>
+  <data name="ActionHardware" xml:space="preserve"><value>Sauvegardez les données importantes, conservez les vidages mémoire et demandez une évaluation matérielle au fabricant.</value></data>
+  <data name="ActionWhea" xml:space="preserve"><value>Examinez le composant ou le type d’erreur WHEA et les paramètres du micrologiciel ; aucun composant défaillant n’est confirmé.</value></data>
+  <data name="ActionGraphics" xml:space="preserve"><value>Examinez l’historique des pilotes graphiques et les vidages mémoire ; testez un pilote graphique OEM et les paramètres d’affichage ou d’alimentation, une modification à la fois. Une panne GPU n’est pas établie.</value></data>
+  <data name="ActionRestart" xml:space="preserve"><value>Comparez les événements d’arrêt, d’alimentation et les vidages mémoire. L’événement 41 seul n’identifie pas la cause.</value></data>
+  <data name="ActionCrash" xml:space="preserve"><value>Ouvrez les vidages mémoire correspondants dans Microsoft WinDbg et lancez !analyze -v. Vérifiez les symboles et la pile avant toute conclusion.</value></data>
+  <data name="ActionDevice" xml:space="preserve"><value>Examinez l’état du périphérique dans le Gestionnaire de périphériques.</value></data>
+  <data name="ActionChkdskReview" xml:space="preserve"><value>Résultat historique ; vérifiez le bit d’intégrité actuel et l’état du SSD. Les champs inconnus nécessitent l’examen du journal brut.</value></data>
+  <data name="ActionChkdskHigh" xml:space="preserve"><value>Sauvegardez les données et examinez le rapport complet ; vérifiez le stockage et l’intégrité du système de fichiers.</value></data>
+  <data name="ActionEvent" xml:space="preserve"><value>Examinez le message d’événement et les horodatages voisins ; l’événement 41 et une corrélation ne déterminent pas la cause.</value></data>
+  <data name="ActionEvidence" xml:space="preserve"><value>Vérifiez l’accès et la conservation des journaux ; l’absence d’éléments ne prouve pas un état sain.</value></data>
+  <data name="ActionCollectionLimit" xml:space="preserve"><value>Les nombres ne portent que sur les enregistrements capturés, pas sur tout l’historique des journaux.</value></data>
+  <data name="CompareBaselineLine" xml:space="preserve"><value>Référence : {0} ({1} jours)</value></data>
+  <data name="CompareCurrentLine" xml:space="preserve"><value>Actuel : {0} ({1} jours)</value></data>
+  <data name="CompareAssessmentLine" xml:space="preserve"><value>Évaluation : {0} → {1}</value></data>
+  <data name="CompareComparable" xml:space="preserve"><value>Périodes de recherche et privilèges configurés comparables ; le chevauchement des périodes et la conservation des journaux limitent toujours les déductions.</value></data>
+  <data name="CompareSuppressed" xml:space="preserve"><value>Couverture, privilèges ou limites d’enregistrements différents : écarts numériques masqués.</value></data>
+  <data name="CompareDelta" xml:space="preserve"><value> (variation {0})</value></data>
+  <data name="CompareMetricLine" xml:space="preserve"><value>{0} : {1} → {2}{3}</value></data>
+  <data name="ShareTitle" xml:space="preserve"><value>SysHealth Pro — résumé de diagnostic à données réduites</value></data>
+  <data name="ShareLookback" xml:space="preserve"><value>Période (jours) : {0}</value></data>
+  <data name="ShareAssessment" xml:space="preserve"><value>Évaluation : {0}</value></data>
+  <data name="ShareHigh" xml:space="preserve"><value>Constats de priorité élevée : {0}</value></data>
+  <data name="ShareWarning" xml:space="preserve"><value>Constats avec avertissement : {0}</value></data>
+  <data name="ShareParity" xml:space="preserve"><value>Enregistrements de parité du processeur : {0}</value></data>
+  <data name="ShareWer" xml:space="preserve"><value>Enregistrements WER capturés : {0}</value></data>
+  <data name="ShareBugcheck" xml:space="preserve"><value>Code d’arrêt {0} : {1}</value></data>
+  <data name="ShareDisclaimer" xml:space="preserve"><value>Aucun journal brut, nom d’ordinateur, date exacte, chemin, ID de rapport ni numéro de série matériel n’est inclus. Vérifiez avant de partager. Les nombres ne sont pas des incidents confirmés.</value></data>
+  <data name="DebuggerDisclaimer" xml:space="preserve"><value>Texte de débogueur importé (non vérifié indépendamment). La présence d’un module nommé ne prouve pas la cause.</value></data>
+  <data name="UpdatesResultCode" xml:space="preserve"><value>Code de résultat Windows Update : {0} (2 = réussite ; les autres codes peuvent indiquer un résultat incomplet).</value></data>
+  <data name="UpdatesReturned" xml:space="preserve"><value>Mises à jour applicables retournées : {0}</value></data>
+  <data name="UpdatesDisplayCap" xml:space="preserve"><value>Affichage limité à 100 mises à jour.</value></data>
+  <data name="UpdatesNotInstalled" xml:space="preserve"><value>Aucune installation effectuée. Les résultats du catalogue ne déterminent pas les versions récentes des micrologiciels ou pilotes OEM.</value></data>
+  <data name="MonitorCpuProvider" xml:space="preserve"><value>Fournisseur CPU : {0}</value></data>
+  <data name="MonitorCpuLoad" xml:space="preserve"><value>Charge CPU : {0}</value></data>
+  <data name="MonitorRamProvider" xml:space="preserve"><value>Fournisseur mémoire vive : {0}</value></data>
+  <data name="MonitorRamUsed" xml:space="preserve"><value>Mémoire vive utilisée : {0}</value></data>
+  <data name="MonitorStorageTemperature" xml:space="preserve"><value>Température du stockage : {0}</value></data>
+  <data name="MonitorStorageTemperatureUnavailable" xml:space="preserve"><value>Température du stockage indisponible : {0}</value></data>
+  <data name="MonitorSsdUnknown" xml:space="preserve"><value>Température SSD : inconnue / indisponible (non signalée par le fournisseur de stockage Windows)</value></data>
+  <data name="MonitorTemperaturesNotMeasured" xml:space="preserve"><value>Les températures CPU/GPU ne sont pas mesurées ; aucun test de charge.</value></data>
+  <data name="HistoryPanelTitle" xml:space="preserve"><value>Historique des analyses et comparaison</value></data>
+  <data name="MonitorPanelTitle" xml:space="preserve"><value>Surveillance en direct des ressources</value></data>
+  <data name="FindingFatalWhea" xml:space="preserve"><value>Nombre d’enregistrements WHEA fatals capturés pendant la période sélectionnée : {0}.</value></data>
+  <data name="FindingProcessorParity" xml:space="preserve"><value>Nombre d’erreurs de parité interne du processeur capturées pendant la période sélectionnée : {0}. ID APIC le plus fréquent : {1} ({2}). Les ID APIC représentent des contextes logiques, pas des cœurs physiques.</value></data>
+  <data name="FindingCorrectedWhea" xml:space="preserve"><value>Nombre d’enregistrements WHEA corrigés capturés pendant la période sélectionnée : {0}.</value></data>
+  <data name="FindingGraphics" xml:space="preserve"><value>Nombre d’enregistrements de bugcheck VIDEO_TDR_FAILURE : {0} ; nombre de rapports WER d’expiration graphique : {1} (des répétitions sont possibles).</value></data>
+  <data name="FindingRestarts" xml:space="preserve"><value>Nombre d’événements Kernel-Power 41 capturés pendant la période sélectionnée : {0}.</value></data>
+  <data name="FindingBugchecks" xml:space="preserve"><value>Nombre d’enregistrements d’arrêt capturés : {0} ; les vidages mémoire ne sont pas analysés.</value></data>
+  <data name="FindingCollectionLimit" xml:space="preserve"><value>Une ou plusieurs limites de collecte des événements ont été atteintes.</value></data>
+  <data name="FindingSystemUnavailable" xml:space="preserve"><value>Les éléments des événements système sont indisponibles ou aucun événement correspondant n’a été renvoyé.</value></data>
+  <data name="FindingStandardUser" xml:space="preserve"><value>Exécution avec des privilèges d’utilisateur standard.</value></data>
+  <data name="FindingProviderAccess" xml:space="preserve"><value>Les compteurs de stockage, journaux ou vidages mémoire protégés peuvent être indisponibles. Les résultats indisponibles ne signifient pas que l’état est sain.</value></data>
+  <data name="FindingNoRecords" xml:space="preserve"><value>Aucun enregistrement correspondant n’a été renvoyé.</value></data>
+  <data name="FindingCheckProvider" xml:space="preserve"><value>Vérifiez la prise en charge du fournisseur ou la période de conservation des journaux, selon le cas.</value></data>
+  <data name="FindingReviewProvider" xml:space="preserve"><value>Vérifiez l’accès ou la prise en charge du fournisseur. Les autres sections peuvent rester disponibles.</value></data>
+  <data name="FindingEventLimit" xml:space="preserve"><value>La limite de collecte des événements a été atteinte.</value></data>
+  <data name="FindingEventLimitAction" xml:space="preserve"><value>Les nombres portent sur les événements capturés uniquement ; consultez l’Observateur d’événements pour l’historique complet.</value></data>
+  <data name="FindingDirtySet" xml:space="preserve"><value>Le bit d’intégrité de {0} est défini.</value></data>
+  <data name="FindingDirtyUnavailable" xml:space="preserve"><value>Le bit d’intégrité de {0} est indisponible.</value></data>
+  <data name="FindingStorageHealth" xml:space="preserve"><value>{0} signale l’état {1}.</value></data>
+  <data name="FindingTemperatureUnavailable" xml:space="preserve"><value>La température de {0} est indisponible auprès du fournisseur de fiabilité du stockage Windows.</value></data>
+  <data name="FindingReliabilityMissing" xml:space="preserve"><value>Les valeurs de fiabilité de {0} sont indisponibles ou incomplètes : {1}. Les valeurs manquantes ne sont pas égales à zéro.</value></data>
+  <data name="FindingUncorrectedIO" xml:space="preserve"><value>{0} signale des erreurs d’entrée/sortie non corrigées.</value></data>
+  <data name="FindingWear" xml:space="preserve"><value>{0} signale une usure égale ou supérieure à 100 %.</value></data>
+  <data name="FindingChkdsk" xml:space="preserve"><value>{0} à {1} : {2} ; correction du bitmap={3} ; Ko de secteurs défectueux={4} ; enregistrements défectueux={5} ; récupération d’orphelins={6}</value></data>
+  <data name="FindingSystemEvent" xml:space="preserve"><value>Période historique : {0} — nombre capturé : {1} ; plus récent : {2}</value></data>
+  <data name="FindingDevice" xml:space="preserve"><value>{0} — code d’erreur {1}</value></data>
+  <data name="FindingWer" xml:space="preserve"><value>Nombre de rapports LiveKernelEvent ou BlueScreen capturés pendant la période sélectionnée : {0}.</value></data>
+  <data name="FindingSectionUnavailable" xml:space="preserve"><value>Données de {0} indisponibles. {1}</value></data>
+  <data name="FindingAccessDenied" xml:space="preserve"><value>Accès refusé par Windows ou par le fournisseur de diagnostic.</value></data>
+  <data name="FindingWindowsProviderError" xml:space="preserve"><value>Erreur du fournisseur de gestion Windows : {0}.</value></data>
+  <data name="FindingProviderTimeout" xml:space="preserve"><value>Le fournisseur de diagnostic a dépassé le délai d’attente.</value></data>
+  <data name="FindingProviderReadError" xml:space="preserve"><value>Le fournisseur de diagnostic n’a pas pu lire les données demandées.</value></data>
+  <data name="FindingProviderError" xml:space="preserve"><value>Erreur du fournisseur de diagnostic ({0}).</value></data>
+  <data name="ActionProcessor" xml:space="preserve"><value>Vérifiez la version du BIOS OEM et les paramètres de tension ou d’alimentation par défaut. Conservez les éléments WHEA. Si l’erreur se répète avec les valeurs par défaut, contactez le fabricant. Une récurrence ne prouve pas une défaillance du processeur.</value></data>
+  <data name="FieldClass" xml:space="preserve"><value>Classe</value></data>
+  <data name="FieldManufacturer" xml:space="preserve"><value>Fabricant</value></data>
+  <data name="FieldModel" xml:space="preserve"><value>Modèle</value></data>
+  <data name="FieldTotalPhysicalMemory" xml:space="preserve"><value>Mémoire physique totale</value></data>
+  <data name="FieldCaption" xml:space="preserve"><value>Légende</value></data>
+  <data name="FieldVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="FieldBuildNumber" xml:space="preserve"><value>Numéro de build</value></data>
+  <data name="FieldLastBoot" xml:space="preserve"><value>Dernier démarrage</value></data>
+  <data name="FieldFreePhysicalMemory" xml:space="preserve"><value>Mémoire physique libre</value></data>
+  <data name="FieldTotalVisibleMemory" xml:space="preserve"><value>Mémoire visible totale</value></data>
+  <data name="FieldCoreCount" xml:space="preserve"><value>Nombre de cœurs</value></data>
+  <data name="FieldLogicalProcessorCount" xml:space="preserve"><value>Processeurs logiques</value></data>
+  <data name="FieldMaxClock" xml:space="preserve"><value>Fréquence maximale</value></data>
+  <data name="FieldBankLabel" xml:space="preserve"><value>Étiquette du banc</value></data>
+  <data name="FieldCapacity" xml:space="preserve"><value>Capacité</value></data>
+  <data name="FieldSpeed" xml:space="preserve"><value>Vitesse</value></data>
+  <data name="FieldConfiguredSpeed" xml:space="preserve"><value>Vitesse configurée</value></data>
+  <data name="FieldPartNumber" xml:space="preserve"><value>Référence</value></data>
+  <data name="FieldSmbiosVersion" xml:space="preserve"><value>Version BIOS SMBIOS</value></data>
+  <data name="FieldReleaseDate" xml:space="preserve"><value>Date de publication</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Nom</value></data>
+  <data name="FieldBatteryStatus" xml:space="preserve"><value>État de la batterie</value></data>
+  <data name="FieldBatteryStatusCode" xml:space="preserve"><value>Code d’état de la batterie</value></data>
+  <data name="FieldCharge" xml:space="preserve"><value>Charge restante</value></data>
+  <data name="FieldRuntime" xml:space="preserve"><value>Autonomie estimée</value></data>
+  <data name="FieldRuntimeNote" xml:space="preserve"><value>Estimation de l’autonomie</value></data>
+  <data name="FieldDrive" xml:space="preserve"><value>Lecteur</value></data>
+  <data name="FieldFileSystemLabel" xml:space="preserve"><value>Système de fichiers</value></data>
+  <data name="FieldCapacityGiB" xml:space="preserve"><value>Capacité (Gio)</value></data>
+  <data name="FieldFreeGiB" xml:space="preserve"><value>Espace libre (Gio)</value></data>
+  <data name="FieldDirtyBitRow" xml:space="preserve"><value>Bit d’intégrité</value></data>
+  <data name="FieldFriendlyName" xml:space="preserve"><value>Nom convivial</value></data>
+  <data name="FieldDeviceId" xml:space="preserve"><value>ID de périphérique</value></data>
+  <data name="FieldMediaType" xml:space="preserve"><value>Type de média</value></data>
+  <data name="FieldBusType" xml:space="preserve"><value>Type de bus</value></data>
+  <data name="FieldHealthStatus" xml:space="preserve"><value>Code d’état de santé</value></data>
+  <data name="FieldOperationalStatus" xml:space="preserve"><value>État opérationnel</value></data>
+  <data name="FieldSize" xml:space="preserve"><value>Taille</value></data>
+  <data name="FieldHealth" xml:space="preserve"><value>État de santé</value></data>
+  <data name="FieldTemperature" xml:space="preserve"><value>Température</value></data>
+  <data name="FieldTemperatureMax" xml:space="preserve"><value>Température maximale</value></data>
+  <data name="FieldWear" xml:space="preserve"><value>Usure</value></data>
+  <data name="FieldPowerOnHours" xml:space="preserve"><value>Heures sous tension</value></data>
+  <data name="FieldReadErrors" xml:space="preserve"><value>Erreurs de lecture (total)</value></data>
+  <data name="FieldWriteErrors" xml:space="preserve"><value>Erreurs d’écriture (total)</value></data>
+  <data name="FieldUncorrectedReadErrors" xml:space="preserve"><value>Erreurs de lecture non corrigées</value></data>
+  <data name="FieldUncorrectedWriteErrors" xml:space="preserve"><value>Erreurs d’écriture non corrigées</value></data>
+  <data name="FieldCounterError" xml:space="preserve"><value>Erreur de compteur</value></data>
+  <data name="FieldCounterStatus" xml:space="preserve"><value>État du compteur</value></data>
+  <data name="FieldTemperatureStatus" xml:space="preserve"><value>État de la température</value></data>
+  <data name="FieldReliabilityStatus" xml:space="preserve"><value>État de fiabilité</value></data>
+  <data name="FieldParsedResult" xml:space="preserve"><value>Résultat analysé</value></data>
+  <data name="FieldVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="FieldStatus" xml:space="preserve"><value>État</value></data>
+  <data name="FieldBitmapCorrected" xml:space="preserve"><value>Bitmap corrigé</value></data>
+  <data name="FieldNoFurtherAction" xml:space="preserve"><value>Aucune autre action</value></data>
+  <data name="FieldSurfaceStages" xml:space="preserve"><value>Étapes de surface signalées</value></data>
+  <data name="FieldFileRecords" xml:space="preserve"><value>Enregistrements de fichiers</value></data>
+  <data name="FieldBadFileRecords" xml:space="preserve"><value>Enregistrements de fichiers défectueux</value></data>
+  <data name="FieldOrphans" xml:space="preserve"><value>Fichiers orphelins récupérés</value></data>
+  <data name="FieldBadSectorKB" xml:space="preserve"><value>Secteurs défectueux (Ko)</value></data>
+  <data name="FieldUnusedDescriptors" xml:space="preserve"><value>Descripteurs de sécurité inutilisés</value></data>
+  <data name="FieldTotalKB" xml:space="preserve"><value>Total (Ko)</value></data>
+  <data name="FieldAvailableKB" xml:space="preserve"><value>Disponible (Ko)</value></data>
+  <data name="FieldTime" xml:space="preserve"><value>Heure</value></data>
+  <data name="FieldModified" xml:space="preserve"><value>Modifié</value></data>
+  <data name="FieldLog" xml:space="preserve"><value>Journal</value></data>
+  <data name="FieldId" xml:space="preserve"><value>ID d’événement</value></data>
+  <data name="FieldProvider" xml:space="preserve"><value>Fournisseur</value></data>
+  <data name="FieldLevel" xml:space="preserve"><value>Niveau</value></data>
+  <data name="FieldRecordId" xml:space="preserve"><value>ID d’enregistrement</value></data>
+  <data name="FieldMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="FieldError" xml:space="preserve"><value>Erreur</value></data>
+  <data name="VendorAsusSupport" xml:space="preserve"><value>Assistance ASUS</value></data>
+  <data name="VendorIntelDrivers" xml:space="preserve"><value>Pilotes Intel</value></data>
+  <data name="VendorNvidiaDrivers" xml:space="preserve"><value>Pilotes NVIDIA</value></data>
+  <data name="VendorWdSupport" xml:space="preserve"><value>Assistance Western Digital</value></data>
+  <data name="HistoryEntry" xml:space="preserve"><value>{0} | {1} jours | {2}</value></data>
+  <data name="BatteryDischarging" xml:space="preserve"><value>En décharge</value></data>
+  <data name="BatteryAcPower" xml:space="preserve"><value>Inconnu (alimentation secteur ; pas en décharge)</value></data>
+  <data name="BatteryFullyCharged" xml:space="preserve"><value>Complètement chargée</value></data>
+  <data name="BatteryLow" xml:space="preserve"><value>Faible</value></data>
+  <data name="BatteryCritical" xml:space="preserve"><value>Critique</value></data>
+  <data name="BatteryCharging" xml:space="preserve"><value>En charge</value></data>
+  <data name="BatteryChargingHigh" xml:space="preserve"><value>En charge (niveau élevé)</value></data>
+  <data name="BatteryChargingLow" xml:space="preserve"><value>En charge (niveau faible)</value></data>
+  <data name="BatteryChargingCritical" xml:space="preserve"><value>En charge (niveau critique)</value></data>
+  <data name="BatteryUndefined" xml:space="preserve"><value>Non défini</value></data>
+  <data name="BatteryPartiallyCharged" xml:space="preserve"><value>Partiellement chargée</value></data>
+  <data name="BatteryRuntimeEstimated" xml:space="preserve"><value>{0} minutes estimées</value></data>
+  <data name="BatteryNoRuntime" xml:space="preserve"><value>Aucune estimation fiable de l’autonomie</value></data>
+  <data name="BatteryUnrecognized" xml:space="preserve"><value>État non reconnu ({0})</value></data>
+  <data name="ActionDirtySet" xml:space="preserve"><value>Sauvegardez les données et examinez les événements de stockage avant toute réparation.</value></data>
+  <data name="ActionDirtyUnknown" xml:space="preserve"><value>Vérifiez l’état à l’aide des diagnostics Windows.</value></data>
+  <data name="ActionTemperatureUnavailable" xml:space="preserve"><value>L’absence de mesure de température ne signifie pas 0 °C et ne prouve pas une surchauffe ; utilisez au besoin les diagnostics recommandés par le fabricant.</value></data>
+  <data name="ActionReliabilityMissing" xml:space="preserve"><value>La prise en charge varie selon le disque, le contrôleur et le micrologiciel. Examinez l’erreur de compteur facultative et la documentation du fabricant.</value></data>
+  <data name="ActionUncorrectedIO" xml:space="preserve"><value>Sauvegardez les données et examinez le disque ou le contrôleur.</value></data>
+  <data name="ActionWear" xml:space="preserve"><value>Vérifiez l’indicateur d’endurance du fabricant et planifiez le remplacement.</value></data>
+  <data name="NoteWerUnavailable" xml:space="preserve"><value>Données d’événements WER indisponibles ; le nombre est inconnu</value></data>
+  <data name="NoteProviderStatus" xml:space="preserve"><value>Signalé par le fournisseur ; des compteurs peuvent manquer</value></data>
+  <data name="NoteDirtySnapshot" xml:space="preserve"><value>Instantané actuel, ne prouve pas l’intégrité des fichiers</value></data>
+  <data name="NoteBiosVersion" xml:space="preserve"><value>Version du micrologiciel du fabricant, et non version de Windows</value></data>
+  <data name="NoteWerDetail" xml:space="preserve"><value>Nombre de rapports WER : {0} ; sans ID utilisable : {1}</value></data>
+  <data name="NoteWerNoIds" xml:space="preserve"><value> ; aucun ID de rapport utilisable, la déduplication est donc impossible</value></data>
+  <data name="ValueTrue" xml:space="preserve"><value>Vrai</value></data>
+  <data name="ValueFalse" xml:space="preserve"><value>Faux</value></data>
+  <data name="FieldPath" xml:space="preserve"><value>Chemin</value></data>
+  <data name="FieldBytes" xml:space="preserve"><value>Octets</value></data>
+  <data name="FieldPnPClass" xml:space="preserve"><value>Classe de périphérique</value></data>
+  <data name="FieldConfigManagerCode" xml:space="preserve"><value>Code d’erreur du Gestionnaire de périphériques</value></data>
+  <data name="FieldDriverVersion" xml:space="preserve"><value>Version du pilote</value></data>
+  <data name="FieldDriverDate" xml:space="preserve"><value>Date du pilote</value></data>
+  <data name="FieldHorizontalResolution" xml:space="preserve"><value>Résolution horizontale</value></data>
+  <data name="FieldVerticalResolution" xml:space="preserve"><value>Résolution verticale</value></data>
+  <data name="FieldRefreshRate" xml:space="preserve"><value>Fréquence de rafraîchissement</value></data>
+</root>

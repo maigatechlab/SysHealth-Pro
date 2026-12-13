@@ -5,6 +5,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Globalization;
 #if !STORE_BUILD
 using System.Net;
 using System.Net.Http;
@@ -19,6 +20,24 @@ using System.Windows.Media.Imaging;
 namespace SysHealthPro {
  internal static class IntegrationTests {
   static void Check(bool ok,string message){if(!ok)throw new Exception(message);}
+  static void TestLocalization(Action<string> note){
+   var en=Localization.RequiredKeys();var fr=Localization.KeysFor(CultureInfo.GetCultureInfo("fr"));Check(en.SequenceEqual(fr),"English and French resource key sets differ.");
+#if !STORE_BUILD
+   var proEn=Localization.ProfessionalRequiredKeys();var proFr=Localization.ProfessionalKeysFor(CultureInfo.GetCultureInfo("fr"));Check(proEn.SequenceEqual(proFr),"Professional English and French resource key sets differ.");foreach(var key in proEn){string a=Localization.GetFor(key,CultureInfo.GetCultureInfo("en-US")),b=Localization.GetFor(key,CultureInfo.GetCultureInfo("fr"));var pa=new Regex(@"\{(\d+)(?:,[^}]*)?(?::[^}]*)?\}").Matches(a).Cast<Match>().Select(x=>x.Groups[1].Value).OrderBy(x=>x,StringComparer.Ordinal);var pb=new Regex(@"\{(\d+)(?:,[^}]*)?(?::[^}]*)?\}").Matches(b).Cast<Match>().Select(x=>x.Groups[1].Value).OrderBy(x=>x,StringComparer.Ordinal);Check(pa.SequenceEqual(pb),"Professional format placeholders differ for resource "+key+".");}
+#endif
+   foreach(var culture in new[]{"en-US","en-CA","fr-CA","fr-FR"})Check(Localization.KeysFor(CultureInfo.GetCultureInfo(culture)).SequenceEqual(en),"Resource fallback failed for "+culture+".");
+   foreach(var key in en){string english=Localization.GetFor(key,CultureInfo.GetCultureInfo("en-US")),french=Localization.GetFor(key,CultureInfo.GetCultureInfo("fr"));var pattern=new Regex(@"\{(\d+)(?:,[^}]*)?(?::[^}]*)?\}").Matches(english).Cast<Match>().Select(x=>x.Groups[1].Value).OrderBy(x=>x,StringComparer.Ordinal);var translated=new Regex(@"\{(\d+)(?:,[^}]*)?(?::[^}]*)?\}").Matches(french).Cast<Match>().Select(x=>x.Groups[1].Value).OrderBy(x=>x,StringComparer.Ordinal);Check(pattern.SequenceEqual(translated),"Format placeholders differ for resource "+key+".");Check(!english.StartsWith("[",StringComparison.Ordinal)&&!french.StartsWith("[",StringComparison.Ordinal),"Resource value missing for "+key+".");}
+   Check(Localization.CultureForPreference("system","fr-CA")=="fr-CA"&&Localization.CultureForPreference("system","fr-FR")=="fr-FR"&&Localization.CultureForPreference("system","en-CA")=="en-CA"&&Localization.CultureForPreference("system","zh-CN")=="en-US","System language detection or unsupported-culture fallback failed.");
+   Check(Localization.CultureForPreference("en","fr-CA")=="en-CA"&&Localization.CultureForPreference("en","en-CA")=="en-CA"&&Localization.CultureForPreference("fr","en-CA")=="fr-CA"&&Localization.CultureForPreference("fr","en-US")=="fr-FR","Explicit language culture selection failed.");
+   Localization.Apply("fr",CultureInfo.GetCultureInfo("fr-CA"));Check(Localization.Get("TabOverview")=="Vue d’ensemble"&&Localization.Present("High")=="Élevé"&&Localization.Present("RecordId")=="ID d’enregistrement"&&Localization.Present(Engine.BatteryStatusText(6U))=="En charge"&&Localization.Present("10 minutes estimated")=="10 minutes estimées","French resource lookup or display mapping failed.");Check(Localization.Format("LanguageSaveError","fixture").Contains("fixture"),"French resource formatting failed.");Check(string.Format(Localization.UiCulture,Localization.Get("CultureNumber"),1.5m)=="1,5"&&Advanced.RamUsageText(50,100)=="50,0%"&&Localization.Present(Advanced.RamUsageText(null,0))==Localization.Get("ValueUnknownUnavailable"),"French decimal or unavailable-value formatting failed.");Check(Localization.Get("LanguageRestart").Contains("Language preference")&&Localization.Get("LanguageRestart").Contains("Préférence de langue"),"Language restart prompt is not bilingual.");
+#if !STORE_BUILD
+   Check(Localization.Get("LocalAIPrompt").StartsWith("Vous êtes",StringComparison.Ordinal)&&Localization.Get("TabAI")=="Ollama (expérimental)","Professional AI prompt or tab did not localize to French.");
+#endif
+   Check(Localization.PresentTimestamp("2025-01-01T00:00:00.0000000+00:00").IndexOf('T')<0,"Display timestamp was not formatted for the selected culture.");
+   var report=new Report{ScanTime="2025-01-01T00:00:00.0000000+00:00",Days=30};report.Sections["Hardware and system event timeline"]=new List<Dictionary<string,object>>{new Dictionary<string,object>{{"Provider","Microsoft-Windows-WHEA-Logger"},{"Id",18},{"Message","Fatal hardware error"}}};var englishAssessment=Assessment.Build(report);string machine=Advanced.Json().Serialize(englishAssessment);Check(Localization.Present(englishAssessment.Priorities.First(x=>x.Area=="Hardware stability").Evidence).StartsWith("Nombre d’enregistrements WHEA fatals",StringComparison.Ordinal),"Dynamic diagnostic evidence was not localized.");Localization.Apply("en",CultureInfo.GetCultureInfo("en-US"));var second=Assessment.Build(report);Check(machine==Advanced.Json().Serialize(second),"Assessment machine data changed with UI language.");
+   Localization.Apply("fr",CultureInfo.GetCultureInfo("fr-FR"));string html=Advanced.Html(report,"synthetic raw evidence");Check(html.Contains("<html lang='fr-FR'>")&&html.Contains("Rapport de diagnostic SysHealth Pro"),"French HTML report language or headings were not localized.");Localization.Apply("en",CultureInfo.GetCultureInfo("en-US"));
+   note("PASS: resource parity and placeholders, four culture fallbacks, System/English/French selection, French formatting, invariant assessment data and localized HTML report language");
+  }
   sealed class CancelAtStage : IProgress<string> {readonly CancellationTokenSource source;readonly string stage;public bool Triggered{get;private set;}public CancelAtStage(CancellationTokenSource source,string stage){this.source=source;this.stage=stage;}public void Report(string value){if(!Triggered&&string.Equals(value,stage,StringComparison.Ordinal)){Triggered=true;source.Cancel();}}}
 #if !STORE_BUILD
   static bool LocalOllamaListening(){try{using(var client=new TcpClient()){client.Connect(IPAddress.Loopback,11434);return true;}}catch{return false;}}
@@ -78,10 +97,19 @@ namespace SysHealthPro {
   }
   public static int Run(string[] args){
    if(args.Length!=4)return 2;
+   Localization.Apply("en",CultureInfo.GetCultureInfo("en-US"));
    string mode=args[1],folder=Path.GetFullPath(args[2]),log=Path.GetFullPath(args[3]);
    try {
     Directory.CreateDirectory(folder);string path=Path.Combine(folder,"test-summary-history.json");Action<string> note=s=>File.AppendAllText(log,s+Environment.NewLine);
-    if(mode=="write"){
+    if(mode=="localization"){
+     TestLocalization(note);
+    }else if(mode=="language-preferences-write"){
+     string pref=Path.Combine(folder,"language-preferences.json");File.WriteAllText(pref,"{\"saveHistoryAutomatically\":true,\"retainedPreference\":\"keep\",\"language\":\"system\"}");Advanced.SaveLanguagePreferenceTo("fr",pref);Check(Advanced.LoadLanguagePreferenceFrom(pref)=="fr"&&Advanced.LoadAutoSaveHistoryFrom(pref),"Saving language replaced an existing preference.");var obj=Advanced.Json().Deserialize<Dictionary<string,object>>(File.ReadAllText(pref));Check(Convert.ToString(obj["retainedPreference"],CultureInfo.InvariantCulture)=="keep","An unrelated preference was overwritten.");note("PASS: language preference saved while existing history and unrelated preferences were preserved");
+    }else if(mode=="language-selector"){
+     string pref=Path.Combine(folder,"selector-preferences.json");Advanced.PreferencesPathOverride=pref;Advanced.HistoryPathOverride=Path.Combine(folder,"selector-history.json");File.WriteAllText(pref,"{\"saveHistoryAutomatically\":true,\"retainedPreference\":\"keep\"}");Localization.Apply("en",CultureInfo.GetCultureInfo("en-US"));var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};var window=new MainWindow();window.TestSelectLanguage(2);Check(Advanced.LoadLanguagePreference()=="fr"&&Advanced.LoadAutoSaveHistory()&&Localization.Preference=="en","Language selector failed to persist selection, preserve existing preferences, or wait for restart.");window.TestSelectLanguage(0);Check(Advanced.LoadLanguagePreference()=="system","Language selector did not persist System default after changing a language.");window.TestSelectLanguage(2);Check(Advanced.LoadLanguagePreference()=="fr","Language selector did not persist a language when changed a second time.");var saved=Advanced.Json().Deserialize<Dictionary<string,object>>(File.ReadAllText(pref));Check(Convert.ToString(saved["retainedPreference"],CultureInfo.InvariantCulture)=="keep","Language selector overwrote an unrelated preference.");window.Close();app.Shutdown();Advanced.PreferencesPathOverride=null;Advanced.HistoryPathOverride=null;Localization.Apply("en",CultureInfo.GetCultureInfo("en-US"));note("PASS: WPF language selector persisted repeat changes and preserved existing history and unrelated settings");
+    }else if(mode=="language-preferences-read"){
+     string pref=Path.Combine(folder,"language-preferences.json");Check(Advanced.LoadLanguagePreferenceFrom(pref)=="fr"&&Advanced.LoadAutoSaveHistoryFrom(pref),"Language/history preferences did not survive a new process.");Localization.Apply(Advanced.LoadLanguagePreferenceFrom(pref),CultureInfo.GetCultureInfo("en-CA"));Check(Localization.UiCulture.Name=="fr-CA","Persisted French choice did not resolve to the Canadian French UI culture.");Advanced.PreferencesPathOverride=pref;Advanced.HistoryPathOverride=Path.Combine(folder,"language-test-history.json");var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};var window=new MainWindow();Check(window.TestLanguageSelectionIndex==2&&window.TestTabHeaders()[0]=="Vue d’ensemble","Persisted language was not applied before WPF window construction.");window.Close();app.Shutdown();Advanced.PreferencesPathOverride=null;Advanced.HistoryPathOverride=null;note("PASS: separate process reloaded French selection, preserved history preference and applied French before opening WPF");
+    }else if(mode=="write"){
      Check(!File.Exists(path),"Expected fresh test directory");Check(Advanced.LoadFrom(path).Count==0,"Missing file must yield empty list");
      for(int i=0;i<55;i++)Advanced.SaveTo(Synthetic(i),path);Advanced.SaveTo(Synthetic(54),path);
      Check(File.Exists(path),"History file missing");Check(!Directory.GetFiles(folder,"*.tmp").Any(),"Temporary file leaked");note("PASS: missing history, save, replace, 55 writes, duplicate save");
@@ -127,18 +155,19 @@ namespace SysHealthPro {
      var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};Advanced.HistoryPathOverride=Path.Combine(folder,"edition-history.json");Advanced.PreferencesPathOverride=Path.Combine(folder,"edition-preferences.json");var window=new MainWindow();window.Show();window.UpdateLayout();
      var expected=new List<string>{"Overview","Findings","Evidence and modules","History","Troubleshoot","Monitor","WinDbg (experimental)","Updates"};
 #if STORE_BUILD
-     Check(new Report().Version=="3.1.2"&&window.Title.StartsWith("SysHealth Pro 3.1.2 |",StringComparison.Ordinal),"Community application/report version is not 3.1.2.");
+     Check(new Report().Version=="3.2.0-preview.1"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.1 |",StringComparison.Ordinal),"Community preview application/report version is not 3.2.0-preview.1.");
      Check(methods.Length==0,"Store binary contains an excluded inference method.");
      Check(!typeof(Advanced).Assembly.GetReferencedAssemblies().Any(x=>x.Name=="System.Net.Http"),"Store binary unexpectedly references the inference HTTP assembly.");
+     string satellitePath=Path.Combine(Path.GetDirectoryName(typeof(Advanced).Assembly.Location),"fr","SysHealthPro.resources.dll");Check(File.Exists(satellitePath),"Community French satellite resource assembly is missing.");var resourceAssemblies=new[]{typeof(Advanced).Assembly,Assembly.LoadFrom(satellitePath)};Check(!resourceAssemblies.SelectMany(x=>x.GetManifestResourceNames()).Any(x=>x.IndexOf("Resources.Professional.Strings",StringComparison.OrdinalIgnoreCase)>=0),"Community executable or French satellite contains Professional-only resources.");
      string safetyText=window.TestSafetyText();Check(safetyText.IndexOf("certification is pending",StringComparison.OrdinalIgnoreCase)<0&&safetyText.IndexOf("certification pending",StringComparison.OrdinalIgnoreCase)<0,"Store safety text contains stale certification-pending messaging.");
 #else
-     Check(new Report().Version=="3.1.0-beta"&&window.Title.StartsWith("SysHealth Pro 3.1.0-beta |",StringComparison.Ordinal),"Professional preview application/report version changed unexpectedly.");
+     Check(new Report().Version=="3.2.0-preview.1"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.1 |",StringComparison.Ordinal),"Professional preview application/report version changed unexpectedly.");
      expected.Add("Ollama (experimental)");
      Check(methods.Any(x=>x.Name=="LocalAI")&&methods.Any(x=>x.Name=="LocalAIWithHandler"),"Professional inference methods missing.");
 #endif
      expected.Add("Safety and limitations");Check(window.TestTabHeaders().SequenceEqual(expected),"Unexpected edition tab set.");window.TestDisplay(SyntheticReport());window.Close();app.Shutdown();Advanced.HistoryPathOverride=null;Advanced.PreferencesPathOverride=null;
 #if STORE_BUILD
-     note("PASS: Store edition has exactly nine expected tabs, no inference methods and no inference HTTP assembly reference.");
+     note("PASS: Community preview has nine expected tabs, no inference methods/HTTP reference, and no Professional resources in the executable or French satellite.");
 #else
      note("PASS: Professional edition retains ten expected tabs and experimental inference methods.");
 #endif

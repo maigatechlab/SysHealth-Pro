@@ -1,0 +1,404 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="LanguageLabel" xml:space="preserve"><value>Language</value></data>
+  <data name="LanguageSystem" xml:space="preserve"><value>System default</value></data>
+  <data name="LanguageEnglish" xml:space="preserve"><value>English</value></data>
+  <data name="LanguageFrench" xml:space="preserve"><value>Français</value></data>
+  <data name="LanguageRestart" xml:space="preserve"><value>Language preference saved. Restart SysHealth Pro to apply it. / Préférence de langue enregistrée. Redémarrez SysHealth Pro pour l’appliquer.</value></data>
+  <data name="LanguageSaveError" xml:space="preserve"><value>Could not save the language preference: {0}</value></data>
+  <data name="LanguageSelectName" xml:space="preserve"><value>Application language</value></data>
+  <data name="EditionCommunity" xml:space="preserve"><value>COMMUNITY / STANDARD USER</value></data>
+  <data name="EditionProfessional" xml:space="preserve"><value>PROFESSIONAL / ADMINISTRATOR</value></data>
+  <data name="EditionCommunityHeader" xml:space="preserve"><value>COMMUNITY / STANDARD USER</value></data>
+  <data name="EditionProfessionalHeader" xml:space="preserve"><value>PROFESSIONAL / ADMINISTRATOR</value></data>
+  <data name="DeploymentCommunity" xml:space="preserve"><value>This edition does not request administrator elevation. Protected diagnostic providers may be unavailable.</value></data>
+  <data name="DeploymentProfessional" xml:space="preserve"><value>This is an unsigned 3.2 development preview. Trusted signing and Smart App Control validation are pending.</value></data>
+  <data name="AppTitle" xml:space="preserve"><value>SysHealth Pro {0} | {1}</value></data>
+  <data name="HeaderTitle" xml:space="preserve"><value>SYSHEALTH PRO  /  {0}</value></data>
+  <data name="HeaderDescription" xml:space="preserve"><value>Read-only Windows diagnostics  •  No repair operations  •  Local report exports</value></data>
+  <data name="Lookback" xml:space="preserve"><value>Lookback (days)</value></data>
+  <data name="RunDiagnostics" xml:space="preserve"><value>Run full diagnostics</value></data>
+  <data name="Cancel" xml:space="preserve"><value>Cancel</value></data>
+  <data name="ExportReport" xml:space="preserve"><value>Export report</value></data>
+  <data name="ReadyNoScan" xml:space="preserve"><value>Ready — no scan performed</value></data>
+  <data name="FooterWarning" xml:space="preserve"><value>Historical errors are not a root-cause diagnosis. Review reports for sensitive data before sharing.</value></data>
+  <data name="TabOverview" xml:space="preserve"><value>Overview</value></data>
+  <data name="TabFindings" xml:space="preserve"><value>Findings</value></data>
+  <data name="TabEvidence" xml:space="preserve"><value>Evidence and modules</value></data>
+  <data name="TabHistory" xml:space="preserve"><value>History</value></data>
+  <data name="TabTroubleshoot" xml:space="preserve"><value>Troubleshoot</value></data>
+  <data name="TabMonitor" xml:space="preserve"><value>Monitor</value></data>
+  <data name="TabWinDbg" xml:space="preserve"><value>WinDbg (experimental)</value></data>
+  <data name="TabUpdates" xml:space="preserve"><value>Updates</value></data>
+  <data name="TabSafety" xml:space="preserve"><value>Safety and limitations</value></data>
+  <data name="InitialOverview" xml:space="preserve"><value>Run full diagnostics to see the overall assessment.</value></data>
+  <data name="ColumnSeverity" xml:space="preserve"><value>Severity</value></data>
+  <data name="ColumnArea" xml:space="preserve"><value>Area</value></data>
+  <data name="ColumnEvidence" xml:space="preserve"><value>Evidence</value></data>
+  <data name="ColumnAction" xml:space="preserve"><value>Action</value></data>
+  <data name="SafetyText" xml:space="preserve"><value>The application uses direct WMI and Windows Event Log APIs. It does not run PowerShell, CMD or repair commands.
+
+A healthy storage status, zero bad sectors or no captured events cannot prove data integrity. CHKDSK parsing expects English; missing fields remain unknown. No crash dump debugging or stress test is performed.
+
+{0}</value></data>
+  <data name="ScanPreparing" xml:space="preserve"><value>Scanning: preparing read-only providers…</value></data>
+  <data name="ScanProgress" xml:space="preserve"><value>Scanning: {0}</value></data>
+  <data name="ScanCancelled" xml:space="preserve"><value>Scan cancelled; previous report retained</value></data>
+  <data name="ScanBuildingAssessment" xml:space="preserve"><value>Building overall assessment</value></data>
+  <data name="CancelRequested" xml:space="preserve"><value>Cancel requested; waiting for provider…</value></data>
+  <data name="ScanFailed" xml:space="preserve"><value>Scan failed</value></data>
+  <data name="DiagnosticError" xml:space="preserve"><value>Diagnostic error</value></data>
+  <data name="ScanComplete" xml:space="preserve"><value>Scan complete</value></data>
+  <data name="ReportLoaded" xml:space="preserve"><value>Report loaded</value></data>
+  <data name="StatusSummary" xml:space="preserve"><value>{0} — {1} — High {2}  |  Warning {3}  |  Unknown {4}</value></data>
+  <data name="ExportComplete" xml:space="preserve"><value>Export complete</value></data>
+  <data name="ReportExported" xml:space="preserve"><value>Report exported. Review sensitive details before sharing.</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Export failed</value></data>
+  <data name="ReportFileName" xml:space="preserve"><value>SysHealthPro-{0}</value></data>
+  <data name="HtmlFilter" xml:space="preserve"><value>HTML report (*.html)|*.html</value></data>
+  <data name="JsonFilter" xml:space="preserve"><value>JSON report (*.json)|*.json</value></data>
+  <data name="TextFilter" xml:space="preserve"><value>Text report (*.txt)|*.txt</value></data>
+  <data name="CsvFilter" xml:space="preserve"><value>Findings CSV (*.csv)|*.csv</value></data>
+  <data name="SectionIconUnavailable" xml:space="preserve"><value>The embedded SysHealth Pro window icon is unavailable.</value></data>
+  <data name="DialogSysHealth" xml:space="preserve"><value>SysHealth Pro</value></data>
+  <data name="OverallAssessment" xml:space="preserve"><value>OVERALL SYSTEM ASSESSMENT</value></data>
+  <data name="PrioritizedSteps" xml:space="preserve"><value>Prioritized findings and recommended next steps</value></data>
+  <data name="NextStep" xml:space="preserve"><value>Next step: {0}</value></data>
+  <data name="NoRecords" xml:space="preserve"><value>No matching records captured; not proof of absence.</value></data>
+  <data name="ProcessorParity" xml:space="preserve"><value>Processor internal parity errors by APIC ID</value></data>
+  <data name="CapturedWhea" xml:space="preserve"><value>Captured WHEA records by day</value></data>
+  <data name="BugcheckCodes" xml:space="preserve"><value>Bugcheck codes (captured system records)</value></data>
+  <data name="WerCodes" xml:space="preserve"><value>WER codes (raw reporting records)</value></data>
+  <data name="CrashCoverage" xml:space="preserve"><value>Crash reporting coverage</value></data>
+  <data name="CrashCoverageText" xml:space="preserve"><value>{0} captured WER records; {1} distinct usable Report IDs; {2} records without usable IDs. Distinct IDs are not a guaranteed count of independent incidents.</value></data>
+  <data name="HistoryAutoSave" xml:space="preserve"><value>Save summaries automatically on this device (opt-in)</value></data>
+  <data name="HistoryDescription" xml:space="preserve"><value>Only summary data is persisted, up to 50 snapshots. Saving is opt-in; raw evidence stays in memory unless exported.</value></data>
+  <data name="SaveSummary" xml:space="preserve"><value>Save current summary</value></data>
+  <data name="ReloadSummaries" xml:space="preserve"><value>Reload saved summaries</value></data>
+  <data name="CompareBaseline" xml:space="preserve"><value>Compare selected baseline with current scan</value></data>
+  <data name="DeleteSummaries" xml:space="preserve"><value>Delete all saved summaries</value></data>
+  <data name="ConfirmTitle" xml:space="preserve"><value>Confirm</value></data>
+  <data name="ConfirmDeleteHistory" xml:space="preserve"><value>Delete locally saved summary history?</value></data>
+  <data name="RunScanFirst" xml:space="preserve"><value>Run a diagnostic scan first.</value></data>
+  <data name="SaveBaselineFirst" xml:space="preserve"><value>Save or select a baseline first.</value></data>
+  <data name="HistoryUnavailable" xml:space="preserve"><value>History unavailable: {0}</value></data>
+  <data name="HistorySaveError" xml:space="preserve"><value>Could not save history: {0}</value></data>
+  <data name="PreferenceHistorySaveError" xml:space="preserve"><value>Could not save the history preference: {0}</value></data>
+  <data name="TroubleshootTitle" xml:space="preserve"><value>Guided troubleshooting</value></data>
+  <data name="TroubleshootDescription" xml:space="preserve"><value>Follow the evidence-based checklist, one change at a time. Checkmarks are session-only; no commands or repairs run automatically.</value></data>
+  <data name="CopyPrivateSummary" xml:space="preserve"><value>Copy privacy-minimized summary</value></data>
+  <data name="ExportPrivateSummary" xml:space="preserve"><value>Export privacy-minimized summary</value></data>
+  <data name="ShareFileName" xml:space="preserve"><value>SysHealthPro-share</value></data>
+  <data name="StartMonitoring" xml:space="preserve"><value>Start monitoring</value></data>
+  <data name="StopMonitoring" xml:space="preserve"><value>Stop monitoring</value></data>
+  <data name="MonitorDescription" xml:space="preserve"><value>Samples every five seconds while enabled; CPU load, RAM use and available SSD temperature counters. No background monitoring after window closes.</value></data>
+  <data name="WinDbgTitle" xml:space="preserve"><value>EXPERIMENTAL — optional WinDbg workflow</value></data>
+  <data name="WinDbgDescription" xml:space="preserve"><value>WinDbg is not bundled. If it is unavailable, the rest of the app remains usable; dump analysis is not attempted. If installed, select a captured dump, copy its path, open it in WinDbg, run !analyze -v, then import saved debugger text. Dumps are not uploaded or automatically executed.</value></data>
+  <data name="CopyDumpPath" xml:space="preserve"><value>Copy selected dump path</value></data>
+  <data name="NoDumpSelected" xml:space="preserve"><value>No dump selected.</value></data>
+  <data name="OpenWinDbgInstructions" xml:space="preserve"><value>Open Microsoft WinDbg instructions</value></data>
+  <data name="CopyDebuggerCommands" xml:space="preserve"><value>Copy debugger commands</value></data>
+  <data name="ImportDebuggerOutput" xml:space="preserve"><value>Import WinDbg text output</value></data>
+  <data name="TextFilesFilter" xml:space="preserve"><value>Text files (*.txt;*.log)|*.txt;*.log</value></data>
+  <data name="TextLimit" xml:space="preserve"><value>Text exceeds 2 MB limit.</value></data>
+  <data name="UpdatesTitle" xml:space="preserve"><value>Windows and manufacturer updates</value></data>
+  <data name="UpdatesDescription" xml:space="preserve"><value>Optional Windows Update catalog search contacts the configured update service. OEM BIOS, driver and SSD release versions require manual vendor verification. Nothing is installed.</value></data>
+  <data name="CheckUpdates" xml:space="preserve"><value>Check applicable Windows updates online</value></data>
+  <data name="ConfirmUpdateSearch" xml:space="preserve"><value>Contact the configured Windows Update service to search for applicable updates?</value></data>
+  <data name="SearchingUpdates" xml:space="preserve"><value>Searching Windows Update…</value></data>
+  <data name="UpdateSearchUnavailable" xml:space="preserve"><value>Update search unavailable: {0}</value></data>
+  <data name="BackupFiles" xml:space="preserve"><value>Back up important files before repairs or firmware changes</value></data>
+  <data name="RepeatScan" xml:space="preserve"><value>Run another scan with comparable lookback and review changes</value></data>
+  <data name="ReportHeading" xml:space="preserve"><value>SysHealth Pro diagnostic report</value></data>
+  <data name="ReportOverall" xml:space="preserve"><value>OVERALL ASSESSMENT</value></data>
+  <data name="ReportMetrics" xml:space="preserve"><value>METRICS</value></data>
+  <data name="ReportPriorities" xml:space="preserve"><value>PRIORITIES</value></data>
+  <data name="ReportApic" xml:space="preserve"><value>APIC IDS</value></data>
+  <data name="ReportWheaDays" xml:space="preserve"><value>WHEA BY DAY</value></data>
+  <data name="ReportBugchecks" xml:space="preserve"><value>BUGCHECK CODES</value></data>
+  <data name="ReportWerCodes" xml:space="preserve"><value>WER CODES (RAW)</value></data>
+  <data name="ReportLookback" xml:space="preserve"><value>Lookback</value></data>
+  <data name="ReportComputer" xml:space="preserve"><value>Computer</value></data>
+  <data name="ReportScan" xml:space="preserve"><value>Scan</value></data>
+  <data name="ReportLimitations" xml:space="preserve"><value>LIMITATIONS</value></data>
+  <data name="ReportFindings" xml:space="preserve"><value>FINDINGS</value></data>
+  <data name="ReportFullEvidence" xml:space="preserve"><value>Full raw evidence — sensitive</value></data>
+  <data name="ReportPrioritiesHtml" xml:space="preserve"><value>Priorities</value></data>
+  <data name="ReportHtmlTitle" xml:space="preserve"><value>SysHealth Pro report</value></data>
+  <data name="RawEventNote" xml:space="preserve"><value>Raw Windows event text is shown in the operating system's original language.</value></data>
+  <data name="ValueUnknownUnavailable" xml:space="preserve"><value>Unknown / unavailable</value></data>
+  <data name="ValueUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="ValueNotTested" xml:space="preserve"><value>Not tested</value></data>
+  <data name="SeverityHigh" xml:space="preserve"><value>High</value></data>
+  <data name="SeverityWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="SeverityUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="SeverityInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="PrivilegeStandard" xml:space="preserve"><value>Standard user</value></data>
+  <data name="PrivilegeElevated" xml:space="preserve"><value>Elevated</value></data>
+  <data name="MetricWhea" xml:space="preserve"><value>WHEA records</value></data>
+  <data name="MetricRestarts" xml:space="preserve"><value>Unexpected restarts</value></data>
+  <data name="MetricBugchecks" xml:space="preserve"><value>Bugcheck records</value></data>
+  <data name="MetricWerIds" xml:space="preserve"><value>WER distinct report IDs</value></data>
+  <data name="MetricStorage" xml:space="preserve"><value>Storage status</value></data>
+  <data name="MetricDirtyBit" xml:space="preserve"><value>NTFS dirty bit</value></data>
+  <data name="MetricRamIntegrity" xml:space="preserve"><value>RAM integrity</value></data>
+  <data name="MetricBios" xml:space="preserve"><value>BIOS / SMBIOS version</value></data>
+  <data name="AreaHardware" xml:space="preserve"><value>Hardware stability</value></data>
+  <data name="AreaProcessor" xml:space="preserve"><value>Processor / firmware</value></data>
+  <data name="AreaGraphics" xml:space="preserve"><value>Graphics stability</value></data>
+  <data name="AreaRestarts" xml:space="preserve"><value>System restarts</value></data>
+  <data name="AreaCrash" xml:space="preserve"><value>Crash investigation</value></data>
+  <data name="AreaCoverage" xml:space="preserve"><value>Evidence coverage</value></data>
+  <data name="AreaStorage" xml:space="preserve"><value>Storage</value></data>
+  <data name="AreaTelemetry" xml:space="preserve"><value>Storage telemetry</value></data>
+  <data name="AreaChkdsk" xml:space="preserve"><value>CHKDSK</value></data>
+  <data name="AreaFilesystem" xml:space="preserve"><value>File system</value></data>
+  <data name="AreaDevices" xml:space="preserve"><value>Devices</value></data>
+  <data name="AreaSystemEvents" xml:space="preserve"><value>System events</value></data>
+  <data name="AreaCrashReports" xml:space="preserve"><value>Crash reports</value></data>
+  <data name="AreaPermissions" xml:space="preserve"><value>Permissions</value></data>
+  <data name="FieldSystemInventory" xml:space="preserve"><value>System inventory</value></data>
+  <data name="FieldBios" xml:space="preserve"><value>BIOS and firmware</value></data>
+  <data name="FieldBattery" xml:space="preserve"><value>Battery and power</value></data>
+  <data name="FieldVolumes" xml:space="preserve"><value>Volumes and dirty bit</value></data>
+  <data name="FieldPhysicalDisks" xml:space="preserve"><value>Physical disks and SSD counters</value></data>
+  <data name="FieldChkdsk" xml:space="preserve"><value>CHKDSK reports</value></data>
+  <data name="FieldTimeline" xml:space="preserve"><value>Hardware and system event timeline</value></data>
+  <data name="FieldGpu" xml:space="preserve"><value>GPU and display</value></data>
+  <data name="FieldProblemDevices" xml:space="preserve"><value>Problem devices</value></data>
+  <data name="FieldCrashDumps" xml:space="preserve"><value>Crash dump inventory</value></data>
+  <data name="FieldWer" xml:space="preserve"><value>Windows Error Reporting</value></data>
+  <data name="FieldCodeIntegrity" xml:space="preserve"><value>Code Integrity (app blocking)</value></data>
+  <data name="FieldAppLocker" xml:space="preserve"><value>AppLocker script and MSI events</value></data>
+  <data name="SeverityCodeHigh" xml:space="preserve"><value>High</value></data>
+  <data name="SeverityCodeWarning" xml:space="preserve"><value>Warning</value></data>
+  <data name="SeverityCodeUnknown" xml:space="preserve"><value>Unknown</value></data>
+  <data name="SeverityCodeInfo" xml:space="preserve"><value>Info</value></data>
+  <data name="ValueHealthy" xml:space="preserve"><value>Healthy</value></data>
+  <data name="ValueUnhealthy" xml:space="preserve"><value>Unhealthy</value></data>
+  <data name="ValueAvailable" xml:space="preserve"><value>Available</value></data>
+  <data name="ValueUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="ValueClean" xml:space="preserve"><value>Clean</value></data>
+  <data name="ValueDirty" xml:space="preserve"><value>Dirty</value></data>
+  <data name="ValueNotApplicable" xml:space="preserve"><value>Not applicable</value></data>
+  <data name="ValueRead" xml:space="preserve"><value>Read</value></data>
+  <data name="ValuePartial" xml:space="preserve"><value>Partial or unavailable</value></data>
+  <data name="ValueComplete" xml:space="preserve"><value>Complete</value></data>
+  <data name="ValueCorrectionsReported" xml:space="preserve"><value>Corrections reported</value></data>
+  <data name="ValueNoProblems" xml:space="preserve"><value>No problems reported</value></data>
+  <data name="ValueReviewRaw" xml:space="preserve"><value>Unknown / review raw report</value></data>
+  <data name="ValueNoRecords" xml:space="preserve"><value>No matching records returned</value></data>
+  <data name="CultureNumber" xml:space="preserve"><value>{0:F1}</value></data>
+  <data name="AssessmentAttention" xml:space="preserve"><value>System stability requires attention</value></data>
+  <data name="AssessmentReview" xml:space="preserve"><value>Review recommended</value></data>
+  <data name="AssessmentIncomplete" xml:space="preserve"><value>Assessment incomplete</value></data>
+  <data name="AssessmentNoHigh" xml:space="preserve"><value>No high-priority findings captured</value></data>
+  <data name="AssessmentExplanation" xml:space="preserve"><value>Rule-based review of the selected historical event window and current inventory, not a diagnosis or health percentage. Two or more corrected hardware records trigger a high investigation priority (a conservative project rule, not a vendor threshold). Missing data and collection limits constrain conclusions. No automatic repairs.</value></data>
+  <data name="NoteWhea" xml:space="preserve"><value>Captured records, not independent hardware incidents</value></data>
+  <data name="NoteRestarts" xml:space="preserve"><value>Kernel-Power 41; not a cause diagnosis</value></data>
+  <data name="NoteBugcheck" xml:space="preserve"><value>System event 1001</value></data>
+  <data name="NoteRam" xml:space="preserve"><value>Inventory only; no memory test</value></data>
+  <data name="LimitReadOnly" xml:space="preserve"><value>Read-only snapshot; no repair or file-content validation.</value></data>
+  <data name="LimitMissing" xml:space="preserve"><value>Missing counters are unknown, not zero. Storage provider support varies.</value></data>
+  <data name="LimitChkdsk" xml:space="preserve"><value>CHKDSK parser expects English. Zero bad sectors is not a full SSD health test.</value></data>
+  <data name="LimitEvents" xml:space="preserve"><value>Events are selected and capped; absence is not proof of health. Timestamps do not prove causation.</value></data>
+  <data name="LimitCrash" xml:space="preserve"><value>Crash dumps are inventoried, not analyzed. No stress or memory test is run.</value></data>
+  <data name="ActionDriveHigh" xml:space="preserve"><value>Prioritize backup and investigate the drive/controller.</value></data>
+  <data name="ActionDriveWarning" xml:space="preserve"><value>Review reliability counters and vendor guidance; a warning does not confirm imminent drive failure.</value></data>
+  <data name="ActionDriveHealthy" xml:space="preserve"><value>Reported status alone does not establish file integrity or complete SSD health.</value></data>
+  <data name="ActionDriveUnknown" xml:space="preserve"><value>Health status is unavailable; review provider support and vendor diagnostics. Unknown is not healthy.</value></data>
+  <data name="ActionHardware" xml:space="preserve"><value>Back up important data; preserve dumps and request vendor hardware evaluation.</value></data>
+  <data name="ActionWhea" xml:space="preserve"><value>Inspect WHEA component/error type and firmware settings; no failing component confirmed.</value></data>
+  <data name="ActionGraphics" xml:space="preserve"><value>Inspect GPU driver history and dumps; test OEM graphics drivers and display/power settings one change at a time. GPU failure is not established.</value></data>
+  <data name="ActionRestart" xml:space="preserve"><value>Correlate with bugchecks, power events and dumps. Event 41 alone does not identify cause.</value></data>
+  <data name="ActionCrash" xml:space="preserve"><value>Open corresponding dumps in Microsoft WinDbg and run !analyze -v. Review symbols and stack before drawing conclusions.</value></data>
+  <data name="ActionDevice" xml:space="preserve"><value>Review device status in Device Manager.</value></data>
+  <data name="ActionChkdskReview" xml:space="preserve"><value>Historical result; verify current dirty bit and SSD health. Unknown fields require raw log review.</value></data>
+  <data name="ActionChkdskHigh" xml:space="preserve"><value>Back up and examine full report; verify storage and file integrity.</value></data>
+  <data name="ActionEvent" xml:space="preserve"><value>Review event message and nearby timestamps; Event 41 and correlation alone do not identify cause.</value></data>
+  <data name="ActionEvidence" xml:space="preserve"><value>Verify log access and retention; absence of evidence is not proof of health.</value></data>
+  <data name="ActionCollectionLimit" xml:space="preserve"><value>Counts reflect captured records only, not complete log history.</value></data>
+  <data name="CompareBaselineLine" xml:space="preserve"><value>Baseline: {0} ({1} days)</value></data>
+  <data name="CompareCurrentLine" xml:space="preserve"><value>Current: {0} ({1} days)</value></data>
+  <data name="CompareAssessmentLine" xml:space="preserve"><value>Assessment: {0} → {1}</value></data>
+  <data name="CompareComparable" xml:space="preserve"><value>Comparable configured lookback and privilege; overlapping windows and log retention still limit inference.</value></data>
+  <data name="CompareSuppressed" xml:space="preserve"><value>Different coverage, privileges or capped records: numerical deltas suppressed.</value></data>
+  <data name="CompareDelta" xml:space="preserve"><value> (change {0})</value></data>
+  <data name="CompareMetricLine" xml:space="preserve"><value>{0}: {1} → {2}{3}</value></data>
+  <data name="ShareTitle" xml:space="preserve"><value>SysHealth Pro — privacy-minimized diagnostic summary</value></data>
+  <data name="ShareLookback" xml:space="preserve"><value>Lookback days: {0}</value></data>
+  <data name="ShareAssessment" xml:space="preserve"><value>Assessment: {0}</value></data>
+  <data name="ShareHigh" xml:space="preserve"><value>High-priority findings: {0}</value></data>
+  <data name="ShareWarning" xml:space="preserve"><value>Warning findings: {0}</value></data>
+  <data name="ShareParity" xml:space="preserve"><value>Processor parity records: {0}</value></data>
+  <data name="ShareWer" xml:space="preserve"><value>WER captured records: {0}</value></data>
+  <data name="ShareBugcheck" xml:space="preserve"><value>Bugcheck {0}: {1}</value></data>
+  <data name="ShareDisclaimer" xml:space="preserve"><value>No raw logs, machine name, exact dates, paths, report IDs or hardware serial numbers included. Review before sharing. Counts are not confirmed incidents.</value></data>
+  <data name="DebuggerDisclaimer" xml:space="preserve"><value>Imported debugger output (not independently verified). A named module is not proof of cause.</value></data>
+  <data name="UpdatesResultCode" xml:space="preserve"><value>Windows Update result code: {0} (2=success; other codes may be incomplete).</value></data>
+  <data name="UpdatesReturned" xml:space="preserve"><value>Applicable updates returned: {0}</value></data>
+  <data name="UpdatesDisplayCap" xml:space="preserve"><value>Display capped at 100.</value></data>
+  <data name="UpdatesNotInstalled" xml:space="preserve"><value>No installation performed. Catalog results do not establish latest OEM firmware or driver versions.</value></data>
+  <data name="MonitorCpuProvider" xml:space="preserve"><value>CPU provider: {0}</value></data>
+  <data name="MonitorCpuLoad" xml:space="preserve"><value>CPU load: {0}</value></data>
+  <data name="MonitorRamProvider" xml:space="preserve"><value>RAM provider: {0}</value></data>
+  <data name="MonitorRamUsed" xml:space="preserve"><value>RAM used: {0}</value></data>
+  <data name="MonitorStorageTemperature" xml:space="preserve"><value>Storage temperature: {0}</value></data>
+  <data name="MonitorStorageTemperatureUnavailable" xml:space="preserve"><value>Storage temperature unavailable: {0}</value></data>
+  <data name="MonitorSsdUnknown" xml:space="preserve"><value>SSD temperature: Unknown / unavailable (not reported by the Windows storage provider)</value></data>
+  <data name="MonitorTemperaturesNotMeasured" xml:space="preserve"><value>CPU/GPU temperatures not measured; no stress test.</value></data>
+  <data name="HistoryPanelTitle" xml:space="preserve"><value>Scan history and comparison</value></data>
+  <data name="MonitorPanelTitle" xml:space="preserve"><value>Live resource monitoring</value></data>
+  <data name="FindingFatalWhea" xml:space="preserve"><value>Historical evidence: {0} fatal WHEA records were captured in the selected lookback.</value></data>
+  <data name="FindingProcessorParity" xml:space="preserve"><value>Historical evidence: {0} processor internal parity records were captured in the selected lookback. Most frequent APIC ID: {1} ({2}). APIC IDs are logical contexts, not physical core numbers.</value></data>
+  <data name="FindingCorrectedWhea" xml:space="preserve"><value>Historical evidence: {0} corrected WHEA records were captured in the selected lookback.</value></data>
+  <data name="FindingGraphics" xml:space="preserve"><value>Historical evidence: {0} VIDEO_TDR_FAILURE bugcheck records; {1} graphics-timeout WER records (may repeat).</value></data>
+  <data name="FindingRestarts" xml:space="preserve"><value>Historical evidence: {0} Kernel-Power 41 records were captured in the selected lookback.</value></data>
+  <data name="FindingBugchecks" xml:space="preserve"><value>Historical evidence: {0} bugcheck records were captured; dumps are not analyzed.</value></data>
+  <data name="FindingCollectionLimit" xml:space="preserve"><value>One or more event collection limits reached.</value></data>
+  <data name="FindingSystemUnavailable" xml:space="preserve"><value>System event evidence unavailable or no matching events returned.</value></data>
+  <data name="FindingStandardUser" xml:space="preserve"><value>Running with standard user privileges.</value></data>
+  <data name="FindingProviderAccess" xml:space="preserve"><value>Protected storage counters, logs or crash dumps may be unavailable. Unavailable results are not evidence of good health.</value></data>
+  <data name="FindingNoRecords" xml:space="preserve"><value>No matching records returned.</value></data>
+  <data name="FindingCheckProvider" xml:space="preserve"><value>Check provider support or retained log coverage as applicable.</value></data>
+  <data name="FindingReviewProvider" xml:space="preserve"><value>Review access or provider support. Other sections may still be available.</value></data>
+  <data name="FindingEventLimit" xml:space="preserve"><value>Event collection limit reached.</value></data>
+  <data name="FindingEventLimitAction" xml:space="preserve"><value>Counts reflect captured events only; use Event Viewer for complete history.</value></data>
+  <data name="FindingDirtySet" xml:space="preserve"><value>{0} dirty bit is set.</value></data>
+  <data name="FindingDirtyUnavailable" xml:space="preserve"><value>{0} dirty bit unavailable.</value></data>
+  <data name="FindingStorageHealth" xml:space="preserve"><value>{0} reports {1}.</value></data>
+  <data name="FindingTemperatureUnavailable" xml:space="preserve"><value>{0} temperature is unavailable from the Windows storage reliability provider.</value></data>
+  <data name="FindingReliabilityMissing" xml:space="preserve"><value>{0} reliability values unavailable or incomplete: {1}. Missing values are not zero.</value></data>
+  <data name="FindingUncorrectedIO" xml:space="preserve"><value>{0} reports uncorrected I/O errors.</value></data>
+  <data name="FindingWear" xml:space="preserve"><value>{0} reports wear at or above 100%.</value></data>
+  <data name="FindingChkdsk" xml:space="preserve"><value>{0} at {1}: {2}; bitmap correction={3}; bad sector KB={4}; bad records={5}; orphan recovery={6}</value></data>
+  <data name="FindingSystemEvent" xml:space="preserve"><value>Historical window: {0} — {1} captured; latest {2}</value></data>
+  <data name="FindingDevice" xml:space="preserve"><value>{0} error code {1}</value></data>
+  <data name="FindingWer" xml:space="preserve"><value>Historical window: {0} captured LiveKernelEvent or BlueScreen reports.</value></data>
+  <data name="FindingSectionUnavailable" xml:space="preserve"><value>{0} data unavailable. {1}</value></data>
+  <data name="FindingAccessDenied" xml:space="preserve"><value>Access denied by Windows or the diagnostic provider.</value></data>
+  <data name="FindingWindowsProviderError" xml:space="preserve"><value>Windows management provider error: {0}.</value></data>
+  <data name="FindingProviderTimeout" xml:space="preserve"><value>The diagnostic provider timed out.</value></data>
+  <data name="FindingProviderReadError" xml:space="preserve"><value>The diagnostic provider could not read the requested data.</value></data>
+  <data name="FindingProviderError" xml:space="preserve"><value>Diagnostic provider error ({0}).</value></data>
+  <data name="ActionProcessor" xml:space="preserve"><value>Verify OEM BIOS version and factory-default voltage/power settings. Preserve WHEA evidence. If repeated at defaults, contact the manufacturer. Recurrence does not establish a defective CPU.</value></data>
+  <data name="FieldClass" xml:space="preserve"><value>Class</value></data>
+  <data name="FieldManufacturer" xml:space="preserve"><value>Manufacturer</value></data>
+  <data name="FieldModel" xml:space="preserve"><value>Model</value></data>
+  <data name="FieldTotalPhysicalMemory" xml:space="preserve"><value>Total physical memory</value></data>
+  <data name="FieldCaption" xml:space="preserve"><value>Caption</value></data>
+  <data name="FieldVersion" xml:space="preserve"><value>Version</value></data>
+  <data name="FieldBuildNumber" xml:space="preserve"><value>Build number</value></data>
+  <data name="FieldLastBoot" xml:space="preserve"><value>Last boot time</value></data>
+  <data name="FieldFreePhysicalMemory" xml:space="preserve"><value>Free physical memory</value></data>
+  <data name="FieldTotalVisibleMemory" xml:space="preserve"><value>Total visible memory</value></data>
+  <data name="FieldCoreCount" xml:space="preserve"><value>Number of cores</value></data>
+  <data name="FieldLogicalProcessorCount" xml:space="preserve"><value>Logical processors</value></data>
+  <data name="FieldMaxClock" xml:space="preserve"><value>Maximum clock speed</value></data>
+  <data name="FieldBankLabel" xml:space="preserve"><value>Bank label</value></data>
+  <data name="FieldCapacity" xml:space="preserve"><value>Capacity</value></data>
+  <data name="FieldSpeed" xml:space="preserve"><value>Speed</value></data>
+  <data name="FieldConfiguredSpeed" xml:space="preserve"><value>Configured speed</value></data>
+  <data name="FieldPartNumber" xml:space="preserve"><value>Part number</value></data>
+  <data name="FieldSmbiosVersion" xml:space="preserve"><value>SMBIOS BIOS version</value></data>
+  <data name="FieldReleaseDate" xml:space="preserve"><value>Release date</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Name</value></data>
+  <data name="FieldBatteryStatus" xml:space="preserve"><value>Battery status</value></data>
+  <data name="FieldBatteryStatusCode" xml:space="preserve"><value>Battery status code</value></data>
+  <data name="FieldCharge" xml:space="preserve"><value>Charge remaining</value></data>
+  <data name="FieldRuntime" xml:space="preserve"><value>Estimated runtime</value></data>
+  <data name="FieldRuntimeNote" xml:space="preserve"><value>Runtime estimate</value></data>
+  <data name="FieldDrive" xml:space="preserve"><value>Drive</value></data>
+  <data name="FieldFileSystemLabel" xml:space="preserve"><value>File system</value></data>
+  <data name="FieldCapacityGiB" xml:space="preserve"><value>Capacity (GiB)</value></data>
+  <data name="FieldFreeGiB" xml:space="preserve"><value>Free space (GiB)</value></data>
+  <data name="FieldDirtyBitRow" xml:space="preserve"><value>Dirty bit</value></data>
+  <data name="FieldFriendlyName" xml:space="preserve"><value>Friendly name</value></data>
+  <data name="FieldDeviceId" xml:space="preserve"><value>Device ID</value></data>
+  <data name="FieldMediaType" xml:space="preserve"><value>Media type</value></data>
+  <data name="FieldBusType" xml:space="preserve"><value>Bus type</value></data>
+  <data name="FieldHealthStatus" xml:space="preserve"><value>Health status code</value></data>
+  <data name="FieldOperationalStatus" xml:space="preserve"><value>Operational status</value></data>
+  <data name="FieldSize" xml:space="preserve"><value>Size</value></data>
+  <data name="FieldHealth" xml:space="preserve"><value>Health</value></data>
+  <data name="FieldTemperature" xml:space="preserve"><value>Temperature</value></data>
+  <data name="FieldTemperatureMax" xml:space="preserve"><value>Maximum temperature</value></data>
+  <data name="FieldWear" xml:space="preserve"><value>Wear</value></data>
+  <data name="FieldPowerOnHours" xml:space="preserve"><value>Power-on hours</value></data>
+  <data name="FieldReadErrors" xml:space="preserve"><value>Read errors (total)</value></data>
+  <data name="FieldWriteErrors" xml:space="preserve"><value>Write errors (total)</value></data>
+  <data name="FieldUncorrectedReadErrors" xml:space="preserve"><value>Uncorrected read errors</value></data>
+  <data name="FieldUncorrectedWriteErrors" xml:space="preserve"><value>Uncorrected write errors</value></data>
+  <data name="FieldCounterError" xml:space="preserve"><value>Counter error</value></data>
+  <data name="FieldCounterStatus" xml:space="preserve"><value>Counter status</value></data>
+  <data name="FieldTemperatureStatus" xml:space="preserve"><value>Temperature status</value></data>
+  <data name="FieldReliabilityStatus" xml:space="preserve"><value>Reliability status</value></data>
+  <data name="FieldParsedResult" xml:space="preserve"><value>Parsed result</value></data>
+  <data name="FieldVolume" xml:space="preserve"><value>Volume</value></data>
+  <data name="FieldStatus" xml:space="preserve"><value>Status</value></data>
+  <data name="FieldBitmapCorrected" xml:space="preserve"><value>Bitmap corrected</value></data>
+  <data name="FieldNoFurtherAction" xml:space="preserve"><value>No further action</value></data>
+  <data name="FieldSurfaceStages" xml:space="preserve"><value>Surface stages reported</value></data>
+  <data name="FieldFileRecords" xml:space="preserve"><value>File records</value></data>
+  <data name="FieldBadFileRecords" xml:space="preserve"><value>Bad file records</value></data>
+  <data name="FieldOrphans" xml:space="preserve"><value>Orphans recovered</value></data>
+  <data name="FieldBadSectorKB" xml:space="preserve"><value>Bad sectors (KB)</value></data>
+  <data name="FieldUnusedDescriptors" xml:space="preserve"><value>Unused security descriptors</value></data>
+  <data name="FieldTotalKB" xml:space="preserve"><value>Total (KB)</value></data>
+  <data name="FieldAvailableKB" xml:space="preserve"><value>Available (KB)</value></data>
+  <data name="FieldTime" xml:space="preserve"><value>Time</value></data>
+  <data name="FieldModified" xml:space="preserve"><value>Modified</value></data>
+  <data name="FieldLog" xml:space="preserve"><value>Log</value></data>
+  <data name="FieldId" xml:space="preserve"><value>Event ID</value></data>
+  <data name="FieldProvider" xml:space="preserve"><value>Provider</value></data>
+  <data name="FieldLevel" xml:space="preserve"><value>Level</value></data>
+  <data name="FieldRecordId" xml:space="preserve"><value>Record ID</value></data>
+  <data name="FieldMessage" xml:space="preserve"><value>Message</value></data>
+  <data name="FieldError" xml:space="preserve"><value>Error</value></data>
+  <data name="VendorAsusSupport" xml:space="preserve"><value>ASUS support</value></data>
+  <data name="VendorIntelDrivers" xml:space="preserve"><value>Intel drivers</value></data>
+  <data name="VendorNvidiaDrivers" xml:space="preserve"><value>NVIDIA drivers</value></data>
+  <data name="VendorWdSupport" xml:space="preserve"><value>Western Digital support</value></data>
+  <data name="HistoryEntry" xml:space="preserve"><value>{0} | {1} days | {2}</value></data>
+  <data name="BatteryDischarging" xml:space="preserve"><value>Discharging</value></data>
+  <data name="BatteryAcPower" xml:space="preserve"><value>Unknown (AC power; not discharging)</value></data>
+  <data name="BatteryFullyCharged" xml:space="preserve"><value>Fully charged</value></data>
+  <data name="BatteryLow" xml:space="preserve"><value>Low</value></data>
+  <data name="BatteryCritical" xml:space="preserve"><value>Critical</value></data>
+  <data name="BatteryCharging" xml:space="preserve"><value>Charging</value></data>
+  <data name="BatteryChargingHigh" xml:space="preserve"><value>Charging (high)</value></data>
+  <data name="BatteryChargingLow" xml:space="preserve"><value>Charging (low)</value></data>
+  <data name="BatteryChargingCritical" xml:space="preserve"><value>Charging (critical)</value></data>
+  <data name="BatteryUndefined" xml:space="preserve"><value>Undefined</value></data>
+  <data name="BatteryPartiallyCharged" xml:space="preserve"><value>Partially charged</value></data>
+  <data name="BatteryRuntimeEstimated" xml:space="preserve"><value>{0} minutes estimated</value></data>
+  <data name="BatteryNoRuntime" xml:space="preserve"><value>No reliable runtime estimate available</value></data>
+  <data name="BatteryUnrecognized" xml:space="preserve"><value>Unrecognized status ({0})</value></data>
+  <data name="ActionDirtySet" xml:space="preserve"><value>Back up and review storage events before repair.</value></data>
+  <data name="ActionDirtyUnknown" xml:space="preserve"><value>Verify using Windows diagnostics.</value></data>
+  <data name="ActionTemperatureUnavailable" xml:space="preserve"><value>No temperature reading is not 0 °C and does not establish overheating; use vendor-supported diagnostics if a temperature is required.</value></data>
+  <data name="ActionReliabilityMissing" xml:space="preserve"><value>Provider support varies by drive, controller and firmware. Review the optional counter error and vendor documentation.</value></data>
+  <data name="ActionUncorrectedIO" xml:space="preserve"><value>Back up and investigate drive/controller.</value></data>
+  <data name="ActionWear" xml:space="preserve"><value>Verify vendor endurance indicator and plan replacement.</value></data>
+  <data name="NoteWerUnavailable" xml:space="preserve"><value>WER event data unavailable; count is unknown</value></data>
+  <data name="NoteProviderStatus" xml:space="preserve"><value>Provider-reported; counters may be missing</value></data>
+  <data name="NoteDirtySnapshot" xml:space="preserve"><value>Current snapshot, not file integrity</value></data>
+  <data name="NoteBiosVersion" xml:space="preserve"><value>Manufacturer firmware version, not Windows build</value></data>
+  <data name="NoteWerDetail" xml:space="preserve"><value>{0} records; {1} without usable IDs</value></data>
+  <data name="NoteWerNoIds" xml:space="preserve"><value>; no usable report IDs, so deduplication is unavailable</value></data>
+  <data name="ValueTrue" xml:space="preserve"><value>True</value></data>
+  <data name="ValueFalse" xml:space="preserve"><value>False</value></data>
+  <data name="FieldPath" xml:space="preserve"><value>Path</value></data>
+  <data name="FieldBytes" xml:space="preserve"><value>Bytes</value></data>
+  <data name="FieldPnPClass" xml:space="preserve"><value>Device class</value></data>
+  <data name="FieldConfigManagerCode" xml:space="preserve"><value>Device Manager error code</value></data>
+  <data name="FieldDriverVersion" xml:space="preserve"><value>Driver version</value></data>
+  <data name="FieldDriverDate" xml:space="preserve"><value>Driver date</value></data>
+  <data name="FieldHorizontalResolution" xml:space="preserve"><value>Horizontal resolution</value></data>
+  <data name="FieldVerticalResolution" xml:space="preserve"><value>Vertical resolution</value></data>
+  <data name="FieldRefreshRate" xml:space="preserve"><value>Refresh rate</value></data>
+</root>

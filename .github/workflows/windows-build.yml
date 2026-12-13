@@ -33,6 +33,12 @@ jobs:
         run: |
           msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64
           if ($LASTEXITCODE -ne 0) { throw "MSBuild failed: $LASTEXITCODE" }
+      - name: Verify French satellite resource assembly
+        shell: pwsh
+        run: |
+          $resource = 'src/bin/Release/net48/fr/SysHealthPro.resources.dll'
+          if (!(Test-Path -LiteralPath $resource -PathType Leaf)) { throw "French resource assembly missing: $resource" }
+          Write-Host "Verified French resource assembly: $resource"
       - name: Run non-interactive parser tests
         shell: pwsh
         run: |
@@ -52,7 +58,7 @@ jobs:
           $skipped = @()
           $failed = @()
           try {
-            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ai-unavailable','ai-protocol','ui','scan')) {
+            foreach ($mode in @('localization','language-selector','language-preferences-write','language-preferences-read','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ai-unavailable','ai-protocol','ui','scan')) {
               $before = 0
               if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
@@ -96,15 +102,15 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path artifacts -Force | Out-Null
-          Copy-Item src/bin/Release/net48/*.exe artifacts/
-          Get-ChildItem src/bin/Release/net48 -Filter *.config | Copy-Item -Destination artifacts/
+          Copy-Item src/bin/Release/net48/* artifacts/ -Recurse
           Copy-Item README.md,LICENSE artifacts/
+          if (!(Test-Path artifacts/fr/SysHealthPro.resources.dll)) { throw 'French resource assembly missing from preview artifact.' }
           Get-FileHash artifacts/SysHealthPro.exe -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash.ToLowerInvariant())  SysHealthPro.exe" | Set-Content artifacts/SHA256SUMS.txt -Encoding ascii
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: SysHealthPro-windows-x64-UNSIGNED-preview
+          name: SysHealthPro-v3.2.0-preview.1-professional-windows-x64-UNSIGNED-preview
           path: artifacts/
           if-no-files-found: error
           retention-days: 14

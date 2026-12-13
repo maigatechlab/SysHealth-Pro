@@ -1,6 +1,14 @@
 # English / Français localization
 
-Status: design, not implemented. Scope: complete bilingual application in both editions, not only translated tabs. Public website French translation and Store localized listing are separate launch-track decisions.
+Status: Phase 1 implementation in progress; runtime and packaging acceptance is pending. Scope remains the complete bilingual application in both editions, not only translated tabs. See `PHASE1-VALIDATION.md` for changed files, actual checks, blockers, and remaining coverage. Public website French translation and Store localized listing are separate launch-track decisions.
+
+## Phase 1 implementation note (2026-12-12)
+
+The branch now has 393-entry shared English and French `.resx` catalogs, a `ResourceManager` presentation layer, `System default` / `English` / `Français` selection, and a merged `language` preference that preserves existing preference keys. Professional-only local-AI UI, prompt, and error text has a separate 19-entry English/French catalog, excluded from `StoreBuild=true`. `en-US` and `en-CA` use the neutral English catalog; `fr-CA` and `fr-FR` use the French satellite through culture fallback. The main dashboard, advanced tabs, known diagnostic labels and finding templates, report presentation, comparison, monitor, update text, and Professional local-AI prompt are wired to localized resources. The canonical diagnostic model and JSON remain English/stable; raw Windows event text is unchanged.
+
+The shared catalogs have 393 matching entries; the Professional-only catalogs have 19 matching entries. The four catalogs pass local XML, placeholder, mapping-reference, packaging-script syntax, and diff checks. The local workspace has no .NET SDK or usable MSBuild, so neither edition has been built or run here. The Windows workflows are configured to compile both editions, run the regression modes, and verify the French satellite in build and preview package outputs. That workflow evidence is still pending.
+
+Coverage is not yet complete: CHKDSK still parses English output only; some operating-system error details, provider-specific strings, third-party update titles, and raw Windows event messages remain in their source language. French practitioner review and real WPF/DPI/accessibility testing remain outstanding. Do not treat this implementation note as completion of the acceptance criteria below.
 
 ## UX
 Settings or header language selector: System default / Langue du système, English, Français. Detect supported Windows UI culture initially (fr-* -> French; others -> English); explicit selection persisted and overrides it. Proposal: apply on app restart with clear bilingual instruction, avoid discarding scan/history or interrupting a running recorder. No network translation service. French terminology should be reviewed by a bilingual IT practitioner. English remains fallback for unknown locale; missing required translations fail CI rather than silently shipping incomplete bilingual UI.

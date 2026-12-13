@@ -1,0 +1,93 @@
+name: SysHealth Pro 3.2 bilingual preview
+on:
+  push:
+    branches: [develop/v3.2-freezeguard-i18n]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'packaging/**'
+      - '.github/workflows/v32-preview.yml'
+  pull_request:
+    branches: [develop/v3.2-freezeguard-i18n]
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'packaging/**'
+      - '.github/workflows/v32-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v2
+      - name: Build Community preview with standard-user manifest
+        shell: pwsh
+        run: |
+          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true /p:PreviewBuild=true /p:BaseIntermediateOutputPath=obj/Community/ /p:MSBuildProjectExtensionsPath=obj/Community/ /p:OutputPath=bin/Community/Release/net48/
+          if ($LASTEXITCODE -ne 0) { throw "Community preview build failed: $LASTEXITCODE" }
+      - name: Build Professional preview
+        shell: pwsh
+        run: |
+          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:PreviewBuild=true /p:BaseIntermediateOutputPath=obj/Professional/ /p:MSBuildProjectExtensionsPath=obj/Professional/ /p:OutputPath=bin/Professional/Release/net48/
+          if ($LASTEXITCODE -ne 0) { throw "Professional preview build failed: $LASTEXITCODE" }
+      - name: Verify French satellite assemblies
+        shell: pwsh
+        run: |
+          foreach ($edition in @('Community','Professional')) {
+            $resource = "src/bin/$edition/Release/net48/fr/SysHealthPro.resources.dll"
+            if (!(Test-Path -LiteralPath $resource -PathType Leaf)) { throw "French resource assembly missing: $resource" }
+          }
+      - name: Run Community and Professional regression suites
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path artifacts -Force | Out-Null
+          $modes = @('localization','language-selector','language-preferences-write','language-preferences-read','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ui','scan')
+          foreach ($edition in @('Community','Professional')) {
+            $exe = (Resolve-Path "src/bin/$edition/Release/net48/SysHealthPro.exe").Path
+            $fixture = (Resolve-Path 'tests/chkdsk-fixture.txt').Path
+            $parser = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait
+            if ($parser.ExitCode -ne 0) { throw "$edition parser tests failed: $($parser.ExitCode)" }
+            $dir = Join-Path $env:RUNNER_TEMP ("syshealth-v32-$edition-" + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path $dir | Out-Null
+            $log = Join-Path $dir 'integration-results.txt'
+            foreach ($mode in $modes) {
+              $before = 0
+              if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
+              $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
+              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "$edition integration test timed out: $mode" }
+              $lines = @()
+              if (Test-Path $log) { $lines = @(Get-Content -LiteralPath $log | Select-Object -Skip $before) }
+              $lines | Write-Output
+              if ($p.ExitCode -ne 0) { throw "$edition integration test failed: $mode ($($p.ExitCode))" }
+              if ($lines -match '^SKIP:') {
+                if ($mode -notin @('pdf-fixture','layout-simulated') -or ($lines -match '^PASS:')) { throw "Unexpected skip: $edition / $mode" }
+                Write-Warning "SKIPPED (not passed): $edition / $mode"
+              } elseif ($lines -notmatch '^PASS:') { throw "No explicit PASS or SKIP: $edition / $mode" }
+            }
+            Remove-Item -LiteralPath $dir -Recurse -Force
+          }
+      - name: Create distinct unsigned Community preview MSIX
+        shell: powershell
+        run: |
+          & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Community/Release/net48 -OutputDirectory artifacts/community -IdentityName MaigaTechLab.SysHealthPro.Preview -Publisher 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' -PublisherDisplayName 'Maiga Tech Lab — Preview' -Version 3.2.0.0 -PreviewBuild
+      - name: Stage Professional preview files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path artifacts/professional -Force | Out-Null
+          Copy-Item src/bin/Professional/Release/net48/* artifacts/professional/ -Recurse
+          if (!(Test-Path artifacts/professional/fr/SysHealthPro.resources.dll)) { throw 'French resources are missing from the Professional preview artifact.' }
+          Get-FileHash artifacts/professional/SysHealthPro.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLowerInvariant())  SysHealthPro.exe" } | Set-Content artifacts/professional/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SysHealthPro-v3.2.0-preview.1-community-and-professional-UNSIGNED
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

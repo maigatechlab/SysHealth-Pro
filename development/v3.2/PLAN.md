@@ -1,6 +1,6 @@
 # SysHealth Pro 3.2 — FreezeGuard and bilingual application
 
-Status: design / implementation not started. Proposed version 3.2.0; no Store package version change in this planning commit.
+Status: Phase 1 implementation in progress; Windows build/runtime acceptance is not complete. See `PHASE1-VALIDATION.md`. Proposed product track remains 3.2.0; the unsigned preview is labeled `3.2.0-preview.1` and the Store package defaults remain 3.1.2.0.
 
 ## Branch isolation
 - Public website and certified Community maintenance: develop/v3.1-beta (Pages /docs).
@@ -20,6 +20,8 @@ Acceptance requires bilingual end-to-end tests and actual Windows runtime testin
 3. Bilingual FreezeGuard tab, guided recovery, incident list, local reports, retention and delete controls.
 4. Test both editions, EN/FR, packaging resources and permissions, security, resource use, cancellation and recovery from a synthetic abruptly stopped recorder. Test real DPI; verify Store installation on a separate approved release cycle.
 5. Consider optional separate watchdog/ETW only as a later explicitly approved design; evaluate Store policy and permissions separately.
+
+Phase 1 implementation has started on `develop/v3.2-freezeguard-i18n`: resource catalogs, `ResourceManager`, language preference, localized presentation, regression modes, and isolated preview packaging are in place. Phase 1 remains open until the Windows workflows and actual runtime/package checks pass; do not treat compilation-independent catalog checks as acceptance. The next implementation phase is FreezeGuard core only after Phase 1 closure.
 
 ## Launch remains a separate track
 Website gallery is already committed and GitHub Pages deployment succeeded on 7181d8a. Screenshots show the earlier version and are labeled synthetic. Current Store 3.1.2.0 remains private. Public launch gates include installed signature evidence, actual DPI testing, user review of the draft PR and explicit Store visibility approval. FreezeGuard and translation are not prerequisites for publishing the existing release unless the maintainer decides otherwise.
