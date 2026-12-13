@@ -36,6 +36,7 @@ namespace SysHealthPro {
    return false;
 #endif
   }
+  internal static bool PreviewBuildEnabled {get{return IsPreviewBuild();}}
   internal static string CurrentDataRoot(string localAppData){return DataRoot(localAppData,IsPreviewBuild(),IsProfessionalBuild());}
   static bool IsProfessionalBuild(){
 #if STORE_BUILD
