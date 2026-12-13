@@ -31,12 +31,12 @@ jobs:
       - name: Build Community preview with standard-user manifest
         shell: pwsh
         run: |
-          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true /p:PreviewBuild=true /p:BaseIntermediateOutputPath=obj/Community/ /p:MSBuildProjectExtensionsPath=obj/Community/ /p:OutputPath=bin/Community/Release/net48/
+          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true /p:PreviewBuild=true /p:BaseIntermediateOutputPath=obj/ /p:IntermediateOutputPath=obj/Community/Release/net48/ /p:MSBuildProjectExtensionsPath=obj/Community/ /p:OutputPath=bin/Community/Release/net48/
           if ($LASTEXITCODE -ne 0) { throw "Community preview build failed: $LASTEXITCODE" }
       - name: Build Professional preview
         shell: pwsh
         run: |
-          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:PreviewBuild=true /p:BaseIntermediateOutputPath=obj/Professional/ /p:MSBuildProjectExtensionsPath=obj/Professional/ /p:OutputPath=bin/Professional/Release/net48/
+          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:PreviewBuild=true /p:BaseIntermediateOutputPath=obj/ /p:IntermediateOutputPath=obj/Professional/Release/net48/ /p:MSBuildProjectExtensionsPath=obj/Professional/ /p:OutputPath=bin/Professional/Release/net48/
           if ($LASTEXITCODE -ne 0) { throw "Professional preview build failed: $LASTEXITCODE" }
       - name: Verify French satellite assemblies
         shell: pwsh
