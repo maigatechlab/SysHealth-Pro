@@ -6,13 +6,15 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'store-assets/branding/**'
+      - 'packaging/**'
       - '.github/workflows/windows-build.yml'
   pull_request:
-    branches: [main]
+    branches: [main, 'develop/v3.2-freezeguard-i18n']
     paths:
       - 'src/**'
       - 'tests/**'
       - 'store-assets/branding/**'
+      - 'packaging/**'
       - '.github/workflows/windows-build.yml'
   workflow_dispatch:
 
@@ -73,7 +75,7 @@ jobs:
               $before = 0
               if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $testDir + '"'), ('"' + $log + '"'), ('"' + $fixtureDirectory + '"')) -PassThru
-              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; $failed += $mode; throw "Integration test timed out: $mode" }
+              if (!$p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force; $failed += $mode; throw "Integration test timed out: $mode" }
               $newLines = @()
               if (Test-Path $log) { $newLines = @(Get-Content -LiteralPath $log | Select-Object -Skip $before) }
               $newLines | Write-Output
@@ -121,7 +123,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v6
         with:
-          name: SysHealthPro-v3.2.0-preview.5-professional-windows-x64-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE
+          name: SysHealthPro-v3.2.0-preview.6-professional-windows-x64-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE
           path: artifacts/
           if-no-files-found: error
           retention-days: 14

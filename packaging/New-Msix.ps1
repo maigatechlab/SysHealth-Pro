@@ -12,7 +12,7 @@ $build = (Resolve-Path $BuildDirectory).Path
 if (!(Test-Path (Join-Path $build 'SysHealthPro.exe'))) { throw 'Build output not found.' }
 if ($IdentityName -notmatch '^[A-Za-z0-9.-]{3,50}$') { throw 'Invalid MSIX identity name.' }
 if ($Version -notmatch '^\d+\.\d+\.\d+\.0$') { throw 'Store version must end in .0.' }
-if ($PreviewBuild -and ($IdentityName -notlike '*.Preview' -or $Version -eq '3.1.2.0')) { throw 'Preview MSIX builds require a distinct .Preview identity and non-3.1.2 package version.' }
+if ($PreviewBuild -and ($IdentityName -notlike '*.Preview' -or $Version -ne '3.2.5.0')) { throw 'This experimental Phase 3C preview requires the distinct .Preview identity and package version 3.2.5.0.' }
 $out = New-Item -ItemType Directory -Force -Path $OutputDirectory
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('syshealth-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage | Out-Null
@@ -79,7 +79,7 @@ try {
     if (!$executionNode -or $executionNode.GetAttribute('level') -cne 'asInvoker' -or $executionNode.GetAttribute('uiAccess') -cne 'false') { throw 'Community preview executable must retain standard-user asInvoker execution.' }
     Remove-Item -LiteralPath $embeddedManifestPath -Force
   }
-  $packageName = if ($PreviewBuild) { 'SysHealthPro-v3.2.0-preview.5-community-x64-package-3.2.4.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix' } else { 'SysHealthPro-community-x64.msix' }
+  $packageName = if ($PreviewBuild) { 'SysHealthPro-v3.2.0-preview.6-community-x64-package-3.2.5.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix' } else { 'SysHealthPro-community-x64.msix' }
   $package = Join-Path $out.FullName $packageName
   & $tool.FullName pack /d $stage /p $package /o
   if ($LASTEXITCODE -ne 0) { throw "MSIX packaging failed: $LASTEXITCODE" }

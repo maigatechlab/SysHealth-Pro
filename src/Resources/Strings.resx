@@ -445,6 +445,30 @@ A healthy storage status, zero bad sectors or no captured events cannot prove da
   <data name="FreezeGuardStateDegraded" xml:space="preserve"><value>Recording with limited data</value></data>
   <data name="FreezeGuardStateInterrupted" xml:space="preserve"><value>Recording interrupted</value></data>
   <data name="FreezeGuardStateUnknown" xml:space="preserve"><value>Unknown recording state</value></data>
+  <data name="FreezeGuardRecorderHealthSummary" xml:space="preserve"><value>State: {0}; last durable checkpoint: {1}; last write attempt: {2}; dropped records: {3}; failure: {4}; provider issues: {5}</value></data>
+  <data name="FreezeGuardNoProviderIssues" xml:space="preserve"><value>No provider issues reported in the latest sample</value></data>
+  <data name="FreezeGuardNoFailure" xml:space="preserve"><value>None reported</value></data>
+  <data name="FreezeGuardRecoveryEvidenceState" xml:space="preserve"><value>Recovery boot evidence: {0}; recent Windows event evidence: {1}</value></data>
+  <data name="FreezeGuardStorageCapacityEstimate" xml:space="preserve"><value>At the recent measured write rate, remaining allocation headroom is about {0} before rolling begins. This is an estimate, not a retention or recording-duration guarantee.</value></data>
+  <data name="FreezeGuardStorageRecyclePolicy" xml:space="preserve"><value>At the storage limit, validated routine telemetry may expire early. Significant evidence is protected within a {0} MiB allocation; corrupt segments are preserved. Recording may stop if protected evidence or corrupt files exhaust storage.</value></data>
+  <data name="FreezeGuardMissingRetentionExpired" xml:space="preserve"><value>Earlier telemetry intentionally expired under the disclosed storage policy</value></data>
+  <data name="FreezeGuardMissingRetentionIndex" xml:space="preserve"><value>Retention expiry history could not be verified</value></data>
+  <data name="FreezeGuardAlternativeRetention" xml:space="preserve"><value>Routine telemetry was intentionally recycled to remain within recorder storage limits</value></data>
+  <data name="FreezeGuardAlternativeRetentionIndex" xml:space="preserve"><value>Some sequence gaps may be unexplained because the retention index is damaged</value></data>
+  <data name="FreezeGuardFailureUnknown" xml:space="preserve"><value>Recorder health could not be confirmed</value></data>
+  <data name="FreezeGuardFailureStorageLimit" xml:space="preserve"><value>The configured storage allocation is full; no evidence was overwritten</value></data>
+  <data name="FreezeGuardFailureFileCount" xml:space="preserve"><value>The configured segment count is full; no segment was overwritten</value></data>
+  <data name="FreezeGuardFailureProtectedLimit" xml:space="preserve"><value>The protected-evidence budget is full; recording stopped to preserve existing evidence</value></data>
+  <data name="FreezeGuardFailureRetentionIndex" xml:space="preserve"><value>Retention history could not be safely updated or verified</value></data>
+  <data name="FreezeGuardFailureStorageAccess" xml:space="preserve"><value>Windows denied access to recorder storage</value></data>
+  <data name="FreezeGuardFailureStorageIo" xml:space="preserve"><value>A recorder storage operation failed</value></data>
+  <data name="FreezeGuardFailureStorageData" xml:space="preserve"><value>Recorder data failed validation</value></data>
+  <data name="FreezeGuardFailureStorageUnavailable" xml:space="preserve"><value>Recorder storage did not become available</value></data>
+  <data name="FreezeGuardFailureQueueFull" xml:space="preserve"><value>The bounded recording queue dropped records</value></data>
+  <data name="FreezeGuardFailureCheckpoint" xml:space="preserve"><value>A durable checkpoint could not be confirmed</value></data>
+  <data name="FreezeGuardExpiredRangeRow" xml:space="preserve"><value>Intentionally expired sequence range {0}–{1}; recorded from {2} through {3}</value></data>
+  <data name="FreezeGuardExpiredHistoryTitle" xml:space="preserve"><value>Intentionally expired evidence retained in the history ledger</value></data>
+  <data name="FreezeGuardExpiredHistorySummary" xml:space="preserve"><value>Expired sequence ranges: {0}</value></data>
   <data name="FreezeGuardIncidentNormal" xml:space="preserve"><value>Recording stopped normally</value></data>
   <data name="FreezeGuardCoverageConfirmed" xml:space="preserve"><value>Available</value></data>
   <data name="FreezeGuardCoveragePartial" xml:space="preserve"><value>Partial</value></data>
@@ -514,7 +538,7 @@ A healthy storage status, zero bad sectors or no captured events cannot prove da
 
 It records periodic CPU, physical/commit memory, aggregate disk activity and latency, available GPU/SSD/power values, application UI probe results, recorder timing/coverage and allowlisted Windows event identifiers. It does not record process names, event messages or full event XML, file paths from events, command lines, memory dumps or document contents. No data is sent automatically.
 
-Retention target: {1}. Maximum recorder storage: {2} MiB. Samples and flushes use system resources; the targets are not performance guarantees. Windows may not expose some providers. A user-mode recorder cannot guarantee evidence during a hard system hang. Closing the application stops recording; there is no background service or startup monitoring.
+Retention target: {1}. Maximum recorder storage: {2} MiB. Protected-evidence allocation: {3} MiB. Retention duration is a target, not guaranteed capacity: validated routine telemetry may be recycled before 24 hours when the byte or file limit is reached. Significant event, interruption and incident evidence is protected within that bounded allocation; corrupt or incomplete segments are never recycled automatically. If protected evidence or corrupt files consume the available allocation, recording degrades or stops and reports the storage limit instead of deleting that evidence. Samples and flushes use system resources; the targets are not performance guarantees. Windows may not expose some providers. A user-mode recorder cannot guarantee evidence during a hard system hang. Closing the application stops recording; there is no background service or startup monitoring.
 
 Start local recording now?</value></data>
   <data name="FreezeGuardConsentDeclined" xml:space="preserve"><value>Recording remains off. No session was started.</value></data>

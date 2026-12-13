@@ -19,17 +19,28 @@ namespace SysHealthPro {
 
  public static class FreezeGuardWindowsProviderSet {
   static readonly Lazy<Dictionary<string,FreezeGuardCoalescingProvider>> shared=new Lazy<Dictionary<string,FreezeGuardCoalescingProvider>>(CreateShared);
+  static readonly ConcurrentDictionary<string,ProviderExecutionCounter> dedicatedCounts=new ConcurrentDictionary<string,ProviderExecutionCounter>(StringComparer.Ordinal);
   static Dictionary<string,FreezeGuardCoalescingProvider> CreateShared(){var options=new FreezeGuardRecorderOptions();return new Dictionary<string,FreezeGuardCoalescingProvider>(StringComparer.Ordinal){{"cpu",new FreezeGuardCoalescingProvider(new CpuUtilizationProvider(options))},{"memory",new FreezeGuardCoalescingProvider(new MemoryPressureProvider(options))},{"ssd",new FreezeGuardCoalescingProvider(new SsdTemperatureProvider(options))}};}
-  public static IList<IFreezeGuardProvider> Create(FreezeGuardRecorderOptions options=null){var target=options??new FreezeGuardRecorderOptions();var providers=shared.Value;return new List<IFreezeGuardProvider>{providers["cpu"],providers["memory"],new DiskLatencyProvider(target),new GpuUtilizationProvider(target),providers["ssd"],new PowerStateProvider(target),new WindowsEventEvidenceProvider(target)};}
+  public static IList<IFreezeGuardProvider> Create(FreezeGuardRecorderOptions options=null){var target=options??new FreezeGuardRecorderOptions();var providers=shared.Value;return new List<IFreezeGuardProvider>{providers["cpu"],providers["memory"],new FreezeGuardCountingProvider(new DiskLatencyProvider(target),dedicatedCounts),new FreezeGuardCountingProvider(new GpuUtilizationProvider(target),dedicatedCounts),providers["ssd"],new FreezeGuardCountingProvider(new PowerStateProvider(target),dedicatedCounts),new FreezeGuardCountingProvider(new WindowsEventEvidenceProvider(target),dedicatedCounts)};}
+  internal static IDictionary<string,long> SharedExecutionCounts(){var counts=shared.Value.ToDictionary(x=>x.Key,x=>x.Value.ExecutionCount,StringComparer.Ordinal);foreach(var value in dedicatedCounts){var counter=value.Value;counts[value.Key]=Interlocked.Read(ref counter.Count);}return counts;}
   public static Task<FreezeGuardProviderSample[]> SampleMonitorAsync(CancellationToken token){var providers=shared.Value.Values.ToArray();return SampleMonitorCoreAsync(providers,token);}
   static async Task<FreezeGuardProviderSample[]> SampleMonitorCoreAsync(FreezeGuardCoalescingProvider[] providers,CancellationToken token){var tasks=providers.Select(x=>x.CollectAsync(token)).ToArray();var output=new List<FreezeGuardProviderSample>();for(int i=0;i<tasks.Length;i++){Task<FreezeGuardProviderSample> task=tasks[i];Task winner=await Task.WhenAny(task,Task.Delay(TimeSpan.FromSeconds(3),token)).ConfigureAwait(false);if(winner!=task){output.Add(new FreezeGuardProviderSample{ProviderKey=providers[i].Key,State=token.IsCancellationRequested?FreezeGuardCodes.Unavailable:FreezeGuardCodes.TimedOut});continue;}try{output.Add(await task.ConfigureAwait(false));}catch{output.Add(new FreezeGuardProviderSample{ProviderKey=providers[i].Key,State=FreezeGuardCodes.Error});}}return output.ToArray();}
  }
 
- internal sealed class FreezeGuardCoalescingProvider:IFreezeGuardProvider {
-  readonly object gate=new object();readonly IFreezeGuardProvider inner;readonly IFreezeGuardClock clock=new SystemFreezeGuardClock();Task<FreezeGuardProviderSample> active;FreezeGuardProviderSample latest;long lastCompleted;
-  public FreezeGuardCoalescingProvider(IFreezeGuardProvider inner){this.inner=inner??throw new ArgumentNullException("inner");}
+ internal sealed class ProviderExecutionCounter {public long Count;}
+ internal sealed class FreezeGuardCountingProvider:IFreezeGuardProvider {
+  readonly IFreezeGuardProvider inner;readonly ConcurrentDictionary<string,ProviderExecutionCounter> counts;
+  public FreezeGuardCountingProvider(IFreezeGuardProvider inner,ConcurrentDictionary<string,ProviderExecutionCounter> counts){this.inner=inner??throw new ArgumentNullException("inner");this.counts=counts??throw new ArgumentNullException("counts");}
   public string Key{get{return inner.Key;}}public TimeSpan Interval{get{return inner.Interval;}}public TimeSpan Timeout{get{return inner.Timeout;}}
-  public Task<FreezeGuardProviderSample> CollectAsync(CancellationToken token){token.ThrowIfCancellationRequested();lock(gate){long now=clock.MonotonicTicks;if(active!=null)return active;if(latest!=null&&now>=lastCompleted&&(double)(now-lastCompleted)/clock.MonotonicFrequency<Math.Max(1,Interval.TotalSeconds))return Task.FromResult(Clone(latest));var completion=new TaskCompletionSource<FreezeGuardProviderSample>(TaskCreationOptions.RunContinuationsAsynchronously);active=completion.Task;Task.Run(async()=>{FreezeGuardProviderSample sample;try{sample=await inner.CollectAsync(CancellationToken.None).ConfigureAwait(false);sample=FreezeGuardPrivacy.SafeSample(sample,Key);}catch{sample=new FreezeGuardProviderSample{ProviderKey=Key,State=FreezeGuardCodes.Unavailable};}lock(gate){latest=sample;lastCompleted=clock.MonotonicTicks;active=null;}completion.TrySetResult(Clone(sample));});return active;}}
+  public Task<FreezeGuardProviderSample> CollectAsync(CancellationToken token){var counter=counts.GetOrAdd(Key,_=>new ProviderExecutionCounter());Interlocked.Increment(ref counter.Count);return inner.CollectAsync(token);}
+ }
+
+ internal sealed class FreezeGuardCoalescingProvider:IFreezeGuardProvider {
+  readonly object gate=new object();readonly IFreezeGuardProvider inner;readonly IFreezeGuardClock clock=new SystemFreezeGuardClock();Task<FreezeGuardProviderSample> active;FreezeGuardProviderSample latest;long lastCompleted,calls;
+  public FreezeGuardCoalescingProvider(IFreezeGuardProvider inner){this.inner=inner??throw new ArgumentNullException("inner");}
+  public long ExecutionCount{get{return Interlocked.Read(ref calls);}}
+  public string Key{get{return inner.Key;}}public TimeSpan Interval{get{return inner.Interval;}}public TimeSpan Timeout{get{return inner.Timeout;}}
+  public Task<FreezeGuardProviderSample> CollectAsync(CancellationToken token){token.ThrowIfCancellationRequested();lock(gate){long now=clock.MonotonicTicks;if(active!=null)return active;if(latest!=null&&now>=lastCompleted&&(double)(now-lastCompleted)/clock.MonotonicFrequency<Math.Max(1,Interval.TotalSeconds))return Task.FromResult(Clone(latest));var completion=new TaskCompletionSource<FreezeGuardProviderSample>(TaskCreationOptions.RunContinuationsAsynchronously);active=completion.Task;Task.Run(async()=>{Interlocked.Increment(ref calls);FreezeGuardProviderSample sample;try{sample=await inner.CollectAsync(CancellationToken.None).ConfigureAwait(false);sample=FreezeGuardPrivacy.SafeSample(sample,Key);}catch{sample=new FreezeGuardProviderSample{ProviderKey=Key,State=FreezeGuardCodes.Unavailable};}lock(gate){latest=sample;lastCompleted=clock.MonotonicTicks;active=null;}completion.TrySetResult(Clone(sample));});return active;}}
   public FreezeGuardProviderSample Latest{get{lock(gate)return latest==null?null:Clone(latest);}}
   static FreezeGuardProviderSample Clone(FreezeGuardProviderSample value){return new FreezeGuardProviderSample{ProviderKey=value.ProviderKey,State=value.State,Metrics=new Dictionary<string,double?>(value.Metrics??new Dictionary<string,double?>(),StringComparer.Ordinal),Events=(value.Events??new List<FreezeGuardEventEvidence>()).ToList(),TemperaturesCelsius=(value.TemperaturesCelsius??new List<double>()).ToList()};}
  }
@@ -45,6 +56,43 @@ namespace SysHealthPro {
    try{bootTime=new DateTimeOffset(timeCreated.Value).ToUniversalTime();}catch{return new FreezeGuardBootIdentity();}
    string id="KG12-"+recordId.Value.ToString("X",CultureInfo.InvariantCulture);return new FreezeGuardBootIdentity{Id=id,Source="KernelGeneralEvent12BestEffort",BootTimeUtc=bootTime.ToString("o",CultureInfo.InvariantCulture)};
   }
+ }
+
+ public interface IFreezeGuardRecoveryContextProvider {
+  Task<FreezeGuardAnalysisContext> CollectAsync(DateTimeOffset recoveryUtc,CancellationToken cancellationToken);
+ }
+
+ /// <summary>Bounded, read-only evidence collection used when reviewing recovered sessions.</summary>
+ public sealed class FreezeGuardRecoveryContextProvider:IFreezeGuardRecoveryContextProvider {
+  static int bootWorker,eventWorker;
+  readonly IFreezeGuardBootIdentityProvider boot;
+  readonly IFreezeGuardProvider events;
+  readonly TimeSpan timeout;
+  public FreezeGuardRecoveryContextProvider(IFreezeGuardBootIdentityProvider bootProvider,IFreezeGuardProvider eventProvider,TimeSpan timeout){
+   boot=bootProvider??new FreezeGuardWindowsBootIdentityProvider();events=eventProvider??new WindowsEventEvidenceProvider(new FreezeGuardRecorderOptions());
+   if(timeout<TimeSpan.FromMilliseconds(100)||timeout>TimeSpan.FromSeconds(10))throw new ArgumentOutOfRangeException("timeout");this.timeout=timeout;
+  }
+  public async Task<FreezeGuardAnalysisContext> CollectAsync(DateTimeOffset recoveryUtc,CancellationToken cancellationToken){
+   cancellationToken.ThrowIfCancellationRequested();var context=new FreezeGuardAnalysisContext{RecoveryUtc=recoveryUtc.ToUniversalTime(),RecoveryMonotonicTicks=Stopwatch.GetTimestamp(),RecoveryMonotonicFrequency=Stopwatch.Frequency};
+   var bootTask=CollectBootAsync(cancellationToken);var eventTask=CollectEventsAsync(cancellationToken);await Task.WhenAll(bootTask,eventTask).ConfigureAwait(false);
+   FreezeGuardBootIdentity identity=await bootTask.ConfigureAwait(false);FreezeGuardProviderSample sample=await eventTask.ConfigureAwait(false);
+   context.CurrentBootId=Safe(identity==null?null:identity.Id);context.CurrentBootIdentitySource=Safe(identity==null?null:identity.Source);context.CurrentBootTimeUtc=SafeTimestamp(identity==null?null:identity.BootTimeUtc);
+   context.BootEvidenceState=context.CurrentBootId=="Unknown"?FreezeGuardCodes.Unavailable:context.CurrentBootIdentitySource=="PlatformStableBootIdentifier"?FreezeGuardCodes.Confirmed:FreezeGuardCodes.Partial;
+   context.CurrentEvents=(sample==null?new List<FreezeGuardEventEvidence>():FreezeGuardPrivacy.SafeEvents(sample.Events));context.EventEvidenceState=sample==null?FreezeGuardCodes.Unknown:sample.State;
+   return context;
+  }
+  async Task<FreezeGuardBootIdentity> CollectBootAsync(CancellationToken token){
+   if(Interlocked.CompareExchange(ref bootWorker,1,0)!=0)return new FreezeGuardBootIdentity();
+   var work=Task.Run(()=>{try{return boot.GetIdentity()??new FreezeGuardBootIdentity();}catch{return new FreezeGuardBootIdentity();}finally{Interlocked.Exchange(ref bootWorker,0);}});
+   Task winner=await Task.WhenAny(work,Task.Delay(timeout,token)).ConfigureAwait(false);if(winner!=work)return new FreezeGuardBootIdentity();try{return await work.ConfigureAwait(false);}catch{return new FreezeGuardBootIdentity();}
+  }
+  async Task<FreezeGuardProviderSample> CollectEventsAsync(CancellationToken token){
+   if(Interlocked.CompareExchange(ref eventWorker,1,0)!=0)return new FreezeGuardProviderSample{ProviderKey="events",State=FreezeGuardCodes.TimedOut};
+   var work=Task.Run(async()=>{try{return FreezeGuardPrivacy.SafeSample(await events.CollectAsync(CancellationToken.None).ConfigureAwait(false),"events");}catch{return new FreezeGuardProviderSample{ProviderKey="events",State=FreezeGuardCodes.Error};}finally{Interlocked.Exchange(ref eventWorker,0);}});
+   Task winner=await Task.WhenAny(work,Task.Delay(timeout,token)).ConfigureAwait(false);if(winner!=work)return new FreezeGuardProviderSample{ProviderKey="events",State=FreezeGuardCodes.TimedOut};try{return await work.ConfigureAwait(false);}catch{return new FreezeGuardProviderSample{ProviderKey="events",State=FreezeGuardCodes.Error};}
+  }
+  static string Safe(string value){return string.IsNullOrWhiteSpace(value)||value.Length>64||value.Any(c=>!(char.IsLetterOrDigit(c)||c=='-'||c=='_'||c==':'||c=='.'))?"Unknown":value;}
+  static string SafeTimestamp(string value){DateTimeOffset parsed;return value!=null&&value.Length<=40&&DateTimeOffset.TryParse(value,CultureInfo.InvariantCulture,DateTimeStyles.AssumeUniversal|DateTimeStyles.AdjustToUniversal,out parsed)?parsed.ToUniversalTime().ToString("o",CultureInfo.InvariantCulture):"Unknown";}
  }
 
  public sealed class FreezeGuardWindowsPowerTransitionSource:IFreezeGuardPowerTransitionSource {

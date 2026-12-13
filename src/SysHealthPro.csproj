@@ -13,9 +13,9 @@
     <ApplicationIcon>..\store-assets\branding\SysHealthPro.ico</ApplicationIcon>
     <PreviewBuild Condition="'$(PreviewBuild)' == '' and '$(StoreBuild)' != 'true'">true</PreviewBuild>
     <Version Condition="'$(StoreBuild)' == 'true'">3.1.2.0</Version>
-    <Version Condition="'$(StoreBuild)' != 'true'">3.2.0-preview.5</Version>
-    <Version Condition="'$(PreviewBuild)' == 'true'">3.2.4.0</Version>
-    <AssemblyInformationalVersion Condition="'$(PreviewBuild)' == 'true'">3.2.0-preview.5</AssemblyInformationalVersion>
+    <Version Condition="'$(StoreBuild)' != 'true'">3.2.0-preview.6</Version>
+    <Version Condition="'$(PreviewBuild)' == 'true'">3.2.5.0</Version>
+    <AssemblyInformationalVersion Condition="'$(PreviewBuild)' == 'true'">3.2.0-preview.6</AssemblyInformationalVersion>
     <DefineConstants Condition="'$(PreviewBuild)' == 'true'">$(DefineConstants);PREVIEW_BUILD</DefineConstants>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
     <Deterministic>true</Deterministic>

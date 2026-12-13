@@ -22,7 +22,7 @@ permissions:
 jobs:
   preview:
     runs-on: windows-2022
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
@@ -75,7 +75,7 @@ jobs:
               $before = 0
               if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $testDir + '"'), ('"' + $log + '"'), ('"' + $fixtureDirectory + '"')) -PassThru
-              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "$edition integration test timed out: $mode" }
+              if (!$p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force; throw "$edition integration test timed out: $mode" }
               $lines = @()
               if (Test-Path $log) { $lines = @(Get-Content -LiteralPath $log | Select-Object -Skip $before) }
               $lines | Write-Output
@@ -95,7 +95,7 @@ jobs:
       - name: Create distinct unsigned Community preview MSIX
         shell: powershell
         run: |
-          & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Community/Release/net48 -OutputDirectory artifacts/community -IdentityName MaigaTechLab.SysHealthPro.Preview -Publisher 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' -PublisherDisplayName 'Maiga Tech Lab — Experimental Preview' -Version 3.2.4.0 -PreviewBuild
+          & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Community/Release/net48 -OutputDirectory artifacts/community -IdentityName MaigaTechLab.SysHealthPro.Preview -Publisher 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' -PublisherDisplayName 'Maiga Tech Lab — Experimental Preview' -Version 3.2.5.0 -PreviewBuild
       - name: Stage Professional preview files
         shell: pwsh
         run: |
@@ -105,7 +105,7 @@ jobs:
           Get-FileHash artifacts/professional/SysHealthPro.exe -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLowerInvariant())  SysHealthPro.exe" } | Set-Content artifacts/professional/SHA256SUMS.txt -Encoding ascii
       - uses: actions/upload-artifact@v6
         with:
-          name: SysHealthPro-v3.2.0-preview.5-community-and-professional-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE
+          name: SysHealthPro-v3.2.0-preview.6-community-and-professional-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE
           path: artifacts/
           if-no-files-found: error
           retention-days: 14

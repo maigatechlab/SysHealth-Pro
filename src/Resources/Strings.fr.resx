@@ -445,6 +445,30 @@ Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d�
   <data name="FreezeGuardStateDegraded" xml:space="preserve"><value>Enregistrement avec données limitées</value></data>
   <data name="FreezeGuardStateInterrupted" xml:space="preserve"><value>Enregistrement interrompu</value></data>
   <data name="FreezeGuardStateUnknown" xml:space="preserve"><value>État d’enregistrement inconnu</value></data>
+  <data name="FreezeGuardRecorderHealthSummary" xml:space="preserve"><value>État : {0}; dernier point de contrôle durable : {1}; dernière tentative d’écriture : {2}; enregistrements perdus : {3}; échec : {4}; problèmes de fournisseur : {5}</value></data>
+  <data name="FreezeGuardNoProviderIssues" xml:space="preserve"><value>Aucun problème de fournisseur signalé dans le dernier échantillon</value></data>
+  <data name="FreezeGuardNoFailure" xml:space="preserve"><value>Aucun échec signalé</value></data>
+  <data name="FreezeGuardRecoveryEvidenceState" xml:space="preserve"><value>Indices de démarrage à la récupération : {0}; événements Windows récents : {1}</value></data>
+  <data name="FreezeGuardStorageCapacityEstimate" xml:space="preserve"><value>Au débit d’écriture récent mesuré, la marge de stockage restante avant le début du recyclage est d’environ {0}. Il s’agit d’une estimation, pas d’une garantie de rétention ou de durée d’enregistrement.</value></data>
+  <data name="FreezeGuardStorageRecyclePolicy" xml:space="preserve"><value>À la limite de stockage, la télémétrie courante validée peut expirer plus tôt. Les indices importants sont protégés dans une allocation de {0} Mio; les segments corrompus sont conservés. L’enregistrement peut s’arrêter si les indices protégés ou les fichiers corrompus saturent le stockage.</value></data>
+  <data name="FreezeGuardMissingRetentionExpired" xml:space="preserve"><value>Les anciennes données de télémétrie ont expiré volontairement selon la politique de stockage annoncée</value></data>
+  <data name="FreezeGuardMissingRetentionIndex" xml:space="preserve"><value>L’historique d’expiration ne peut pas être vérifié</value></data>
+  <data name="FreezeGuardAlternativeRetention" xml:space="preserve"><value>La télémétrie courante a été recyclée volontairement pour respecter la limite de stockage</value></data>
+  <data name="FreezeGuardAlternativeRetentionIndex" xml:space="preserve"><value>Certains écarts de séquence peuvent rester inexpliqués parce que l’index de conservation est endommagé</value></data>
+  <data name="FreezeGuardFailureUnknown" xml:space="preserve"><value>L’état de l’enregistreur n’a pas pu être confirmé</value></data>
+  <data name="FreezeGuardFailureStorageLimit" xml:space="preserve"><value>L’allocation de stockage configurée est pleine; aucune donnée n’a été écrasée</value></data>
+  <data name="FreezeGuardFailureFileCount" xml:space="preserve"><value>Le nombre maximal de segments est atteint; aucun segment n’a été écrasé</value></data>
+  <data name="FreezeGuardFailureProtectedLimit" xml:space="preserve"><value>Le budget de données protégées est épuisé; l’enregistrement s’est arrêté pour préserver les données existantes</value></data>
+  <data name="FreezeGuardFailureRetentionIndex" xml:space="preserve"><value>L’historique de conservation n’a pas pu être mis à jour ou vérifié de façon sûre</value></data>
+  <data name="FreezeGuardFailureStorageAccess" xml:space="preserve"><value>Windows a refusé l’accès au stockage de l’enregistreur</value></data>
+  <data name="FreezeGuardFailureStorageIo" xml:space="preserve"><value>Une opération de stockage de l’enregistreur a échoué</value></data>
+  <data name="FreezeGuardFailureStorageData" xml:space="preserve"><value>Les données de l’enregistreur n’ont pas passé la validation</value></data>
+  <data name="FreezeGuardFailureStorageUnavailable" xml:space="preserve"><value>Le stockage de l’enregistreur n’est pas devenu disponible</value></data>
+  <data name="FreezeGuardFailureQueueFull" xml:space="preserve"><value>La file d’enregistrement limitée a perdu des enregistrements</value></data>
+  <data name="FreezeGuardFailureCheckpoint" xml:space="preserve"><value>Un point de contrôle durable n’a pas pu être confirmé</value></data>
+  <data name="FreezeGuardExpiredRangeRow" xml:space="preserve"><value>Plage de séquences expirée volontairement : {0}–{1}; enregistrée du {2} au {3}</value></data>
+  <data name="FreezeGuardExpiredHistoryTitle" xml:space="preserve"><value>Éléments expirés conservés dans le registre d’historique</value></data>
+  <data name="FreezeGuardExpiredHistorySummary" xml:space="preserve"><value>Plages de séquences expirées : {0}</value></data>
   <data name="FreezeGuardIncidentNormal" xml:space="preserve"><value>Enregistrement arrêté normalement</value></data>
   <data name="FreezeGuardCoverageConfirmed" xml:space="preserve"><value>Disponible</value></data>
   <data name="FreezeGuardCoveragePartial" xml:space="preserve"><value>Partiel</value></data>
@@ -514,7 +538,7 @@ Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d�
 
 Il enregistre périodiquement l’utilisation du processeur, la mémoire physique et d’engagement, l’activité et la latence globales du disque, les valeurs GPU/SSD/alimentation disponibles, les résultats de sondes de l’interface, les mesures de l’enregistreur et la couverture, ainsi que des identifiants d’événements Windows autorisés. Il n’enregistre pas les noms de processus, les messages d’événement ou le XML complet, les chemins de fichiers provenant d’événements, les lignes de commande, les vidages mémoire ni le contenu de documents. Aucune donnée n’est transmise automatiquement.
 
-Objectif de conservation : {1}. Stockage maximal : {2} Mio. Les échantillons et écritures durables consomment des ressources; ces objectifs ne sont pas des garanties de performance. Certains fournisseurs peuvent être absents de Windows. Un enregistreur en mode utilisateur ne peut garantir des données pendant un blocage système complet. La fermeture de l’application arrête l’enregistrement; aucun service ni démarrage automatique n’est installé.
+Objectif de conservation : {1}. Stockage maximal : {2} Mio. Allocation des indices protégés : {3} Mio. La durée de conservation est une cible, pas une capacité garantie : la télémétrie courante validée peut être recyclée avant 24 heures si la limite en octets ou en fichiers est atteinte. Les événements importants, les interruptions et les indices d’incident sont protégés dans cette allocation limitée; les segments corrompus ou incomplets ne sont jamais recyclés automatiquement. Si les données protégées ou corrompues occupent toute l’allocation disponible, l’enregistrement passe en état dégradé ou s’arrête et signale la limite de stockage au lieu de supprimer ces données. Les échantillons et écritures durables consomment des ressources; ces objectifs ne sont pas des garanties de performance. Certains fournisseurs peuvent être absents de Windows. Un enregistreur en mode utilisateur ne peut garantir des données pendant un blocage système complet. La fermeture de l’application arrête l’enregistrement; aucun service ni démarrage automatique n’est installé.
 
 Démarrer l’enregistrement local?</value></data>
   <data name="FreezeGuardConsentDeclined" xml:space="preserve"><value>L’enregistrement reste arrêté. Aucune session n’a démarré.</value></data>
