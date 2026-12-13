@@ -458,6 +458,7 @@ A healthy storage status, zero bad sectors or no captured events cannot prove da
   <data name="FreezeGuardFailureUnknown" xml:space="preserve"><value>Recorder health could not be confirmed</value></data>
   <data name="FreezeGuardFailureStorageLimit" xml:space="preserve"><value>The configured storage allocation is full; no evidence was overwritten</value></data>
   <data name="FreezeGuardFailureFileCount" xml:space="preserve"><value>The configured segment count is full; no segment was overwritten</value></data>
+  <data name="FreezeGuardFailureSegmentRecord" xml:space="preserve"><value>A record cannot fit inside a new bounded segment; recording stopped without writing an oversized segment</value></data>
   <data name="FreezeGuardFailureProtectedLimit" xml:space="preserve"><value>The protected-evidence budget is full; recording stopped to preserve existing evidence</value></data>
   <data name="FreezeGuardFailureRetentionIndex" xml:space="preserve"><value>Retention history could not be safely updated or verified</value></data>
   <data name="FreezeGuardFailureStorageAccess" xml:space="preserve"><value>Windows denied access to recorder storage</value></data>

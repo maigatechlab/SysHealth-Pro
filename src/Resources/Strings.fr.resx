@@ -458,6 +458,7 @@ Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d�
   <data name="FreezeGuardFailureUnknown" xml:space="preserve"><value>L’état de l’enregistreur n’a pas pu être confirmé</value></data>
   <data name="FreezeGuardFailureStorageLimit" xml:space="preserve"><value>L’allocation de stockage configurée est pleine; aucune donnée n’a été écrasée</value></data>
   <data name="FreezeGuardFailureFileCount" xml:space="preserve"><value>Le nombre maximal de segments est atteint; aucun segment n’a été écrasé</value></data>
+  <data name="FreezeGuardFailureSegmentRecord" xml:space="preserve"><value>Un enregistrement ne peut pas tenir dans un nouveau segment limité; l’enregistrement s’est arrêté sans créer de segment trop volumineux</value></data>
   <data name="FreezeGuardFailureProtectedLimit" xml:space="preserve"><value>Le budget de données protégées est épuisé; l’enregistrement s’est arrêté pour préserver les données existantes</value></data>
   <data name="FreezeGuardFailureRetentionIndex" xml:space="preserve"><value>L’historique de conservation n’a pas pu être mis à jour ou vérifié de façon sûre</value></data>
   <data name="FreezeGuardFailureStorageAccess" xml:space="preserve"><value>Windows a refusé l’accès au stockage de l’enregistreur</value></data>

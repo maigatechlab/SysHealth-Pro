@@ -45,7 +45,7 @@ No production path, certified Store package, installed application, `C:\SysHealt
 | Area | Automated coverage added/retained | Result before CI |
 |---|---|---|
 | Post-reboot context | Bounded async fake boot/event providers; one-nearest-session selection; clean-stop and unrelated-session separation; Unknown boot; expiry-limited intact session; incident metadata in TXT/JSON | Implemented; Windows execution pending |
-| Rolling capacity | Accelerated 240-heartbeat session; 30-hour deterministic simulated session; byte/file caps; explicit expiry ranges; corrupt evidence preservation; protected-evidence budget exhaustion; 3-hour UTC jump | Implemented; Windows execution pending |
+| Rolling capacity | Accelerated 240-heartbeat session; 30-hour deterministic simulated session; byte/file caps; explicit expiry ranges; corrupt evidence preservation; protected-evidence budget exhaustion; 3-hour UTC jump; record-plus-header segment bound | Implemented; Windows execution pending |
 | Dashboard refresh | Live timer reads current status/cache; history refresh and analysis off-dispatcher; generation/cancellation guard; selected session restore; 90-second dispatcher-pulse profile | Implemented; Windows execution pending |
 | Recorder health | State, durable checkpoint, write attempt, drop count, storage failure and provider issues surfaced; stale/partial/unavailable data remains distinct | Implemented; WPF regression pending |
 | Storage/export | Atomic export, internal destination refusal, failed-directory replacement cleanup; existing observation mutex/atomic replacement and writer-lock deletion tests | Implemented; Windows execution pending |
@@ -62,7 +62,7 @@ The existing workflows retain Phase 1, Phase 1B, Phase 2 and Phase 3A/3B modes. 
 |---|---|
 | Branch | `develop/v3.2-freezeguard-i18n` |
 | Working baseline before edits | `8eae7bcfb8944cb868e18c01ff123a34fa11c1aa` |
-| English/French `.resx` XML, key and placeholder parity | Passed locally: 659/659 keys; 0 missing, extra, duplicate or placeholder mismatches |
+| English/French `.resx` XML, key and placeholder parity | Passed locally: 660/660 keys; 0 missing, extra, duplicate or placeholder mismatches |
 | `git diff --check` | Passed before final expiry-history presentation update; rerun required before commit |
 | Local C# build | Skipped: no .NET SDK (`dotnet --list-sdks` empty), no Visual Studio/MSBuild command or Visual Studio installation. No tools were installed. |
 | WPF runtime, package installation, physical hardware and interactive tests | Untested locally |
