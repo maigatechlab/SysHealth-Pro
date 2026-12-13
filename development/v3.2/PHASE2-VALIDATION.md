@@ -1,6 +1,6 @@
 # Phase 2 — FreezeGuard core and persistent flight recorder
 
-Status: implementation on `develop/v3.2-freezeguard-i18n`; Windows CI validation is pending until the pushed commit completes. No dashboard, user recovery workflow, automatic repair or automated recovery is included. Phase 1B is conditionally accepted as an automated engineering baseline at `70b1a0fc514ca9c5ae5cb68a32f2898ed39cda01`. Physical hardware, interactive accessibility, real DPI, French practitioner review and signed installation remain unpassed mandatory release gates.
+Status: automated Windows validation passed on the Phase 2 code commit `c32d2dc38c1f9dac7178344970b3b73176b971eb` on `develop/v3.2-freezeguard-i18n`. No dashboard, user recovery workflow, automatic repair or automated recovery is included. Phase 1B is conditionally accepted as an automated engineering baseline at `70b1a0fc514ca9c5ae5cb68a32f2898ed39cda01`. Physical hardware, interactive accessibility, real DPI, French practitioner review and signed installation remain unpassed mandatory release gates.
 
 ## Architecture implemented
 
@@ -86,18 +86,33 @@ The `freezeguard-core` mode adds checks for disabled-by-default recording; clean
 | PowerShell packaging script syntax | Passed locally | `New-Msix.ps1` parsed with zero PowerShell AST errors. |
 | `git diff --check` | Passed locally | Exit code 0; only expected LF-to-CRLF working-copy notices. |
 | Local .NET Framework build | Skipped / unavailable | `dotnet --info` reports no installed SDK; searched Visual Studio locations and found no MSBuild. No dependencies were installed. |
-| Phase 2 source compilation and resource generation | Pending | Windows GitHub Actions. |
-| FreezeGuard regression mode in Community and Professional | Pending | `freezeguard-core` is wired into both existing Windows workflows and combined preview workflow. |
-| Existing Phase 1/1B regressions | Pending on this new commit | Existing modes remain in each workflow; Professional AI modes remain enabled where applicable. |
-| French resources in Community and Professional build outputs and generated MSIX | Pending | Existing workflows verify French satellite files; combined preview packager verifies satellite contents in the MSIX. |
-| Community AI exclusion, standard-user manifest, preview identity/version and package validation | Pending | Existing edition-boundary and preview packaging assertions execute in Windows CI. |
+| Phase 2 source compilation and resource generation | Passed | All Community/Professional builds completed with 0 compilation errors and 0 compiler warnings. Both `fr/SysHealthPro.resources.dll` satellites were generated and checked. |
+| FreezeGuard regression mode in Community and Professional | Passed | `freezeguard-core` passed in the Community and Professional suites; 10 FreezeGuard assertions/checkpoints were reported per edition, including storage, recovery, privacy, culture, concurrency and interruption scenarios. |
+| Existing Phase 1/1B regressions | Passed with one hosted-layout skip per suite | Windows build/Professional: 27 passed, 1 skipped (`layout-simulated`), 0 failed. Community package workflow: 25 passed, 1 skipped, 0 failed. Combined preview: the same Community 25-pass and Professional 27-pass mode sets passed; each skipped only `layout-simulated`. Professional `ai-unavailable` and `ai-protocol` both passed. |
+| French resources in Community and Professional build outputs and generated MSIX | Passed | Both preview edition build outputs contained the French satellite; `New-Msix.ps1` inspected the actual MSIX archive and found `fr/SysHealthPro.resources.dll`. |
+| Community AI exclusion, standard-user manifest, preview identity/version and package validation | Passed | Community edition-boundary test found no Professional resource or AI markers. Packager verified identity `MaigaTechLab.SysHealthPro.Preview`, package version `3.2.2.0`, `asInvoker` / `uiAccess=false`, four declared cultures, Experimental/Not-for-Store labeling and French satellite inclusion. The package was generated unsigned and not installed. |
 | Physical hardware, WPF interactive accessibility, real DPI, French practitioner review, signed installation | Untested / mandatory release blockers | Not represented by synthetic CI. No preview package is installed. |
+| Phase 2 UI screenshot | Not applicable / not produced | Phase 2 adds no dashboard or new visual screen. Existing WPF startup and binding smoke checks passed, but they are not accessibility, DPI or screenshot validation. |
 
-Final run links, actual compilation warnings/errors, mode counts, artifact checks, skipped modes and workflow status will be filled in after the pushed commit completes. A workflow pass must not be described as a pass for the mandatory release gates above.
+### Final Windows Actions runs and artifacts
+
+The final validated implementation code commit was `c32d2dc38c1f9dac7178344970b3b73176b971eb`. All three runs succeeded:
+
+- [Windows build and parser tests — run 31](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49074757720): Professional preview build succeeded with 0 warnings / 0 errors; 27 integration modes passed, 1 hosted `layout-simulated` mode skipped, 0 failed. Its uploaded Professional artifact had the previous explicit `UNSIGNED-preview` suffix; the workflow artifact label has since been strengthened to include `EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE`.
+- [Community MSIX build — run 30](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49074757887): Community standard-user build succeeded with 0 warnings / 0 errors; 25 integration modes passed, 1 hosted `layout-simulated` mode skipped, 0 failed. MSIX creation was correctly skipped by the development-branch guard; packaging was exercised in the combined preview workflow.
+- [SysHealth Pro 3.2 bilingual preview — run 14](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49074757732): Community and Professional builds both succeeded with 0 warnings / 0 errors; both French satellites were verified. The Community MSIX was generated and inspected. Artifact: [experimental unsigned Community and Professional preview](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49074757732/artifacts/16660030284), labeled `EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE`; the Community MSIX inside is named `SysHealthPro-v3.2.0-preview.3-community-x64-package-3.2.2.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix`.
+
+The combined preview regressions passed for all listed Community and Professional modes. Each edition skipped only `layout-simulated` because the hosted desktop clamped a requested viewport. Synthetic PDF generation passed. The preview packager checked the actual archive for the French satellite, experimental manifest labels, identity/version, declared `en-US`/`en-CA`/`fr-CA`/`fr-FR` cultures, and the embedded Community `asInvoker` / `uiAccess=false` execution level. It also confirmed the Community executable excludes Professional inference markers. No package was installed.
+
+All four Windows builds produced 0 compiler warnings and 0 errors. GitHub Actions also logged Node runtime deprecation notices from the hosted action infrastructure; these were not C# compiler or application regression warnings.
+
+### Corrective CI iterations
+
+Earlier runs failed and were corrected on this branch before the final successful run: commit `5cf6277` exposed compile errors (missing monitor cancellation-token parameter, `System.IO` import and nullable `EventRecord.RecordId` formatting); commit `2e943d8` exposed an asynchronous provider-test timing race; commit `ab2c5fd` exposed an incorrect preview-path test assertion. These were corrected in `2e943d8`, `ab2c5fd` and `c32d2dc`, respectively. The failed intermediate runs are not counted as passed; final runs above report zero failed modes. A workflow pass does not pass the mandatory physical or human acceptance gates.
 
 ## Known limitations and risks
 
-- This branch cannot build locally because no .NET SDK or MSBuild is installed; Windows CI is the authoritative compile/test environment.
+- This workstation cannot build locally because no .NET SDK or MSBuild is installed; Windows CI is the authoritative compile/test environment.
 - There is no FreezeGuard dashboard or user control yet. Until Phase 3, programmatic opt-in requires a caller to construct the recorder with `Enabled=true`.
 - Boot identity on Windows is currently Unknown. Restart/same-boot classifications require a separately validated stable boot source and are intentionally unavailable meanwhile.
 - Provider support depends on Windows version, driver, permissions and device hardware. GPU, SSD temperature, WMI and event-log coverage may be absent; timeouts cannot interrupt all providers.
@@ -110,7 +125,7 @@ Final run links, actual compilation warnings/errors, mode counts, artifact check
 
 ## Recommended Phase 3 sequence
 
-1. Obtain Windows CI pass and resolve all demonstrated compilation/regression failures on this branch.
+1. Preserve the passing Windows CI baseline and resolve any new demonstrated failures on this branch.
 2. Validate stable boot identity and actual provider/event coverage without using a production user's computer for destructive fault simulation; retain Unknown where unsupported.
 3. Design a consent-first localized FreezeGuard panel and recording state controls; make opt-in, stop, durability, gap, and coverage states clear. Share/coalesce existing Monitor samples and never duplicate expensive WMI polls.
 4. Add recovery-session list/details, evidence and alternative explanations, last durable timestamp, safe retention review and explicit delete confirmation. Keep corrupt evidence visible and do not auto-export.

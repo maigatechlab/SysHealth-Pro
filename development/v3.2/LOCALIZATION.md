@@ -1,6 +1,6 @@
 # English / Français localization
 
-Status: Phase 1/1B automated Windows validation passed; the owner conditionally accepted Phase 1B as an automated engineering baseline at `70b1a0fc514ca9c5ae5cb68a32f2898ed39cda01`. This does not pass the mandatory physical-hardware, accessibility, real-DPI, French practitioner-review or signed-installation release gates. Phase 2 adds FreezeGuard incident/state resource keys and invariant incident codes; Windows CI for the Phase 2 implementation is pending. See `PHASE1B-VALIDATION.md` and `PHASE2-VALIDATION.md`. Scope remains both editions, not only translated tabs. Public website French translation and Store localized listing are separate launch-track decisions.
+Status: Phase 1/1B automated Windows validation passed; the owner conditionally accepted Phase 1B as an automated engineering baseline at `70b1a0fc514ca9c5ae5cb68a32f2898ed39cda01`. This does not pass the mandatory physical-hardware, accessibility, real-DPI, French practitioner-review or signed-installation release gates. Phase 2 FreezeGuard incident/state resources and invariant incident codes passed both-edition Windows build/regression validation on code commit `c32d2dc38c1f9dac7178344970b3b73176b971eb`; remaining runtime and human-review limits are in `PHASE2-VALIDATION.md`. Scope remains both editions, not only translated tabs. Public website French translation and Store localized listing are separate launch-track decisions.
 
 ## Phase 1 implementation note (2026-12-12)
 

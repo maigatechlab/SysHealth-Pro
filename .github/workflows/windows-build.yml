@@ -121,7 +121,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: SysHealthPro-v3.2.0-preview.3-professional-windows-x64-UNSIGNED-preview
+          name: SysHealthPro-v3.2.0-preview.3-professional-windows-x64-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE
           path: artifacts/
           if-no-files-found: error
           retention-days: 14
