@@ -83,7 +83,7 @@ jobs:
               if ($lines -match '^SKIP:') {
                 if ($mode -notin @('pdf-fixture','layout-simulated','ai-unavailable') -or ($lines -match '^PASS:')) { throw "Unexpected skip: $edition / $mode" }
                 Write-Warning "SKIPPED (not passed): $edition / $mode"
-              } elseif ($lines -notmatch '^PASS:') { throw "No explicit PASS or SKIP: $edition / $mode" }
+              } elseif (!($lines -match '^PASS:')) { throw "No explicit PASS or SKIP: $edition / $mode" }
             }
             $screenshot = Join-Path (Join-Path $dir 'freezeguard-dashboard') 'freeze-guard-dashboard-synthetic.png'
             if (Test-Path -LiteralPath $screenshot) {
