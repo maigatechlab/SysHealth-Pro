@@ -2,7 +2,7 @@
 
 ## Current decision
 
-Phase 3B is accepted as an **automated engineering baseline only**. Phase 3C release acceptance is **not yet complete**. A green hosted workflow is necessary, but does not pass physical-device, interactive, practitioner, DPI, signing or release-owner gates. Do not merge, tag, publish or submit to the Microsoft Store as part of Phase 3C.
+Phase 3B is accepted as an **automated engineering baseline only**. Phase 3C Windows automation and preview package inspection passed on code commit `24b3eb54495aa02923dbeeb358958fd181f6767b`; Phase 3C release acceptance is **not yet complete**. A green hosted workflow is necessary, but does not pass physical-device, interactive, practitioner, DPI, signing or release-owner gates. Do not merge, tag, publish or submit to the Microsoft Store as part of Phase 3C.
 
 Current experimental preview target: application `3.2.0-preview.6`, package `3.2.5.0`, identity `MaigaTechLab.SysHealthPro.Preview`, artifact names containing `EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE`. Certified Community Store package remains `3.1.2.0` with its production identity. Never package the certified identity/version as the 3.2 preview.
 
@@ -10,13 +10,13 @@ Current experimental preview target: application `3.2.0-preview.6`, package `3.2
 
 ### 1. Build, regression and package integrity
 
-- [ ] Both GitHub Actions workflows completed successfully on `develop/v3.2-freezeguard-i18n`; record exact links, commit SHAs, warning/error counts and the per-edition PASS/SKIP/FAIL lists in `PHASE3C-VALIDATION.md`.
-- [ ] Community and Professional compile. All existing Phase 1, 1B, 2, 3A and 3B modes remain present; Professional-only Ollama modes execute only in Professional.
-- [ ] New post-reboot association, rolling retention/expiry, storage corruption, protected-evidence limit, dashboard refresh, export and performance regressions pass.
-- [ ] Both outputs contain the French satellite (`fr/SysHealthPro.resources.dll`); inspect the actual preview MSIX, not only the build directory.
-- [ ] Community excludes Professional-only localization resources and Ollama functionality and retains standard-user `asInvoker` / `uiAccess=false` privileges.
-- [ ] The preview MSIX retains the separate Preview identity, version `3.2.5.0`, and explicit experimental/not-approved-for-Store labeling. Do not install the unsigned package.
-- [ ] `git diff --check` passes; staged content contains no secrets, personal information, diagnostic logs, build outputs or temporary artifacts.
+- [x] All three relevant workflows completed successfully on `develop/v3.2-freezeguard-i18n`: [Windows build](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49146352614), [Community regression workflow](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49146352577), and [combined bilingual preview](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49146352621), all at code commit `24b3eb54495aa02923dbeeb358958fd181f6767b`. Community reported 0 warnings / 0 errors, 28 passed, 0 failed and one layout skip; Professional reported 0 warnings / 0 errors, 30 passed, 0 failed and one layout skip. See `PHASE3C-VALIDATION.md` for mode lists and artifact evidence.
+- [x] Community and Professional compile. All retained regression modes passed; Professional-only `ai-unavailable` and `ai-protocol` modes ran and passed only in Professional.
+- [x] New post-reboot association, rolling retention/expiry, storage corruption, protected-evidence limit, dashboard refresh, export and performance regressions passed in hosted Windows automation.
+- [x] Both outputs contain the French satellite (`fr/SysHealthPro.resources.dll`); the actual generated preview MSIX was inspected and its French satellite entry was verified.
+- [x] Community excludes Professional-only localization resources and Ollama functionality and retains standard-user `asInvoker` / `uiAccess=false` privileges as verified by edition tests and the packaging check.
+- [x] The preview MSIX retains the separate Preview identity, version `3.2.5.0`, and explicit experimental/not-approved-for-Store labeling. The unsigned package was not installed.
+- [x] `git diff --check` passed on the final staged documentation diff; tracked Phase 3C files were scanned for credential/private-key patterns and build/log/temp artifact paths, with no findings.
 
 ### 2. Physical device and performance
 
@@ -62,12 +62,11 @@ If these values are not representative for target hardware, the owner should set
 
 ## Release blockers (must all be closed)
 
-1. Final Phase 3C GitHub Actions results and exact artifacts have not yet been recorded here.
-2. No physical-device 30-minute/2-hour/8-hour/24-hour test is represented as passed.
-3. No representative-device performance budget or measurement has been approved/passed.
-4. French practitioner review is pending.
-5. Keyboard, focus, automation-name, screen-reader and real DPI/scaling validation are pending.
-6. Signed installation validation is pending an approved route; unsigned package installation is prohibited.
-7. No release owner approval to merge, tag, publish, submit to Store or alter production identity/version has been given.
+1. No physical-device 30-minute/2-hour/8-hour/24-hour test is represented as passed.
+2. No representative-device performance budget or measurement has been approved/passed.
+3. French practitioner review is pending.
+4. Keyboard, focus, automation-name, screen-reader and real DPI/scaling validation are pending.
+5. Signed installation validation is pending an approved route; unsigned package installation is prohibited.
+6. No release-owner approval to merge, tag, publish, submit to Store or alter production identity/version has been given.
 
-All checkboxes are deliberately unchecked until the named evidence is attached and reviewed.
+Only automated branch validation and package-inspection checks supported by the cited workflow evidence are checked. Physical, performance-acceptance, practitioner, interactive accessibility, DPI, signed installation and release-owner gates remain unchecked until their evidence is attached and reviewed.
