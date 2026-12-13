@@ -107,7 +107,7 @@ namespace SysHealthPro {
   async Task Scan(){if(cts!=null)return;cts=new CancellationTokenSource();scan.IsEnabled=false;cancel.IsEnabled=true;export.IsEnabled=false;history.IsEnabled=false;progress.IsIndeterminate=true;status.Text=Localization.Get("ScanPreparing");int d=(int)days.SelectedItem;
    try{var p=new Progress<string>(s=>status.Text=Localization.Format("ScanProgress",Localization.Present(s)));var result=await Task.Run(()=>Engine.Scan(d,p,cts.Token));reports.Add(result);advanced.OnNewScan(result);history.Items.Add(DateTimeOffset.Now.ToString("g",Localization.UiCulture)+" / "+d+" "+Localization.Get("Lookback"));history.SelectedIndex=reports.Count-1;Display(result,true);tabs.SelectedIndex=0;}
    catch(OperationCanceledException){status.Text=Localization.Get("ScanCancelled");}catch(Exception ex){status.Text=Localization.Get("ScanFailed");MessageBox.Show(this,ex.Message,Localization.Get("DiagnosticError"));}
-   finally{cts.Dispose();cts=null;scan.IsEnabled=true;cancel.IsEnabled=false;export.IsEnabled=report!=null;history.IsEnabled=reports.Count>0;progress.IsIndeterminate=false;if(closeAfterScan)Dispatcher.BeginInvoke(new Action(()=>Close()));}
+   finally{cts.Dispose();cts=null;scan.IsEnabled=true;cancel.IsEnabled=false;export.IsEnabled=report!=null;history.IsEnabled=reports.Count>0;progress.IsIndeterminate=false;if(closeAfterScan)Close();}
   }
   internal void TestDisplay(Report r,bool scanCompleted=false){Display(r,scanCompleted);if(tabs.Items.Count!=ExpectedTabCount||overview.Children.Count<5||findings.ItemsSource==null||sections.ItemsSource==null)throw new InvalidOperationException("Dashboard binding failed.");}
   internal string[] TestTabHeaders(){return tabs.Items.OfType<TabItem>().Select(x=>Convert.ToString(x.Header)).ToArray();}
