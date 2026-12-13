@@ -18,11 +18,11 @@ namespace SysHealthPro {
  }
  public sealed class Report {
 #if PREVIEW_BUILD
-  public string Version {get;set;} = "3.2.0-preview.3";
+  public string Version {get;set;} = "3.2.0-preview.5";
 #elif STORE_BUILD
   public string Version {get;set;} = "3.1.2";
 #else
-  public string Version {get;set;} = "3.2.0-preview.3";
+  public string Version {get;set;} = "3.2.0-preview.5";
 #endif
   public string Computer {get;set;} = Environment.MachineName;
   public string ScanTime {get;set;} = DateTimeOffset.Now.ToString("o");
