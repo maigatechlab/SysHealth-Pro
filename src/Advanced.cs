@@ -26,9 +26,10 @@ namespace SysHealthPro {
   public static JavaScriptSerializer Json(){return new JavaScriptSerializer{MaxJsonLength=16*1024*1024,RecursionLimit=100};}
   internal static string HistoryPathOverride;
   internal static string PreferencesPathOverride;
+  internal static string FreezeGuardDataPathOverride;
   public static string HistoryPath {get{return HistoryPathOverride??Path.Combine(CurrentDataRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),"summary-history.json");}}
   public static string PreferencesPath {get{return PreferencesPathOverride??Path.Combine(CurrentDataRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),"preferences.json");}}
-  public static string FreezeGuardDataPath {get{return Path.Combine(CurrentDataRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),"FreezeGuard");}}
+  public static string FreezeGuardDataPath {get{return FreezeGuardDataPathOverride??Path.Combine(CurrentDataRoot(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData)),"FreezeGuard");}}
   static bool IsPreviewBuild(){
 #if PREVIEW_BUILD
    return true;

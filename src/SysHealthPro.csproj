@@ -12,9 +12,9 @@
     <RootNamespace>SysHealthPro</RootNamespace>
     <ApplicationIcon>..\store-assets\branding\SysHealthPro.ico</ApplicationIcon>
     <Version Condition="'$(StoreBuild)' == 'true'">3.1.2.0</Version>
-    <Version Condition="'$(StoreBuild)' != 'true'">3.2.0-preview.2</Version>
-    <Version Condition="'$(PreviewBuild)' == 'true'">3.2.1.0</Version>
-    <AssemblyInformationalVersion Condition="'$(PreviewBuild)' == 'true'">3.2.0-preview.2</AssemblyInformationalVersion>
+    <Version Condition="'$(StoreBuild)' != 'true'">3.2.0-preview.3</Version>
+    <Version Condition="'$(PreviewBuild)' == 'true'">3.2.2.0</Version>
+    <AssemblyInformationalVersion Condition="'$(PreviewBuild)' == 'true'">3.2.0-preview.3</AssemblyInformationalVersion>
     <DefineConstants Condition="'$(PreviewBuild)' == 'true'">$(DefineConstants);PREVIEW_BUILD</DefineConstants>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>
     <Deterministic>true</Deterministic>

@@ -438,4 +438,24 @@ A healthy storage status, zero bad sectors or no captured events cannot prove da
   <data name="FieldReportId" xml:space="preserve"><value>Report ID</value></data>
   <data name="FieldPowerButtonSignal" xml:space="preserve"><value>Power button signal present</value></data>
   <data name="FieldSleepInProgress" xml:space="preserve"><value>Sleep in progress code</value></data>
+  <data name="FreezeGuardStateOff" xml:space="preserve"><value>Off</value></data>
+  <data name="FreezeGuardStateStarting" xml:space="preserve"><value>Starting</value></data>
+  <data name="FreezeGuardStateRecording" xml:space="preserve"><value>Recording</value></data>
+  <data name="FreezeGuardStateStopping" xml:space="preserve"><value>Stopping</value></data>
+  <data name="FreezeGuardStateDegraded" xml:space="preserve"><value>Recording with limited data</value></data>
+  <data name="FreezeGuardStateInterrupted" xml:space="preserve"><value>Recording interrupted</value></data>
+  <data name="FreezeGuardStateUnknown" xml:space="preserve"><value>Unknown recording state</value></data>
+  <data name="FreezeGuardIncidentNormal" xml:space="preserve"><value>Recording stopped normally</value></data>
+  <data name="FreezeGuardIncidentInterrupted" xml:space="preserve"><value>Recording ended unexpectedly; cause unknown</value></data>
+  <data name="FreezeGuardIncidentUiStall" xml:space="preserve"><value>Possible application interface stall</value></data>
+  <data name="FreezeGuardIncidentProviderStall" xml:space="preserve"><value>Possible diagnostic provider stall</value></data>
+  <data name="FreezeGuardIncidentResourcePressure" xml:space="preserve"><value>Resource pressure evidence</value></data>
+  <data name="FreezeGuardIncidentGraphicsTimeout" xml:space="preserve"><value>Graphics timeout evidence</value></data>
+  <data name="FreezeGuardIncidentStorageLatency" xml:space="preserve"><value>Storage latency evidence</value></data>
+  <data name="FreezeGuardIncidentBugcheck" xml:space="preserve"><value>Bugcheck evidence</value></data>
+  <data name="FreezeGuardIncidentUnexpectedRestart" xml:space="preserve"><value>Unexpected restart evidence</value></data>
+  <data name="FreezeGuardIncidentSystemHang" xml:space="preserve"><value>Possible system-wide responsiveness loss</value></data>
+  <data name="FreezeGuardIncidentUnknown" xml:space="preserve"><value>Classification unavailable</value></data>
+  <data name="FreezeGuardIncidentFatalWhea" xml:space="preserve"><value>Fatal WHEA hardware-error evidence</value></data>
+  <data name="FreezeGuardIncidentCorrectedWhea" xml:space="preserve"><value>Corrected WHEA hardware-error evidence</value></data>
 </root>

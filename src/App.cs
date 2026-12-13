@@ -44,11 +44,11 @@ namespace SysHealthPro {
  }
  public sealed class MainWindow:Window {
 #if PREVIEW_BUILD
-  const string AppVersion = "3.2.0-preview.2";
+  const string AppVersion = "3.2.0-preview.3";
 #elif STORE_BUILD
   const string AppVersion = "3.1.2";
 #else
-  const string AppVersion = "3.2.0-preview.2";
+  const string AppVersion = "3.2.0-preview.3";
 #endif
 #if STORE_BUILD
   string Edition {get{return Localization.Get("EditionCommunity");}}

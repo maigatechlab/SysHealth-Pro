@@ -438,4 +438,24 @@ Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d�
   <data name="FieldReportId" xml:space="preserve"><value>ID du rapport</value></data>
   <data name="FieldPowerButtonSignal" xml:space="preserve"><value>Signal du bouton d’alimentation présent</value></data>
   <data name="FieldSleepInProgress" xml:space="preserve"><value>Code de mise en veille en cours</value></data>
+  <data name="FreezeGuardStateOff" xml:space="preserve"><value>Arrêté</value></data>
+  <data name="FreezeGuardStateStarting" xml:space="preserve"><value>Démarrage</value></data>
+  <data name="FreezeGuardStateRecording" xml:space="preserve"><value>Enregistrement</value></data>
+  <data name="FreezeGuardStateStopping" xml:space="preserve"><value>Arrêt en cours</value></data>
+  <data name="FreezeGuardStateDegraded" xml:space="preserve"><value>Enregistrement avec données limitées</value></data>
+  <data name="FreezeGuardStateInterrupted" xml:space="preserve"><value>Enregistrement interrompu</value></data>
+  <data name="FreezeGuardStateUnknown" xml:space="preserve"><value>État d’enregistrement inconnu</value></data>
+  <data name="FreezeGuardIncidentNormal" xml:space="preserve"><value>Enregistrement arrêté normalement</value></data>
+  <data name="FreezeGuardIncidentInterrupted" xml:space="preserve"><value>Enregistrement terminé de façon inattendue; cause inconnue</value></data>
+  <data name="FreezeGuardIncidentUiStall" xml:space="preserve"><value>Possible blocage de l’interface de l’application</value></data>
+  <data name="FreezeGuardIncidentProviderStall" xml:space="preserve"><value>Possible blocage d’un fournisseur de diagnostic</value></data>
+  <data name="FreezeGuardIncidentResourcePressure" xml:space="preserve"><value>Indices de pression sur les ressources</value></data>
+  <data name="FreezeGuardIncidentGraphicsTimeout" xml:space="preserve"><value>Indices de délai d’attente graphique</value></data>
+  <data name="FreezeGuardIncidentStorageLatency" xml:space="preserve"><value>Indices de latence du stockage</value></data>
+  <data name="FreezeGuardIncidentBugcheck" xml:space="preserve"><value>Indices d’arrêt système (bugcheck)</value></data>
+  <data name="FreezeGuardIncidentUnexpectedRestart" xml:space="preserve"><value>Indices de redémarrage inattendu</value></data>
+  <data name="FreezeGuardIncidentSystemHang" xml:space="preserve"><value>Possible perte de réactivité du système</value></data>
+  <data name="FreezeGuardIncidentUnknown" xml:space="preserve"><value>Classification indisponible</value></data>
+  <data name="FreezeGuardIncidentFatalWhea" xml:space="preserve"><value>Indices d’erreur matérielle WHEA fatale</value></data>
+  <data name="FreezeGuardIncidentCorrectedWhea" xml:space="preserve"><value>Indices d’erreur matérielle WHEA corrigée</value></data>
 </root>

@@ -61,7 +61,7 @@ jobs:
           $skipped = @()
           $failed = @()
           try {
-            foreach ($mode in @('localization','chkdsk-bilingual','structured-events','diagnostic-culture','preview-data-isolation','language-selector','language-preferences-write','language-preferences-read','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ai-unavailable','ai-protocol','ui','scan')) {
+            foreach ($mode in @('localization','chkdsk-bilingual','structured-events','diagnostic-culture','preview-data-isolation','language-selector','language-preferences-write','language-preferences-read','freezeguard-core','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ai-unavailable','ai-protocol','ui','scan')) {
               $context = switch ($mode) {
                 { $_ -in @('write','read') } { 'history'; break }
                 { $_ -in @('language-preferences-write','language-preferences-read') } { 'language-preferences'; break }
@@ -121,7 +121,7 @@ jobs:
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: SysHealthPro-v3.2.0-preview.2-professional-windows-x64-UNSIGNED-preview
+          name: SysHealthPro-v3.2.0-preview.3-professional-windows-x64-UNSIGNED-preview
           path: artifacts/
           if-no-files-found: error
           retention-days: 14

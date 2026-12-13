@@ -25,13 +25,13 @@ try {
   $manifest.Package.Identity.Version = $Version
   $manifest.Package.Properties.PublisherDisplayName = $PublisherDisplayName
   if ($PreviewBuild) {
-    $manifest.Package.Properties.DisplayName = 'SysHealth Pro 3.2 Preview'
+    $manifest.Package.Properties.DisplayName = 'SysHealth Pro 3.2 Experimental Preview'
     $ns = [System.Xml.XmlNamespaceManager]::new($manifest.NameTable)
     $ns.AddNamespace('appx','http://schemas.microsoft.com/appx/manifest/foundation/windows10')
     $ns.AddNamespace('uap','http://schemas.microsoft.com/appx/manifest/uap/windows10')
     $visual = $manifest.SelectSingleNode('/appx:Package/appx:Applications/appx:Application/uap:VisualElements',$ns)
     if (!$visual) { throw 'Preview manifest visual elements were not found.' }
-    $visual.SetAttribute('DisplayName','SysHealth Pro 3.2 Preview')
+    $visual.SetAttribute('DisplayName','SysHealth Pro 3.2 Experimental Preview')
     $visual.SetAttribute('Description','Experimental development preview — not approved for Store submission')
     $resources = $manifest.SelectSingleNode('/appx:Package/appx:Resources',$ns)
     if (!$resources) { throw 'Preview manifest resource declarations were not found.' }
@@ -79,7 +79,7 @@ try {
     if (!$executionNode -or $executionNode.GetAttribute('level') -cne 'asInvoker' -or $executionNode.GetAttribute('uiAccess') -cne 'false') { throw 'Community preview executable must retain standard-user asInvoker execution.' }
     Remove-Item -LiteralPath $embeddedManifestPath -Force
   }
-  $packageName = if ($PreviewBuild) { 'SysHealthPro-v3.2-community-x64-UNSIGNED-preview.msix' } else { 'SysHealthPro-community-x64.msix' }
+  $packageName = if ($PreviewBuild) { 'SysHealthPro-v3.2.0-preview.3-community-x64-package-3.2.2.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix' } else { 'SysHealthPro-community-x64.msix' }
   $package = Join-Path $out.FullName $packageName
   & $tool.FullName pack /d $stage /p $package /o
   if ($LASTEXITCODE -ne 0) { throw "MSIX packaging failed: $LASTEXITCODE" }
@@ -103,7 +103,7 @@ try {
       $resourceLanguages = @($packedManifest.SelectNodes('/appx:Package/appx:Resources/appx:Resource',$packedNs) | ForEach-Object { $_.GetAttribute('Language').ToLowerInvariant() })
       $expectedLanguages = @('en-us','en-ca','fr-ca','fr-fr')
       $missingLanguages = @($expectedLanguages | Where-Object { $_ -notin $resourceLanguages })
-      if ($packedManifest.Package.Properties.DisplayName -cne 'SysHealth Pro 3.2 Preview' -or !$packedVisual -or $packedVisual.GetAttribute('DisplayName') -cne 'SysHealth Pro 3.2 Preview' -or $packedVisual.GetAttribute('Description') -cne 'Experimental development preview — not approved for Store submission' -or $missingLanguages.Count) {
+      if ($packedManifest.Package.Properties.DisplayName -cne 'SysHealth Pro 3.2 Experimental Preview' -or !$packedVisual -or $packedVisual.GetAttribute('DisplayName') -cne 'SysHealth Pro 3.2 Experimental Preview' -or $packedVisual.GetAttribute('Description') -cne 'Experimental development preview — not approved for Store submission' -or $missingLanguages.Count) {
         throw 'Packaged preview branding or declared language resources are incomplete.'
       }
       Write-Host 'Verified preview identity, not-for-Store labeling, and en-US/en-CA/fr-CA/fr-FR package resource declarations.'

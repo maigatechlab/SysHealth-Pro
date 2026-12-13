@@ -149,6 +149,10 @@ namespace SysHealthPro {
      if(fixtureRoot==null)throw new ArgumentException("Phase 1B fixture directory is required.");TestStructuredEvents(fixtureRoot,note);
     }else if(mode=="diagnostic-culture"){
      TestDiagnosticCultureAndExports(note);
+    }else if(mode=="freezeguard-core"){
+     FreezeGuardRegressionTests.Run(folder,note);
+    }else if(mode=="freezeguard-lock-child"||mode=="freezeguard-crash-child"){
+     return FreezeGuardRegressionTests.RunChild(mode,folder);
     }else if(mode=="preview-data-isolation"){
      string legacy=Advanced.DataRoot(folder,false,false),community=Advanced.DataRoot(folder,true,false),professional=Advanced.DataRoot(folder,true,true);Check(legacy!=community&&legacy!=professional&&community!=professional,"Preview/production storage paths overlap.");Check(Path.GetFullPath(legacy).StartsWith(Path.GetFullPath(folder),StringComparison.OrdinalIgnoreCase)&&Path.GetFullPath(community).StartsWith(Path.GetFullPath(folder),StringComparison.OrdinalIgnoreCase)&&Path.GetFullPath(professional).StartsWith(Path.GetFullPath(folder),StringComparison.OrdinalIgnoreCase),"Test data path escaped its isolated temporary directory.");Check(!Directory.Exists(community)&&!Directory.Exists(professional),"Path isolation check unexpectedly created preview data directories.");string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);Check(Advanced.HistoryPath==Path.Combine(Advanced.CurrentDataRoot(local),"summary-history.json")&&Advanced.PreferencesPath==Path.Combine(Advanced.CurrentDataRoot(local),"preferences.json"),"Preferences or history do not share the selected build's storage root.");string editionPreviewRoot;
 #if STORE_BUILD
@@ -209,13 +213,13 @@ namespace SysHealthPro {
      var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};Advanced.HistoryPathOverride=Path.Combine(folder,"edition-history.json");Advanced.PreferencesPathOverride=Path.Combine(folder,"edition-preferences.json");var window=new MainWindow();window.Show();window.UpdateLayout();
      var expected=new List<string>{"Overview","Findings","Evidence and modules","History","Troubleshoot","Monitor","WinDbg (experimental)","Updates"};
 #if STORE_BUILD
-     Check(new Report().Version=="3.2.0-preview.2"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.2 |",StringComparison.Ordinal),"Community preview application/report version is not 3.2.0-preview.2.");
+     Check(new Report().Version=="3.2.0-preview.3"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.3 |",StringComparison.Ordinal),"Community preview application/report version is not 3.2.0-preview.3.");
      Check(methods.Length==0,"Store binary contains an excluded inference method.");
      Check(!typeof(Advanced).Assembly.GetReferencedAssemblies().Any(x=>x.Name=="System.Net.Http"),"Store binary unexpectedly references the inference HTTP assembly.");
      string satellitePath=Path.Combine(Path.GetDirectoryName(typeof(Advanced).Assembly.Location),"fr","SysHealthPro.resources.dll");Check(File.Exists(satellitePath),"Community French satellite resource assembly is missing.");var resourceAssemblies=new[]{typeof(Advanced).Assembly,Assembly.LoadFrom(satellitePath)};Check(!resourceAssemblies.SelectMany(x=>x.GetManifestResourceNames()).Any(x=>x.IndexOf("Resources.Professional.Strings",StringComparison.OrdinalIgnoreCase)>=0),"Community executable or French satellite contains Professional-only resources.");
      string safetyText=window.TestSafetyText();Check(safetyText.IndexOf("certification is pending",StringComparison.OrdinalIgnoreCase)<0&&safetyText.IndexOf("certification pending",StringComparison.OrdinalIgnoreCase)<0,"Store safety text contains stale certification-pending messaging.");
 #else
-     Check(new Report().Version=="3.2.0-preview.2"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.2 |",StringComparison.Ordinal),"Professional preview application/report version changed unexpectedly.");
+     Check(new Report().Version=="3.2.0-preview.3"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.3 |",StringComparison.Ordinal),"Professional preview application/report version changed unexpectedly.");
      expected.Add("Ollama (experimental)");
      Check(methods.Any(x=>x.Name=="LocalAI")&&methods.Any(x=>x.Name=="LocalAIWithHandler"),"Professional inference methods missing.");
 #endif
