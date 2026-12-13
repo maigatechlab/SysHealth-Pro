@@ -466,4 +466,188 @@ Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d�
   <data name="FreezeGuardIncidentUnknown" xml:space="preserve"><value>Classification indisponible</value></data>
   <data name="FreezeGuardIncidentFatalWhea" xml:space="preserve"><value>Indices d’erreur matérielle WHEA fatale</value></data>
   <data name="FreezeGuardIncidentCorrectedWhea" xml:space="preserve"><value>Indices d’erreur matérielle WHEA corrigée</value></data>
+  <data name="TabFreezeGuard" xml:space="preserve"><value>FreezeGuard / Blocages système</value></data>
+  <data name="FreezeGuardTitle" xml:space="preserve"><value>Enregistreur de stabilité FreezeGuard</value></data>
+  <data name="FreezeGuardDescription" xml:space="preserve"><value>Enregistrement facultatif et local de mesures de ressources limitées, de réactivité de l’interface, de l’état de l’enregistreur, de certains codes d’événement Windows et de la couverture. Une suspicion ne confirme pas une cause.</value></data>
+  <data name="FreezeGuardStart" xml:space="preserve"><value>Démarrer l’enregistrement</value></data>
+  <data name="FreezeGuardStop" xml:space="preserve"><value>Arrêter l’enregistrement</value></data>
+  <data name="FreezeGuardRefresh" xml:space="preserve"><value>Actualiser l’historique</value></data>
+  <data name="FreezeGuardStatus" xml:space="preserve"><value>État de l’enregistrement</value></data>
+  <data name="FreezeGuardDuration" xml:space="preserve"><value>Durée de l’enregistrement</value></data>
+  <data name="FreezeGuardLastDurable" xml:space="preserve"><value>Dernier échantillon enregistré durablement</value></data>
+  <data name="FreezeGuardRecorderHealth" xml:space="preserve"><value>État de l’enregistreur</value></data>
+  <data name="FreezeGuardUiHealth" xml:space="preserve"><value>Réactivité de l’interface de l’application</value></data>
+  <data name="FreezeGuardCoverage" xml:space="preserve"><value>Couverture des données</value></data>
+  <data name="FreezeGuardMetrics" xml:space="preserve"><value>Dernières mesures de ressources enregistrées durablement</value></data>
+  <data name="FreezeGuardMetricCpu" xml:space="preserve"><value>Utilisation du processeur</value></data>
+  <data name="FreezeGuardMetricMemory" xml:space="preserve"><value>Mémoire physique utilisée</value></data>
+  <data name="FreezeGuardMetricCommit" xml:space="preserve"><value>Charge d’engagement système / limite</value></data>
+  <data name="FreezeGuardMetricReadLatency" xml:space="preserve"><value>Latence de lecture du disque</value></data>
+  <data name="FreezeGuardMetricWriteLatency" xml:space="preserve"><value>Latence d’écriture du disque</value></data>
+  <data name="FreezeGuardMetricDiskQueue" xml:space="preserve"><value>Longueur de la file du disque</value></data>
+  <data name="FreezeGuardMetricGpu" xml:space="preserve"><value>Utilisation du processeur graphique</value></data>
+  <data name="FreezeGuardMetricSsd" xml:space="preserve"><value>Température du SSD</value></data>
+  <data name="FreezeGuardMetricPower" xml:space="preserve"><value>État d’alimentation</value></data>
+  <data name="FreezeGuardSampleAge" xml:space="preserve"><value>Enregistré il y a {0} secondes</value></data>
+  <data name="FreezeGuardSampleStale" xml:space="preserve"><value>Périmé : le dernier échantillon durable date de plus de {0} secondes</value></data>
+  <data name="FreezeGuardUnavailableValue" xml:space="preserve"><value>Indisponible ou non signalé; une donnée manquante n’est pas zéro</value></data>
+  <data name="FreezeGuardPartialValue" xml:space="preserve"><value>Couverture partielle</value></data>
+  <data name="FreezeGuardEvidence" xml:space="preserve"><value>Indices de stabilité récents</value></data>
+  <data name="FreezeGuardHistory" xml:space="preserve"><value>Sessions d’enregistrement récupérées</value></data>
+  <data name="FreezeGuardHistoryEmpty" xml:space="preserve"><value>Aucune session d’enregistrement trouvée.</value></data>
+  <data name="FreezeGuardDetails" xml:space="preserve"><value>Détails de l’incident et limites des éléments probants</value></data>
+  <data name="FreezeGuardStorage" xml:space="preserve"><value>Stockage local de l’enregistreur</value></data>
+  <data name="FreezeGuardStorageUsage" xml:space="preserve"><value>{0} octets dans {1} fichiers de l’enregistreur; limite : {2} octets.</value></data>
+  <data name="FreezeGuardRetentionPolicy" xml:space="preserve"><value>Objectif de conservation : {0}; limite de stockage : {1} Mio. Les segments valides expirés peuvent être supprimés automatiquement. Les données corrompues sont conservées.</value></data>
+  <data name="FreezeGuardFiles" xml:space="preserve"><value>Fichiers appartenant à l’enregistreur</value></data>
+  <data name="FreezeGuardFilesEmpty" xml:space="preserve"><value>Aucun fichier de données appartenant à l’enregistreur.</value></data>
+  <data name="FreezeGuardFileEntry" xml:space="preserve"><value>{0} — {1} octets — {2}</value></data>
+  <data name="FreezeGuardFileValid" xml:space="preserve"><value>Lisible</value></data>
+  <data name="FreezeGuardFileCorrupt" xml:space="preserve"><value>Corrompu, incomplet ou non pris en charge; conservé</value></data>
+  <data name="FreezeGuardDeleteData" xml:space="preserve"><value>Supprimer les données de l’enregistreur</value></data>
+  <data name="FreezeGuardDeleteConfirm" xml:space="preserve"><value>Supprimer tous les segments FreezeGuard répertoriés et les observations manuelles enregistrées dans le dossier de données de cet aperçu? Cela inclut les éléments corrompus ou incomplets. Les données d’une session active ne seront pas supprimées. Cette action est irréversible.</value></data>
+  <data name="FreezeGuardDeleteComplete" xml:space="preserve"><value>{0} fichiers de données de l’enregistreur ont été supprimés.</value></data>
+  <data name="FreezeGuardDeleteBusy" xml:space="preserve"><value>Le stockage FreezeGuard est utilisé par ce processus ou un autre. Arrêtez l’enregistrement, puis réessayez.</value></data>
+  <data name="FreezeGuardConsentTitle" xml:space="preserve"><value>Autoriser l’enregistrement local FreezeGuard?</value></data>
+  <data name="FreezeGuardConsentText" xml:space="preserve"><value>L’enregistrement reste désactivé jusqu’à votre réponse Oui. Cet aperçu stockera les données localement dans :
+{0}
+
+Il enregistre périodiquement l’utilisation du processeur, la mémoire physique et d’engagement, l’activité et la latence globales du disque, les valeurs GPU/SSD/alimentation disponibles, les résultats de sondes de l’interface, les mesures de l’enregistreur et la couverture, ainsi que des identifiants d’événements Windows autorisés. Il n’enregistre pas les noms de processus, les messages d’événement ou le XML complet, les chemins de fichiers provenant d’événements, les lignes de commande, les vidages mémoire ni le contenu de documents. Aucune donnée n’est transmise automatiquement.
+
+Objectif de conservation : {1}. Stockage maximal : {2} Mio. Les échantillons et écritures durables consomment des ressources; ces objectifs ne sont pas des garanties de performance. Certains fournisseurs peuvent être absents de Windows. Un enregistreur en mode utilisateur ne peut garantir des données pendant un blocage système complet. La fermeture de l’application arrête l’enregistrement; aucun service ni démarrage automatique n’est installé.
+
+Démarrer l’enregistrement local?</value></data>
+  <data name="FreezeGuardConsentDeclined" xml:space="preserve"><value>L’enregistrement reste arrêté. Aucune session n’a démarré.</value></data>
+  <data name="FreezeGuardStartComplete" xml:space="preserve"><value>L’enregistrement local a démarré.</value></data>
+  <data name="FreezeGuardStopComplete" xml:space="preserve"><value>L’enregistrement est arrêté. Le dernier point de contrôle durable est affiché ci-dessus.</value></data>
+  <data name="FreezeGuardStopUnconfirmed" xml:space="preserve"><value>L’enregistreur n’a pas confirmé un arrêt propre et durable. Cette session pourrait apparaître comme interrompue dans l’historique.</value></data>
+  <data name="FreezeGuardConsentCancel" xml:space="preserve"><value>Ne pas démarrer</value></data>
+  <data name="FreezeGuardRefreshError" xml:space="preserve"><value>Impossible d’actualiser l’historique FreezeGuard : {0}</value></data>
+  <data name="FreezeGuardSessionEntry" xml:space="preserve"><value>{0} — {1} — {2}</value></data>
+  <data name="FreezeGuardClean" xml:space="preserve"><value>Arrêt normal</value></data>
+  <data name="FreezeGuardInterrupted" xml:space="preserve"><value>Interrompu; cause inconnue</value></data>
+  <data name="FreezeGuardSessionStart" xml:space="preserve"><value>Début de la session : {0}</value></data>
+  <data name="FreezeGuardSessionEnd" xml:space="preserve"><value>Fin de la session : {0}</value></data>
+  <data name="FreezeGuardIncidentCode" xml:space="preserve"><value>Classification : {0} ({1})</value></data>
+  <data name="FreezeGuardBootEvidence" xml:space="preserve"><value>Éléments de démarrage : {0} — {1}</value></data>
+  <data name="FreezeGuardMissingEvidence" xml:space="preserve"><value>Éléments manquants ou incomplets</value></data>
+  <data name="FreezeGuardAlternatives" xml:space="preserve"><value>Autres explications et mises en garde</value></data>
+  <data name="FreezeGuardIncidentEvents" xml:space="preserve"><value>Événements associés à la période de l’incident</value></data>
+  <data name="FreezeGuardHistoricalEvents" xml:space="preserve"><value>Événements historiques, affichés séparément</value></data>
+  <data name="FreezeGuardNoSelection" xml:space="preserve"><value>Sélectionnez une session récupérée pour examiner ses éléments probants.</value></data>
+  <data name="FreezeGuardReportIncident" xml:space="preserve"><value>Exporter l’incident sélectionné</value></data>
+  <data name="FreezeGuardExportComplete" xml:space="preserve"><value>Rapport FreezeGuard exporté. Examinez-le avant de le partager.</value></data>
+  <data name="FreezeGuardExportFailed" xml:space="preserve"><value>Échec de l’exportation du rapport FreezeGuard : {0}</value></data>
+  <data name="FreezeGuardHtmlFilter" xml:space="preserve"><value>Rapport HTML (*.html)|*.html</value></data>
+  <data name="FreezeGuardTextFilter" xml:space="preserve"><value>Rapport texte (*.txt)|*.txt</value></data>
+  <data name="FreezeGuardCsvFilter" xml:space="preserve"><value>Rapport CSV (*.csv)|*.csv</value></data>
+  <data name="FreezeGuardJsonFilter" xml:space="preserve"><value>Rapport JSON (*.json)|*.json</value></data>
+  <data name="FreezeGuardReportTitle" xml:space="preserve"><value>Rapport d’incident FreezeGuard</value></data>
+  <data name="FreezeGuardReportLimitations" xml:space="preserve"><value>Les éléments sont incomplets et corrélationnels. Une suspicion ne confirme pas un blocage, une panne matérielle ni une cause première. Les fournisseurs Windows, la conservation des journaux, les transitions de veille et les écritures durables peuvent être indisponibles.</value></data>
+  <data name="FreezeGuardReportCreated" xml:space="preserve"><value>Généré le {0}</value></data>
+  <data name="FreezeGuardObservationTitle" xml:space="preserve"><value>Signaler un blocage selon vos observations</value></data>
+  <data name="FreezeGuardObservationDescription" xml:space="preserve"><value>Les réponses facultatives sont enregistrées séparément des éléments automatiques dans le dossier de données local de cet aperçu. N’inscrivez pas de noms d’applications, de contenu de documents ni de renseignements personnels. Les observations ne sont jamais transmises automatiquement.</value></data>
+  <data name="FreezeGuardApproxDate" xml:space="preserve"><value>Date approximative de l’incident</value></data>
+  <data name="FreezeGuardApproxTime" xml:space="preserve"><value>Heure locale approximative (HH:mm)</value></data>
+  <data name="FreezeGuardQuestionMouse" xml:space="preserve"><value>La souris répondait-elle?</value></data>
+  <data name="FreezeGuardQuestionKeyboard" xml:space="preserve"><value>Le clavier répondait-il?</value></data>
+  <data name="FreezeGuardQuestionSecurityScreen" xml:space="preserve"><value>Ctrl+Alt+Suppr a-t-il ouvert l’écran de sécurité Windows?</value></data>
+  <data name="FreezeGuardQuestionGraphicsShortcut" xml:space="preserve"><value>Le raccourci de récupération graphique a-t-il répondu?</value></data>
+  <data name="FreezeGuardQuestionSound" xml:space="preserve"><value>Le son a-t-il continué?</value></data>
+  <data name="FreezeGuardQuestionDisplay" xml:space="preserve"><value>L’écran était-il déformé ou noir?</value></data>
+  <data name="FreezeGuardQuestionSleep" xml:space="preserve"><value>Était-ce près d’une mise en veille ou d’une reprise?</value></data>
+  <data name="FreezeGuardQuestionForcedShutdown" xml:space="preserve"><value>Un arrêt forcé a-t-il été nécessaire?</value></data>
+  <data name="FreezeGuardAnswerYes" xml:space="preserve"><value>Oui</value></data>
+  <data name="FreezeGuardAnswerNo" xml:space="preserve"><value>Non</value></data>
+  <data name="FreezeGuardAnswerUnknown" xml:space="preserve"><value>Inconnu</value></data>
+  <data name="FreezeGuardAnswerNotTried" xml:space="preserve"><value>Non essayé</value></data>
+  <data name="FreezeGuardObservationSave" xml:space="preserve"><value>Enregistrer l’observation</value></data>
+  <data name="FreezeGuardObservationSaved" xml:space="preserve"><value>Observation enregistrée séparément des éléments automatiques.</value></data>
+  <data name="FreezeGuardObservationSaveError" xml:space="preserve"><value>Impossible d’enregistrer l’observation : {0}</value></data>
+  <data name="FreezeGuardObservationsHistory" xml:space="preserve"><value>Observations manuelles enregistrées</value></data>
+  <data name="FreezeGuardObservationsEmpty" xml:space="preserve"><value>Aucune observation manuelle enregistrée.</value></data>
+  <data name="FreezeGuardObservationEntry" xml:space="preserve"><value>Observation {0} — {1}</value></data>
+  <data name="FreezeGuardObservationDetailTitle" xml:space="preserve"><value>Observation utilisateur — télémétrie non automatique</value></data>
+  <data name="FreezeGuardObservationExport" xml:space="preserve"><value>Exporter l’observation sélectionnée</value></data>
+  <data name="FreezeGuardObservationReport" xml:space="preserve"><value>Observations rapportées par l’utilisateur (séparées des éléments automatiques)</value></data>
+  <data name="FreezeGuardSafetyTitle" xml:space="preserve"><value>Sécurité, conseils de reprise et limites</value></data>
+  <data name="FreezeGuardSafetyWait" xml:space="preserve"><value>Attendez un court moment si l’ordinateur semble encore travailler; évitez d’appuyer plusieurs fois sur le bouton d’alimentation.</value></data>
+  <data name="FreezeGuardSafetyGraphics" xml:space="preserve"><value>En cas de problème d’affichage présumé, vous pouvez essayer le raccourci de récupération graphique de Windows (Windows+Ctrl+Maj+B).</value></data>
+  <data name="FreezeGuardSafetyTaskManager" xml:space="preserve"><value>Si les commandes répondent, essayez le Gestionnaire des tâches ou l’écran de sécurité Windows, puis enregistrez votre travail.</value></data>
+  <data name="FreezeGuardSafetySave" xml:space="preserve"><value>Dans la mesure du possible, enregistrez votre travail et arrêtez Windows normalement.</value></data>
+  <data name="FreezeGuardSafetyForced" xml:space="preserve"><value>L’arrêt forcé est un dernier recours et peut faire perdre le travail non enregistré. FreezeGuard n’automatise aucune reprise.</value></data>
+  <data name="FreezeGuardSafetyLimits" xml:space="preserve"><value>Un blocage complet du système d’exploitation ou du matériel peut arrêter tout échantillonnage en mode utilisateur et empêcher l’enregistrement des dernières données en mémoire tampon. Les identifiants d’événement et les fournisseurs disponibles varient selon Windows et le matériel.</value></data>
+  <data name="FreezeGuardRecorderState" xml:space="preserve"><value>{0} — {1}</value></data>
+  <data name="FreezeGuardUnknownSession" xml:space="preserve"><value>Session inconnue</value></data>
+  <data name="FreezeGuardNoData" xml:space="preserve"><value>Inconnu; aucune valeur durable disponible</value></data>
+  <data name="FreezeGuardNoManualSelection" xml:space="preserve"><value>Sélectionnez une observation enregistrée pour l’examiner.</value></data>
+  <data name="FreezeGuardObservationDateInvalid" xml:space="preserve"><value>Entrez une heure locale approximative au format HH:mm, ou laissez ce champ vide.</value></data>
+  <data name="FreezeGuardStoragePath" xml:space="preserve"><value>Dossier de stockage local : {0}</value></data>
+  <data name="FreezeGuardReportCode" xml:space="preserve"><value>Code invariant</value></data>
+  <data name="FreezeGuardReportSeverity" xml:space="preserve"><value>Code de gravité</value></data>
+  <data name="FreezeGuardReportCoverage" xml:space="preserve"><value>Code de couverture</value></data>
+  <data name="FreezeGuardReportEvents" xml:space="preserve"><value>Codes d’événement de l’incident</value></data>
+  <data name="FreezeGuardReportType" xml:space="preserve"><value>Type d’enregistrement</value></data>
+  <data name="FreezeGuardReportIdentifier" xml:space="preserve"><value>Identifiant invariant</value></data>
+  <data name="FreezeGuardReportValue" xml:space="preserve"><value>Valeur</value></data>
+  <data name="FreezeGuardObservationField" xml:space="preserve"><value>Champ d’observation</value></data>
+  <data name="FreezeGuardObservationValue" xml:space="preserve"><value>Valeur d’observation</value></data>
+  <data name="FreezeGuardMetricAc" xml:space="preserve"><value>Alimentation secteur connectée</value></data>
+  <data name="FreezeGuardMetricMemoryTotal" xml:space="preserve"><value>Mémoire physique totale</value></data>
+  <data name="FreezeGuardMetricCommitUsed" xml:space="preserve"><value>Charge d’engagement système</value></data>
+  <data name="FreezeGuardMetricCommitLimit" xml:space="preserve"><value>Limite d’engagement système</value></data>
+  <data name="FreezeGuardMetricDiskReadRate" xml:space="preserve"><value>Débit de lecture du disque</value></data>
+  <data name="FreezeGuardMetricDiskWriteRate" xml:space="preserve"><value>Débit d’écriture du disque</value></data>
+  <data name="FreezeGuardMetricDiskReadOperations" xml:space="preserve"><value>Opérations de lecture du disque</value></data>
+  <data name="FreezeGuardMetricDiskWriteOperations" xml:space="preserve"><value>Opérations d’écriture du disque</value></data>
+  <data name="FreezeGuardMetricBattery" xml:space="preserve"><value>Charge de la batterie</value></data>
+  <data name="FreezeGuardEvidenceUnexpectedShutdown" xml:space="preserve"><value>Windows a enregistré un arrêt inattendu</value></data>
+  <data name="FreezeGuardEvidenceApplicationHang" xml:space="preserve"><value>Événement de blocage d’une application</value></data>
+  <data name="FreezeGuardEvidenceWindowsErrorReport" xml:space="preserve"><value>Événement de rapport d’erreurs Windows</value></data>
+  <data name="FreezeGuardEvidenceBugcheckReport" xml:space="preserve"><value>Événement de rapport d’arrêt système</value></data>
+  <data name="FreezeGuardEvidenceNtfs" xml:space="preserve"><value>Événement du système de fichiers NTFS</value></data>
+  <data name="FreezeGuardEvidenceDisk" xml:space="preserve"><value>Événement de disque</value></data>
+  <data name="FreezeGuardEvidenceStorageTimeout" xml:space="preserve"><value>Événement de délai d’attente du contrôleur de stockage</value></data>
+  <data name="FreezeGuardAlternativeApplicationExit" xml:space="preserve"><value>Fermeture ou arrêt de l’application</value></data>
+  <data name="FreezeGuardAlternativePowerLoss" xml:space="preserve"><value>Perte d’alimentation ou arrêt du système d’exploitation</value></data>
+  <data name="FreezeGuardAlternativeSleep" xml:space="preserve"><value>Transition vers ou depuis la veille prolongée</value></data>
+  <data name="FreezeGuardAlternativeStorage" xml:space="preserve"><value>Échec d’écriture durable ou du fournisseur</value></data>
+  <data name="FreezeGuardAlternativeBootIdentity" xml:space="preserve"><value>Un changement d’identité de démarrage n’en établit pas la cause</value></data>
+  <data name="FreezeGuardAlternativeRestart" xml:space="preserve"><value>Un événement de redémarrage ne prouve pas la cause du blocage</value></data>
+  <data name="FreezeGuardAlternativeWhea" xml:space="preserve"><value>Un événement WHEA n’identifie pas le composant concerné</value></data>
+  <data name="FreezeGuardAlternativeCorrectedWhea" xml:space="preserve"><value>Un événement WHEA corrigé ne prouve pas une panne récurrente</value></data>
+  <data name="FreezeGuardAlternativeUi" xml:space="preserve"><value>La sonde de l’interface ne prouve pas la réactivité de tout le système</value></data>
+  <data name="FreezeGuardAlternativeProvider" xml:space="preserve"><value>Le délai d’un fournisseur peut ne concerner que ce fournisseur</value></data>
+  <data name="FreezeGuardAlternativeResource" xml:space="preserve"><value>La pression sur les ressources constitue un indice corrélatif</value></data>
+  <data name="FreezeGuardAlternativeDisplay" xml:space="preserve"><value>Un délai d’affichage ne prouve pas une panne matérielle du GPU</value></data>
+  <data name="FreezeGuardAlternativeStorageEvent" xml:space="preserve"><value>Un événement de stockage ne prouve pas une panne du périphérique</value></data>
+  <data name="FreezeGuardAlternativeBugcheck" xml:space="preserve"><value>Un code d’arrêt système n’en identifie pas la cause sous-jacente</value></data>
+  <data name="FreezeGuardAlternativeSystemHang" xml:space="preserve"><value>La fermeture de l’application ou une veille non enregistrée peut ressembler à un blocage système</value></data>
+  <data name="FreezeGuardEventMetadata" xml:space="preserve"><value>Métadonnées d’événement autorisées; les messages formatés ne sont pas collectés</value></data>
+  <data name="FreezeGuardEventRow" xml:space="preserve"><value>{0} — fournisseur {1}, canal {2}, identifiant d’événement {3}, enregistrement {4}, heure {5}</value></data>
+  <data name="FreezeGuardEvidenceIntegrity" xml:space="preserve"><value>Intégrité des éléments</value></data>
+  <data name="FreezeGuardFileUnverified" xml:space="preserve"><value>Inspection incomplète en raison de la limite d’affichage sécuritaire</value></data>
+  <data name="FreezeGuardActiveSessionInfo" xml:space="preserve"><value>L’enregistrement est en cours. La classification de l’incident sera disponible après son arrêt.</value></data>
+  <data name="FreezeGuardSessionActiveEntry" xml:space="preserve"><value>{0} — enregistrement en cours; classification de l’incident en attente</value></data>
+  <data name="FreezeGuardUnitBytes" xml:space="preserve"><value> octets</value></data>
+  <data name="FreezeGuardUnitBytesPerSecond" xml:space="preserve"><value> octets/s</value></data>
+  <data name="FreezeGuardUnitOperationsPerSecond" xml:space="preserve"><value> op/s</value></data>
+  <data name="FreezeGuardProviderCpu" xml:space="preserve"><value>Télémétrie du processeur</value></data>
+  <data name="FreezeGuardProviderMemory" xml:space="preserve"><value>Télémétrie de la mémoire</value></data>
+  <data name="FreezeGuardProviderDisk" xml:space="preserve"><value>Télémétrie du disque</value></data>
+  <data name="FreezeGuardProviderEvents" xml:space="preserve"><value>Données d’événements Windows</value></data>
+  <data name="FreezeGuardProviderGpu" xml:space="preserve"><value>Télémétrie du processeur graphique</value></data>
+  <data name="FreezeGuardProviderPower" xml:space="preserve"><value>Télémétrie d’alimentation</value></data>
+  <data name="FreezeGuardProviderPowerTransitions" xml:space="preserve"><value>Suivi de la veille et de la reprise</value></data>
+  <data name="FreezeGuardProviderSsd" xml:space="preserve"><value>Télémétrie du disque SSD</value></data>
+  <data name="FreezeGuardProviderUi" xml:space="preserve"><value>Réactivité de l’interface de l’application</value></data>
+  <data name="FreezeGuardMissingCpu" xml:space="preserve"><value>Données du processeur indisponibles</value></data>
+  <data name="FreezeGuardMissingMemory" xml:space="preserve"><value>Données de mémoire indisponibles</value></data>
+  <data name="FreezeGuardMissingDisk" xml:space="preserve"><value>Données de disque indisponibles</value></data>
+  <data name="FreezeGuardMissingEvents" xml:space="preserve"><value>Couverture des événements Windows indisponible</value></data>
+  <data name="FreezeGuardMissingGpu" xml:space="preserve"><value>Données du processeur graphique indisponibles</value></data>
+  <data name="FreezeGuardMissingPower" xml:space="preserve"><value>Données d’alimentation indisponibles</value></data>
+  <data name="FreezeGuardMissingPowerTransitions" xml:space="preserve"><value>Couverture de veille et de reprise indisponible</value></data>
+  <data name="FreezeGuardMissingSsd" xml:space="preserve"><value>Données du disque SSD indisponibles</value></data>
+  <data name="FreezeGuardMissingUi" xml:space="preserve"><value>Données de réactivité de l’interface indisponibles</value></data>
 </root>

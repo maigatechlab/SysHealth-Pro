@@ -153,6 +153,10 @@ namespace SysHealthPro {
      FreezeGuardRegressionTests.Run(folder,note);
     }else if(mode=="freezeguard-provider-smoke"){
      FreezeGuardRegressionTests.RunWindowsProviderSmoke(note);
+    }else if(mode=="freezeguard-dashboard"){
+     FreezeGuardDashboardTests.Run(folder,note);
+    }else if(mode=="freezeguard-perf"){
+     FreezeGuardDashboardTests.RunPerformance(folder,note);
     }else if(mode=="freezeguard-lock-child"||mode=="freezeguard-crash-child"){
      return FreezeGuardRegressionTests.RunChild(mode,folder);
     }else if(mode=="preview-data-isolation"){
@@ -215,21 +219,21 @@ namespace SysHealthPro {
      var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};Advanced.HistoryPathOverride=Path.Combine(folder,"edition-history.json");Advanced.PreferencesPathOverride=Path.Combine(folder,"edition-preferences.json");var window=new MainWindow();window.Show();window.UpdateLayout();
      var expected=new List<string>{"Overview","Findings","Evidence and modules","History","Troubleshoot","Monitor","WinDbg (experimental)","Updates"};
 #if STORE_BUILD
-     Check(new Report().Version=="3.2.0-preview.3"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.3 |",StringComparison.Ordinal),"Community preview application/report version is not 3.2.0-preview.3.");
+     Check(new Report().Version=="3.2.0-preview.5"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.5 |",StringComparison.Ordinal),"Community preview application/report version is not 3.2.0-preview.5.");
      Check(methods.Length==0,"Store binary contains an excluded inference method.");
      Check(!typeof(Advanced).Assembly.GetReferencedAssemblies().Any(x=>x.Name=="System.Net.Http"),"Store binary unexpectedly references the inference HTTP assembly.");
      string satellitePath=Path.Combine(Path.GetDirectoryName(typeof(Advanced).Assembly.Location),"fr","SysHealthPro.resources.dll");Check(File.Exists(satellitePath),"Community French satellite resource assembly is missing.");var resourceAssemblies=new[]{typeof(Advanced).Assembly,Assembly.LoadFrom(satellitePath)};Check(!resourceAssemblies.SelectMany(x=>x.GetManifestResourceNames()).Any(x=>x.IndexOf("Resources.Professional.Strings",StringComparison.OrdinalIgnoreCase)>=0),"Community executable or French satellite contains Professional-only resources.");
      string safetyText=window.TestSafetyText();Check(safetyText.IndexOf("certification is pending",StringComparison.OrdinalIgnoreCase)<0&&safetyText.IndexOf("certification pending",StringComparison.OrdinalIgnoreCase)<0,"Store safety text contains stale certification-pending messaging.");
 #else
-     Check(new Report().Version=="3.2.0-preview.3"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.3 |",StringComparison.Ordinal),"Professional preview application/report version changed unexpectedly.");
+     Check(new Report().Version=="3.2.0-preview.5"&&window.Title.StartsWith("SysHealth Pro 3.2.0-preview.5 |",StringComparison.Ordinal),"Professional preview application/report version changed unexpectedly.");
      expected.Add("Ollama (experimental)");
      Check(methods.Any(x=>x.Name=="LocalAI")&&methods.Any(x=>x.Name=="LocalAIWithHandler"),"Professional inference methods missing.");
 #endif
-     expected.Add("Safety and limitations");Check(window.TestTabHeaders().SequenceEqual(expected),"Unexpected edition tab set.");window.TestDisplay(SyntheticReport());window.Close();app.Shutdown();Advanced.HistoryPathOverride=null;Advanced.PreferencesPathOverride=null;
+     expected.Add("FreezeGuard");expected.Add("Safety and limitations");Check(window.TestTabHeaders().SequenceEqual(expected),"Unexpected edition tab set.");window.TestDisplay(SyntheticReport());window.Close();app.Shutdown();Advanced.HistoryPathOverride=null;Advanced.PreferencesPathOverride=null;
 #if STORE_BUILD
-     note("PASS: Community preview has nine expected tabs, no inference methods/HTTP reference, and no Professional resources in the executable or French satellite.");
+     note("PASS: Community preview has ten expected tabs, no inference methods/HTTP reference, and no Professional resources in the executable or French satellite.");
 #else
-     note("PASS: Professional edition retains ten expected tabs and experimental inference methods.");
+     note("PASS: Professional edition retains eleven expected tabs and experimental inference methods.");
 #endif
 #if !STORE_BUILD
     }else if(mode=="ai-unavailable"){

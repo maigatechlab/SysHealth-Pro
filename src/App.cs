@@ -44,19 +44,19 @@ namespace SysHealthPro {
  }
  public sealed class MainWindow:Window {
 #if PREVIEW_BUILD
-  const string AppVersion = "3.2.0-preview.3";
+  const string AppVersion = "3.2.0-preview.5";
 #elif STORE_BUILD
   const string AppVersion = "3.1.2";
 #else
-  const string AppVersion = "3.2.0-preview.3";
+  const string AppVersion = "3.2.0-preview.5";
 #endif
 #if STORE_BUILD
   string Edition {get{return Localization.Get("EditionCommunity");}}
-  internal const int ExpectedTabCount = 9;
+  internal const int ExpectedTabCount = 10;
   string DeploymentNote {get{return Localization.Get("DeploymentCommunity");}}
 #else
   string Edition {get{return Localization.Get("EditionProfessional");}}
-  internal const int ExpectedTabCount = 10;
+  internal const int ExpectedTabCount = 11;
   string DeploymentNote {get{return Localization.Get("DeploymentProfessional");}}
 #endif
   readonly ComboBox days=new ComboBox{Width=85,ItemsSource=new[]{7,30,90},SelectedIndex=1,Margin=new Thickness(6,0,10,0)};
@@ -69,11 +69,12 @@ namespace SysHealthPro {
   readonly ComboBox history=new ComboBox{Width=205,Margin=new Thickness(8,0,4,0),IsEnabled=false}; readonly List<Report> reports=new List<Report>();
   readonly StackPanel overview=new StackPanel{Margin=new Thickness(14)};
   DockPanel layoutRoot; WrapPanel actionBar; TextBlock layoutFooter;
-  Report report; CancellationTokenSource cts; AdvancedPanel advanced; bool changingLanguage;
+  Report report; CancellationTokenSource cts; AdvancedPanel advanced; FreezeGuardPanel freezeGuard; bool changingLanguage;
   static Brush Color(string s){return (Brush)new BrushConverter().ConvertFromString(s);}
   static JavaScriptSerializer Serializer(){return new JavaScriptSerializer{MaxJsonLength=int.MaxValue,RecursionLimit=100};}
   static ImageSource LoadWindowIcon(){var uri=new Uri("pack://application:,,,/Assets/SysHealthPro.ico",UriKind.Absolute);var decoder=new IconBitmapDecoder(uri,BitmapCreateOptions.PreservePixelFormat,BitmapCacheOption.OnLoad);var frame=decoder.Frames.OrderByDescending(x=>x.PixelWidth).FirstOrDefault();if(frame==null)throw new InvalidOperationException(Localization.Get("SectionIconUnavailable"));frame.Freeze();return frame;}
-  public MainWindow(){
+  public MainWindow():this(null,null){}
+  internal MainWindow(Func<string,bool> freezeGuardConsent,Func<FreezeGuardRecorder> freezeGuardRecorderFactory){
    Title=Localization.Format("AppTitle",AppVersion,Edition);Icon=LoadWindowIcon();Width=1150;Height=760;MinWidth=800;MinHeight=540;WindowStartupLocation=WindowStartupLocation.CenterScreen;Background=Color("#F3F6FA");scan.Content=Localization.Get("RunDiagnostics");cancel.Content=Localization.Get("Cancel");export.Content=Localization.Get("ExportReport");status.Text=Localization.Get("ReadyNoScan");language.ItemsSource=new[]{Localization.Get("LanguageSystem"),Localization.Get("LanguageEnglish"),Localization.Get("LanguageFrench")};language.SelectedIndex=Localization.Preference=="en"?1:Localization.Preference=="fr"?2:0;AutomationProperties.SetName(language,Localization.Get("LanguageSelectName"));
    var root=new DockPanel();layoutRoot=root;Content=root;
    var header=new StackPanel{Background=Color("#14253A"),Margin=new Thickness(0)};DockPanel.SetDock(header,Dock.Top);root.Children.Add(header);
@@ -89,15 +90,24 @@ namespace SysHealthPro {
    foreach(var col in new[]{new[]{"Severity","ColumnSeverity"},new[]{"Area","ColumnArea"},new[]{"Evidence","ColumnEvidence"},new[]{"Action","ColumnAction"}}){var style=new Style(typeof(TextBlock));style.Setters.Add(new Setter(TextBlock.TextWrappingProperty,TextWrapping.Wrap));style.Setters.Add(new Setter(FrameworkElement.MarginProperty,new Thickness(5)));findings.Columns.Add(new DataGridTextColumn{Header=Localization.Get(col[1]),Binding=new Binding(col[0]){Converter=new DisplayValueConverter()},Width=col[0]=="Severity"?new DataGridLength(85):col[0]=="Area"?new DataGridLength(145):new DataGridLength(1,DataGridLengthUnitType.Star),ElementStyle=style});}
    tabs.Items.Add(new TabItem{Header=Localization.Get("TabFindings"),Content=findings});var grid=new Grid();grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(265)});grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});grid.Children.Add(sections);Grid.SetColumn(details,1);grid.Children.Add(details);tabs.Items.Add(new TabItem{Header=Localization.Get("TabEvidence"),Content=grid});
    advanced=new AdvancedPanel(this,tabs,()=>report);
+   freezeGuard=new FreezeGuardPanel(this,tabs,freezeGuardConsent,freezeGuardRecorderFactory);
    var about=new TextBlock{Margin=new Thickness(20),TextWrapping=TextWrapping.Wrap,Text=Localization.Format("SafetyText",DeploymentNote)};tabs.Items.Add(new TabItem{Header=Localization.Get("TabSafety"),Content=about});
    language.SelectionChanged+=(s,e)=>SaveLanguageSelection(true);scan.Click+=async(s,e)=>await Scan();cancel.Click+=(s,e)=>cts?.Cancel();export.Click+=(s,e)=>Export();sections.SelectionChanged+=(s,e)=>ShowSection();history.SelectionChanged+=(s,e)=>{if(history.SelectedIndex>=0&&history.SelectedIndex<reports.Count)Display(reports[history.SelectedIndex]);};
-   Closing+=(s,e)=>{if(cts!=null){e.Cancel=true;cts.Cancel();status.Text=Localization.Get("CancelRequested");}};
+   Closing+=OnClosing;
+  }
+  bool allowFreezeGuardClose,freezeGuardShutdownPending,closeAfterScan;
+  async void OnClosing(object sender,System.ComponentModel.CancelEventArgs e){
+   if(cts!=null){e.Cancel=true;closeAfterScan=true;cts.Cancel();status.Text=Localization.Get("CancelRequested");return;}
+   if(allowFreezeGuardClose||freezeGuard==null||!freezeGuard.HasWork)return;
+   e.Cancel=true;if(freezeGuardShutdownPending)return;freezeGuardShutdownPending=true;IsEnabled=false;
+   try{await freezeGuard.ShutdownAsync();}
+   finally{freezeGuardShutdownPending=false;allowFreezeGuardClose=true;IsEnabled=true;Close();}
   }
   void SaveLanguageSelection(bool showRestartPrompt){if(changingLanguage||language.SelectedIndex<0)return;string choice=language.SelectedIndex==1?"en":language.SelectedIndex==2?"fr":"system",previous=Advanced.LoadLanguagePreference();if(choice==previous)return;try{Advanced.SaveLanguagePreference(choice);if(showRestartPrompt)MessageBox.Show(this,Localization.Get("LanguageRestart"),Localization.Get("LanguageLabel"),MessageBoxButton.OK,MessageBoxImage.Information);}catch(Exception ex){changingLanguage=true;language.SelectedIndex=previous=="en"?1:previous=="fr"?2:0;changingLanguage=false;MessageBox.Show(this,Localization.Format("LanguageSaveError",ex.Message),Localization.Get("LanguageLabel"),MessageBoxButton.OK,MessageBoxImage.Error);}}
   async Task Scan(){if(cts!=null)return;cts=new CancellationTokenSource();scan.IsEnabled=false;cancel.IsEnabled=true;export.IsEnabled=false;history.IsEnabled=false;progress.IsIndeterminate=true;status.Text=Localization.Get("ScanPreparing");int d=(int)days.SelectedItem;
    try{var p=new Progress<string>(s=>status.Text=Localization.Format("ScanProgress",Localization.Present(s)));var result=await Task.Run(()=>Engine.Scan(d,p,cts.Token));reports.Add(result);advanced.OnNewScan(result);history.Items.Add(DateTimeOffset.Now.ToString("g",Localization.UiCulture)+" / "+d+" "+Localization.Get("Lookback"));history.SelectedIndex=reports.Count-1;Display(result,true);tabs.SelectedIndex=0;}
    catch(OperationCanceledException){status.Text=Localization.Get("ScanCancelled");}catch(Exception ex){status.Text=Localization.Get("ScanFailed");MessageBox.Show(this,ex.Message,Localization.Get("DiagnosticError"));}
-   finally{cts.Dispose();cts=null;scan.IsEnabled=true;cancel.IsEnabled=false;export.IsEnabled=report!=null;history.IsEnabled=reports.Count>0;progress.IsIndeterminate=false;}
+   finally{cts.Dispose();cts=null;scan.IsEnabled=true;cancel.IsEnabled=false;export.IsEnabled=report!=null;history.IsEnabled=reports.Count>0;progress.IsIndeterminate=false;if(closeAfterScan)Dispatcher.BeginInvoke(new Action(()=>Close()));}
   }
   internal void TestDisplay(Report r,bool scanCompleted=false){Display(r,scanCompleted);if(tabs.Items.Count!=ExpectedTabCount||overview.Children.Count<5||findings.ItemsSource==null||sections.ItemsSource==null)throw new InvalidOperationException("Dashboard binding failed.");}
   internal string[] TestTabHeaders(){return tabs.Items.OfType<TabItem>().Select(x=>Convert.ToString(x.Header)).ToArray();}
@@ -113,6 +123,8 @@ namespace SysHealthPro {
   internal void TestStopMonitoring(){advanced.TestStopMonitoring();}
   internal bool TestMonitorActive(){return advanced.MonitorIsActive;}
   internal bool TestMonitorCancellationRequested(){return advanced.MonitorCancellationRequested;}
+  internal Task TestStartFreezeGuardRecordingAsync(){return freezeGuard.TestStartRecordingAsync();}
+  internal bool TestFreezeGuardHasRecorder{get{return freezeGuard.HasRecorder;}}
   internal void TestAutoSaveReport(Report r){advanced.OnNewScan(r);}
   void Display(Report r,bool scanCompleted=false){report=r;advanced?.Display(r);ShowOverview(r.OverallAssessment??Assessment.Build(r));findings.ItemsSource=r.Findings.OrderBy(f=>f.Severity=="High"?0:f.Severity=="Warning"?1:f.Severity=="Unknown"?2:3).ToList();sections.ItemsSource=r.Sections.Keys.Select(Localization.Present).ToList();sections.SelectedIndex=0;status.Text=Localization.Format("StatusSummary",Localization.Get(scanCompleted?"ScanComplete":"ReportLoaded"),Localization.Get(r.IsElevated?"PrivilegeElevated":"PrivilegeStandard"),r.Findings.Count(f=>f.Severity=="High"),r.Findings.Count(f=>f.Severity=="Warning"),r.Findings.Count(f=>f.Severity=="Unknown"));}
   static TextBlock Block(string text,double size=14,Brush brush=null,bool bold=false){return new TextBlock{Text=text,FontSize=size,Foreground=brush??Color("#14253A"),FontWeight=bold?FontWeights.Bold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,3,0,3)};}
