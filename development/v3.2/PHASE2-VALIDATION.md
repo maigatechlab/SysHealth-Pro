@@ -65,7 +65,7 @@ Stable machine codes are defined in `FreezeGuardCodes`; presentation labels come
 
 ## Changed files
 
-This list is expected to be reconciled with the final committed `git diff` after CI:
+This inventory covers the Phase 2 implementation and its validation/documentation follow-ups through the final report commit:
 
 - `src/FreezeGuardCore.cs`, `src/FreezeGuardStorage.cs`, `src/FreezeGuardProviders.cs`, `src/FreezeGuardAnalysis.cs`, `src/FreezeGuardRegressionTests.cs`
 - `src/Advanced.cs` (preview path override used for isolated tests)
