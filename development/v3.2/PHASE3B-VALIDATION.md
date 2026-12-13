@@ -2,9 +2,15 @@
 
 ## Status
 
-This report describes the Phase 3B dashboard implementation on `develop/v3.2-freezeguard-i18n`. It is not a release approval. The Phase 3A automated baseline passed at `f29b6c750209deac4696b2f1be6100d2fbd8f062`; this Phase 3B change is assigned application version `3.2.0-preview.5` and preview package version `3.2.4.0`, using the independent `MaigaTechLab.SysHealthPro.Preview` identity. It is labeled experimental, unsigned and not for Store submission.
+This report describes Phase 3B on `develop/v3.2-freezeguard-i18n`. The automated Windows gate passed on commit `83c30f42ef610a030992eda38e1c4672ba995ad1`; this is not a release approval. The Phase 3A automated baseline passed at `f29b6c750209deac4696b2f1be6100d2fbd8f062`. Phase 3B uses application version `3.2.0-preview.5`, package version `3.2.4.0`, and independent `MaigaTechLab.SysHealthPro.Preview` identity. The generated artifact is unsigned and explicitly labeled experimental and not approved for Store submission.
 
-The Phase 3B Windows Actions run has not yet been observed at the time this draft was prepared. Results below deliberately separate local checks, CI-pending checks, skipped checks and release gates. This section must be updated from the actual workflow logs and artifacts after push.
+Actual runs:
+
+- [SysHealth Pro 3.2 bilingual preview, run #29](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49094434066), commit `83c30f4`: passed Community and Professional builds, combined regression modes, French satellite/package checks, and preview MSIX inspection. Both builds reported 0 warnings and 0 errors.
+- [Windows build and parser tests, run #46](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49094196321), commit `2a4f55e`: passed build and regression workflow; one `layout-simulated` skip. The application sources are unchanged between this commit and `83c30f4`; the latter changes only the preview workflow's PASS-line result expression.
+- [Community MSIX build, run #44](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49094196260), commit `2a4f55e`: passed Community build/regression workflow; one `layout-simulated` skip. The actual experimental Community MSIX was produced and inspected by run #29.
+
+Physical-device, representative-performance, interactive accessibility, real-DPI, French practitioner and signed-installation checks remain unpassed release gates.
 
 ## Architecture and behavior
 
@@ -26,20 +32,16 @@ The code paths explicitly reject an unexpected recorder root, child directories 
 
 ## Changed files
 
-Expected Phase 3B implementation and workflow inventory:
+Changed files from the Phase 3A baseline through the validated Phase 3B head:
 
-- `.github/workflows/store-package.yml`, `.github/workflows/v32-preview.yml`, `.github/workflows/windows-build.yml` — branch validation modes, resource/package checks, experimental artifacts and Node-runtime-compatible action majors.
-- `packaging/New-Msix.ps1` — preview MSIX filename and experimental labels.
-- `src/App.cs` — edition tab count, dashboard construction and asynchronous close coordination.
-- `src/FreezeGuardCore.cs` — dashboard use of the recorder's asynchronous, durable lifecycle result.
-- `src/FreezeGuardDashboardData.cs` — bounded manual observations, storage inventory/deletion and localized report builders.
-- `src/FreezeGuardDashboardTests.cs` — WPF/dashboard, consent, storage, observation, export and hosted-runner measurement regressions.
-- `src/FreezeGuardPanel.cs` — localized dashboard, consent, incident/history/observation/storage/report UI.
-- `src/IntegrationTests.cs` — dashboard and performance test modes.
+- `.github/workflows/store-package.yml`, `.github/workflows/v32-preview.yml`, `.github/workflows/windows-build.yml` — regression modes, preview artifact/package checks, branch filters and current GitHub Actions action majors.
+- `packaging/New-Msix.ps1` — experimental Community preview filename/labels and embedded `asInvoker`/`uiAccess=false` assertion.
+- `src/App.cs`, `src/Engine.cs`, `src/SysHealthPro.csproj` — edition tab construction, async close coordination, preview/report version and preview build metadata.
+- `src/FreezeGuardCore.cs`, `src/FreezeGuardPanel.cs` — durable stop status and the localized dashboard, consent, incident/history, observations, storage and report UI.
+- `src/FreezeGuardDashboardData.cs` — bounded observation storage, malformed-data handling, storage inventory/deletion and localized report builders.
+- `src/FreezeGuardDashboardTests.cs`, `src/FreezeGuardRegressionTests.cs`, `src/IntegrationTests.cs` — dashboard, resource, lock, lifecycle, provider, performance, report and edition regressions.
 - `src/Resources/Strings.resx`, `src/Resources/Strings.fr.resx` — English and French dashboard catalogs.
-- `src/SysHealthPro.csproj` — preview defaults and version metadata.
-
-Documentation follow-up: `PLAN.md`, `FREEZEGUARD.md`, `LOCALIZATION.md`, and this report.
+- `development/v3.2/PLAN.md`, `development/v3.2/FREEZEGUARD.md`, `development/v3.2/LOCALIZATION.md`, and this report — current status, validation evidence and remaining gates.
 
 ## Tests and results
 
@@ -47,24 +49,33 @@ Documentation follow-up: `PLAN.md`, `FREEZEGUARD.md`, `LOCALIZATION.md`, and thi
 
 | Check | Result | Evidence |
 |---|---|---|
-| English/French shared resource key parity | Passed | PowerShell XML check: 612 keys in each catalog; no missing, extra or duplicate keys; no placeholder-index mismatches. |
-| Literal resource references in new dashboard code | Passed | Static check of `FreezeGuardPanel.cs`, `FreezeGuardDashboardData.cs`, and `FreezeGuardDashboardTests.cs`: 186 literal `Get`/`Format` references, zero unresolved catalog keys. |
-| Whitespace/error check | Passed | `git diff --check` returned 0 before the final stop-confirmation changes; rerun required for the final tree. |
+| English/French shared resource key parity | Passed | Local XML check: 635 keys per catalog; 0 key differences and 0 duplicate keys. CI localization regression passed placeholder parity. |
+| Dashboard/report resource references and culture behavior | Passed | CI localization and dashboard modes passed in Community and Professional for English/French, including four supported cultures and localized reports. |
+| Whitespace/error check | Passed | Final `git diff --check` returned 0 after documentation updates. |
 | Local .NET Framework/WPF build | Skipped / unavailable | This machine has no .NET SDK or Visual Studio MSBuild. The installed .NET Framework compiler is C# 5 and cannot compile this C# 7.3 project. No dependencies were installed. |
 
-### Windows CI — pending observation
+### Windows CI — actual results
 
-| Check | Result | Required evidence |
+| Check | Result | Evidence |
 |---|---|---|
-| Community/Professional compilation | Pending | Exact build logs and warning/error counts from the Phase 3B Windows runs. |
-| Existing integration modes and edition boundaries | Pending | Per-edition PASS/SKIP/FAIL step summaries. |
-| New dashboard lifecycle, consent, deletion, report and observations | Pending | `freezeguard-dashboard` logs, in each edition. |
-| Controlled provider/performance run | Pending | `freezeguard-perf` `MEASURED:` lines, duration, CPU/memory/write volume and sample count. Hosted runner is not physical hardware. |
-| French satellite and Community AI exclusion | Pending | Both build outputs and MSIX inspection; Professional AI regression modes. |
-| Preview MSIX identity, standard-user privilege and experimental markings | Pending | Actual package inspection for `.Preview` identity, package version `3.2.4.0`, `asInvoker`, `uiAccess=false`, French satellite and explicit not-for-Store metadata. |
-| Synthetic dashboard screenshots | Pending | If emitted, artifact screenshots are synthetic WPF renders only; no real display/DPI/accessibility claim. |
+| Community/Professional compilation | Passed | Run #29 rebuilt both editions; each reported 0 warnings and 0 errors. |
+| Community regressions | Passed with skip | 28 modes passed, 0 failed; `layout-simulated` skipped because the hosted desktop clamped a requested viewport. |
+| Professional regressions | Passed with skip | 30 modes passed, 0 failed, including both Ollama regression modes; `layout-simulated` skipped for the same hosted-desktop limitation. |
+| FreezeGuard core/dashboard/provider coverage | Passed | Both editions passed core lifecycle, heartbeat, provider smoke, dashboard consent/storage/deletion/observation/export and performance modes. Provider smoke returned CPU Partial, memory Confirmed, disk Partial, GPU Confirmed, SSD Unavailable, power Partial and events Confirmed; unavailable data was not treated as a test failure. |
+| Localization and diagnostic consistency | Passed | Both editions passed resource/placeholder, en-US/en-CA/fr-CA/fr-FR, CHKDSK, structured-event, diagnostic-parity and localized-report modes. |
+| Preview storage isolation and Community edition boundary | Passed | Preview path isolation passed; Community had no inference methods/HTTP reference or Professional resources in its executable/French satellite. Professional retained its expected tab set and experimental AI functionality. |
+| French build/package resources | Passed | CI verified `fr/SysHealthPro.resources.dll` in both build outputs and in the generated preview MSIX. The package declares `en-US`, `en-CA`, `fr-CA`, and `fr-FR`. |
+| Preview package identity and privilege | Passed | Community MSIX `SysHealthPro-v3.2.0-preview.5-community-x64-package-3.2.4.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix`: identity `MaigaTechLab.SysHealthPro.Preview`, version `3.2.4.0`, x64. Packaging extracted and checked the Community executable manifest (`asInvoker`, `uiAccess=false`); package inspection confirmed experimental display/description and a not-for-Store filename. No package was signed or installed. |
+| Synthetic screenshot | Generated and uploaded | Dashboard test emitted `freeze-guard-dashboard-synthetic.png`; run #29's artifact `SysHealthPro-v3.2.0-preview.5-community-and-professional-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE` is [available here](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49094434066/artifacts/16667877536) with Community/Professional preview outputs. Synthetic WPF render only; no accessibility or real-DPI validation. |
+| GitHub Actions result validation | Passed after workflow fix | Run #29 includes the fix that correctly accepts a regression mode emitting both `MEASURED:` and `PASS:` lines. |
 
-When CI is complete, replace this pending table with actual run links, counts, logs, artifact identity and measured values. A skipped check is not a pass.
+### Hosted-runner performance measurements
+
+`freezeguard-perf` recorded for 12.11 seconds in each edition. Community reported 0.156 s process CPU (1.29 core-equivalent %), 6,266,880-byte private-memory delta, 18,104,320-byte working-set delta, 1 segment, 15,095 persisted bytes (1,246.8 B/s) and 7 telemetry records. Professional reported 0.156 s CPU (1.29 core-equivalent %), 6,311,936-byte private-memory delta, 18,239,488-byte working-set delta, 1 segment, 15,095 bytes (1,246.2 B/s) and 7 telemetry records. These are hosted-runner measurements for a short synthetic session, not representative-device performance guarantees or physical-hardware acceptance.
+
+### Resolved CI findings
+
+Earlier Phase 3B runs failed and were corrected before the final pass: missing WPF test namespace (and an unawaited close-path dispatcher operation), an unshown synthetic WPF owner, a same-thread reentrant mutex fixture, an HTML assertion searching entity-encoded French, malformed observation JSON throwing `ArgumentException`, stale preview report-version defaults, a heartbeat test synchronized on unrelated clock timeouts, and workflow PASS detection rejecting mixed measurement/result output. Final run #29 had 0 failing modes. Earlier failed attempts are not reported as final passes.
 
 ## Workflow maintenance
 
@@ -82,4 +93,4 @@ The Store/package workflow's `checkout`, `setup-msbuild` and `upload-artifact` a
 
 ## Recommended next implementation stage
 
-After the automated Phase 3B gate passes, do not add automated recovery. Complete the physical-device, performance, interactive accessibility, real DPI, French practitioner and signed-installation acceptance gates on approved, representative systems. Then consider a separately scoped Phase 4 focused on evidence review and diagnostics quality (including user-adjustable retention and additional verified event/provider schemas), with independent privacy and compatibility review. Any future recovery action or background watchdog requires separate explicit approval and design.
+The automated Phase 3B gate has passed. Do not add automated recovery. Complete the physical-device, representative-performance, interactive accessibility, real DPI, French practitioner and signed-installation acceptance gates on approved, representative systems. Then consider a separately scoped Phase 4 focused on evidence review and diagnostics quality (including user-adjustable retention and additional verified event/provider schemas), with independent privacy and compatibility review. Any future recovery action or background watchdog requires separate explicit approval and design.
