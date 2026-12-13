@@ -1,6 +1,6 @@
 # Phase 2 — FreezeGuard core and persistent flight recorder
 
-Status: automated Windows validation passed on the Phase 2 code commit `c32d2dc38c1f9dac7178344970b3b73176b971eb` on `develop/v3.2-freezeguard-i18n`. No dashboard, user recovery workflow, automatic repair or automated recovery is included. Phase 1B is conditionally accepted as an automated engineering baseline at `70b1a0fc514ca9c5ae5cb68a32f2898ed39cda01`. Physical hardware, interactive accessibility, real DPI, French practitioner review and signed installation remain unpassed mandatory release gates.
+Status: automated Windows validation passed on the Phase 2 code commit `c32d2dc38c1f9dac7178344970b3b73176b971eb` on `develop/v3.2-freezeguard-i18n`; the strengthened Professional artifact label was then verified by successful Windows run 32 on follow-up commit `fae0237102d42af6f0b76b67a5a17f5011f668bb`. No dashboard, user recovery workflow, automatic repair or automated recovery is included. Phase 1B is conditionally accepted as an automated engineering baseline at `70b1a0fc514ca9c5ae5cb68a32f2898ed39cda01`. Physical hardware, interactive accessibility, real DPI, French practitioner review and signed installation remain unpassed mandatory release gates.
 
 ## Architecture implemented
 
@@ -96,15 +96,16 @@ The `freezeguard-core` mode adds checks for disabled-by-default recording; clean
 
 ### Final Windows Actions runs and artifacts
 
-The final validated implementation code commit was `c32d2dc38c1f9dac7178344970b3b73176b971eb`. All three runs succeeded:
+The final validated implementation code commit was `c32d2dc38c1f9dac7178344970b3b73176b971eb`. Its three validation runs succeeded:
 
 - [Windows build and parser tests — run 31](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49074757720): Professional preview build succeeded with 0 warnings / 0 errors; 27 integration modes passed, 1 hosted `layout-simulated` mode skipped, 0 failed. Its uploaded Professional artifact had the previous explicit `UNSIGNED-preview` suffix; the workflow artifact label has since been strengthened to include `EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE`.
+- [Windows build and parser tests — run 32](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49075306534): follow-up on the documentation and artifact-label commit. It succeeded with 0 compiler warnings / errors, French resources verified, 27 regression modes passed, the hosted `layout-simulated` mode skipped, and 0 failed. Its [Professional artifact](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49075306534/artifacts/16660120996) was named `SysHealthPro-v3.2.0-preview.3-professional-windows-x64-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE`.
 - [Community MSIX build — run 30](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49074757887): Community standard-user build succeeded with 0 warnings / 0 errors; 25 integration modes passed, 1 hosted `layout-simulated` mode skipped, 0 failed. MSIX creation was correctly skipped by the development-branch guard; packaging was exercised in the combined preview workflow.
 - [SysHealth Pro 3.2 bilingual preview — run 14](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49074757732): Community and Professional builds both succeeded with 0 warnings / 0 errors; both French satellites were verified. The Community MSIX was generated and inspected. Artifact: [experimental unsigned Community and Professional preview](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49074757732/artifacts/16660030284), labeled `EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE`; the Community MSIX inside is named `SysHealthPro-v3.2.0-preview.3-community-x64-package-3.2.2.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix`.
 
 The combined preview regressions passed for all listed Community and Professional modes. Each edition skipped only `layout-simulated` because the hosted desktop clamped a requested viewport. Synthetic PDF generation passed. The preview packager checked the actual archive for the French satellite, experimental manifest labels, identity/version, declared `en-US`/`en-CA`/`fr-CA`/`fr-FR` cultures, and the embedded Community `asInvoker` / `uiAccess=false` execution level. It also confirmed the Community executable excludes Professional inference markers. No package was installed.
 
-All four Windows builds produced 0 compiler warnings and 0 errors. GitHub Actions also logged Node runtime deprecation notices from the hosted action infrastructure; these were not C# compiler or application regression warnings.
+The four Phase 2 Community/Professional edition builds in runs 30, 31 and 14 produced 0 compiler warnings and 0 errors. Follow-up Professional run 32 also produced 0 compiler warnings and 0 errors. GitHub Actions logged Node runtime deprecation notices from the hosted action infrastructure; these were not C# compiler or application regression warnings.
 
 ### Corrective CI iterations
 
