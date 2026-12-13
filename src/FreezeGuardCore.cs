@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
@@ -173,11 +174,11 @@ namespace SysHealthPro {
   static string SafeIdentity(string value){if(string.IsNullOrWhiteSpace(value)||value.Length>64||value.Any(c=>!(char.IsLetterOrDigit(c)||c=='-'||c=='_'||c==':'||c=='.')))return "Unknown";return value;}
   long ToTicks(TimeSpan value){return Math.Max(1,(long)(value.TotalSeconds*clock.MonotonicFrequency));}
   async Task MonitorLoopAsync(CancellationToken token){
-   try{long interval=ToTicks(options.HeartbeatInterval);long next=clock.MonotonicTicks;while(true){next+=interval;long now=clock.MonotonicTicks;long remaining=next-now;if(remaining>0){TimeSpan delay=clock.MonotonicFrequency>0?TimeSpan.FromSeconds((double)remaining/clock.MonotonicFrequency):options.HeartbeatInterval;await clock.Delay(delay,token).ConfigureAwait(false);}token.ThrowIfCancellationRequested();now=clock.MonotonicTicks;if(now>next&&now-next>interval)next=now;Tick();}}
+   try{long interval=ToTicks(options.HeartbeatInterval);long next=clock.MonotonicTicks;while(true){next+=interval;long now=clock.MonotonicTicks;long remaining=next-now;if(remaining>0){TimeSpan delay=clock.MonotonicFrequency>0?TimeSpan.FromSeconds((double)remaining/clock.MonotonicFrequency):options.HeartbeatInterval;await clock.Delay(delay,token).ConfigureAwait(false);}token.ThrowIfCancellationRequested();now=clock.MonotonicTicks;if(now>next&&now-next>interval)next=now;Tick(token);}}
    catch(OperationCanceledException){}
    catch{SetFailure("MonitorWorkerFailed",FreezeGuardCodes.Degraded);}
   }
-  void Tick(){
+  void Tick(CancellationToken token){
    long now=clock.MonotonicTicks;long elapsed=now>=lastHeartbeatTicks?now-lastHeartbeatTicks:0;long expected=ToTicks(options.HeartbeatInterval);lastHeartbeatTicks=now;
    DrainPowerTransitions();
    var completed=providerCoordinator==null?new List<FreezeGuardProviderSample>():providerCoordinator.Poll(now,token);var ui=probeCoordinator==null?FreezeGuardCodes.Unknown:probeCoordinator.PollAndSchedule(now,token);
