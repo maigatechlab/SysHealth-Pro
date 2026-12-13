@@ -446,7 +446,15 @@ A healthy storage status, zero bad sectors or no captured events cannot prove da
   <data name="FreezeGuardStateInterrupted" xml:space="preserve"><value>Recording interrupted</value></data>
   <data name="FreezeGuardStateUnknown" xml:space="preserve"><value>Unknown recording state</value></data>
   <data name="FreezeGuardIncidentNormal" xml:space="preserve"><value>Recording stopped normally</value></data>
+  <data name="FreezeGuardCoverageConfirmed" xml:space="preserve"><value>Available</value></data>
+  <data name="FreezeGuardCoveragePartial" xml:space="preserve"><value>Partial</value></data>
+  <data name="FreezeGuardCoverageUnavailable" xml:space="preserve"><value>Unavailable</value></data>
+  <data name="FreezeGuardCoverageTimedOut" xml:space="preserve"><value>Timed out</value></data>
+  <data name="FreezeGuardCoverageError" xml:space="preserve"><value>Error</value></data>
+  <data name="FreezeGuardCoverageDelayed" xml:space="preserve"><value>Delayed</value></data>
+  <data name="FreezeGuardCoverageUnknown" xml:space="preserve"><value>Unknown</value></data>
   <data name="FreezeGuardIncidentInterrupted" xml:space="preserve"><value>Recording ended unexpectedly; cause unknown</value></data>
+  <data name="FreezeGuardIncidentBootChanged" xml:space="preserve"><value>Boot identity changed; cause not established</value></data>
   <data name="FreezeGuardIncidentUiStall" xml:space="preserve"><value>Possible application interface stall</value></data>
   <data name="FreezeGuardIncidentProviderStall" xml:space="preserve"><value>Possible diagnostic provider stall</value></data>
   <data name="FreezeGuardIncidentResourcePressure" xml:space="preserve"><value>Resource pressure evidence</value></data>

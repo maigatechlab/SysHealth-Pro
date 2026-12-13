@@ -446,7 +446,15 @@ Un état de stockage sain, l’absence de secteurs défectueux ou l’absence d�
   <data name="FreezeGuardStateInterrupted" xml:space="preserve"><value>Enregistrement interrompu</value></data>
   <data name="FreezeGuardStateUnknown" xml:space="preserve"><value>État d’enregistrement inconnu</value></data>
   <data name="FreezeGuardIncidentNormal" xml:space="preserve"><value>Enregistrement arrêté normalement</value></data>
+  <data name="FreezeGuardCoverageConfirmed" xml:space="preserve"><value>Disponible</value></data>
+  <data name="FreezeGuardCoveragePartial" xml:space="preserve"><value>Partiel</value></data>
+  <data name="FreezeGuardCoverageUnavailable" xml:space="preserve"><value>Indisponible</value></data>
+  <data name="FreezeGuardCoverageTimedOut" xml:space="preserve"><value>Délai dépassé</value></data>
+  <data name="FreezeGuardCoverageError" xml:space="preserve"><value>Erreur</value></data>
+  <data name="FreezeGuardCoverageDelayed" xml:space="preserve"><value>Retardé</value></data>
+  <data name="FreezeGuardCoverageUnknown" xml:space="preserve"><value>Inconnu</value></data>
   <data name="FreezeGuardIncidentInterrupted" xml:space="preserve"><value>Enregistrement terminé de façon inattendue; cause inconnue</value></data>
+  <data name="FreezeGuardIncidentBootChanged" xml:space="preserve"><value>L’identité de démarrage a changé; la cause n’est pas établie</value></data>
   <data name="FreezeGuardIncidentUiStall" xml:space="preserve"><value>Possible blocage de l’interface de l’application</value></data>
   <data name="FreezeGuardIncidentProviderStall" xml:space="preserve"><value>Possible blocage d’un fournisseur de diagnostic</value></data>
   <data name="FreezeGuardIncidentResourcePressure" xml:space="preserve"><value>Indices de pression sur les ressources</value></data>

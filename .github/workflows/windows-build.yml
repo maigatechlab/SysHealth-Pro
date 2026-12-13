@@ -24,10 +24,10 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: microsoft/setup-msbuild@v2
+      - uses: microsoft/setup-msbuild@v3
       - name: Compile x64 WPF application
         shell: pwsh
         run: |
@@ -61,7 +61,7 @@ jobs:
           $skipped = @()
           $failed = @()
           try {
-            foreach ($mode in @('localization','chkdsk-bilingual','structured-events','diagnostic-culture','preview-data-isolation','language-selector','language-preferences-write','language-preferences-read','freezeguard-core','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ai-unavailable','ai-protocol','ui','scan')) {
+            foreach ($mode in @('localization','chkdsk-bilingual','structured-events','diagnostic-culture','preview-data-isolation','language-selector','language-preferences-write','language-preferences-read','freezeguard-core','freezeguard-provider-smoke','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ai-unavailable','ai-protocol','ui','scan')) {
               $context = switch ($mode) {
                 { $_ -in @('write','read') } { 'history'; break }
                 { $_ -in @('language-preferences-write','language-preferences-read') } { 'language-preferences'; break }
@@ -103,7 +103,7 @@ jobs:
             $summary | Add-Content -Path integration-results.txt
             Remove-Item -LiteralPath $dir -Recurse -Force
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: windows-integration-test-results
@@ -119,9 +119,9 @@ jobs:
           Get-FileHash artifacts/SysHealthPro.exe -Algorithm SHA256 | ForEach-Object {
             "$($_.Hash.ToLowerInvariant())  SysHealthPro.exe" | Set-Content artifacts/SHA256SUMS.txt -Encoding ascii
           }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
-          name: SysHealthPro-v3.2.0-preview.3-professional-windows-x64-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE
+          name: SysHealthPro-v3.2.0-preview.4-professional-windows-x64-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE
           path: artifacts/
           if-no-files-found: error
           retention-days: 14

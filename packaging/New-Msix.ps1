@@ -79,7 +79,7 @@ try {
     if (!$executionNode -or $executionNode.GetAttribute('level') -cne 'asInvoker' -or $executionNode.GetAttribute('uiAccess') -cne 'false') { throw 'Community preview executable must retain standard-user asInvoker execution.' }
     Remove-Item -LiteralPath $embeddedManifestPath -Force
   }
-  $packageName = if ($PreviewBuild) { 'SysHealthPro-v3.2.0-preview.3-community-x64-package-3.2.2.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix' } else { 'SysHealthPro-community-x64.msix' }
+  $packageName = if ($PreviewBuild) { 'SysHealthPro-v3.2.0-preview.4-community-x64-package-3.2.3.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix' } else { 'SysHealthPro-community-x64.msix' }
   $package = Join-Path $out.FullName $packageName
   & $tool.FullName pack /d $stage /p $package /o
   if ($LASTEXITCODE -ne 0) { throw "MSIX packaging failed: $LASTEXITCODE" }

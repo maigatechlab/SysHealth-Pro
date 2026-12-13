@@ -151,6 +151,8 @@ namespace SysHealthPro {
      TestDiagnosticCultureAndExports(note);
     }else if(mode=="freezeguard-core"){
      FreezeGuardRegressionTests.Run(folder,note);
+    }else if(mode=="freezeguard-provider-smoke"){
+     FreezeGuardRegressionTests.RunWindowsProviderSmoke(note);
     }else if(mode=="freezeguard-lock-child"||mode=="freezeguard-crash-child"){
      return FreezeGuardRegressionTests.RunChild(mode,folder);
     }else if(mode=="preview-data-isolation"){
