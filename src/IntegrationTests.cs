@@ -47,6 +47,7 @@ namespace SysHealthPro {
    var ambiguous=Engine.ParseCheck(Fixture(fixtureRoot,"chkdsk.ambiguous.en-US.txt"));Check(ambiguous.ParseState=="Ambiguous"&&ambiguous.Status=="Unknown"&&ambiguous.BadSectorKB==null&&ambiguous.FieldStates["BadSectorKB"]=="Ambiguous","Conflicting CHKDSK evidence was not marked ambiguous.");
    var unsupported=Engine.ParseCheck(Fixture(fixtureRoot,"chkdsk.unsupported.txt"));Check(unsupported.ParseState=="Unsupported"&&unsupported.Status=="Unknown"&&unsupported.BadSectorKB==null,"Unsupported CHKDSK language was interpreted as a clean result.");
    Check(Engine.ParseCheck("1.234 file records processed.").FileRecords==1234&&Engine.ParseCheck("1,23 KB in bad sectors.").FieldStates["BadSectorKB"]=="Ambiguous","Regional thousands grouping or malformed grouping validation failed.");
+   Check(Engine.ParseCheck("Cleaning up 42 unused security descriptors.").UnusedSecurityDescriptors==42&&Engine.ParseCheck("Nettoyage de 42 descripteurs de sécurité inutilisés.").UnusedSecurityDescriptors==42,"English/French cleanup-prefixed security descriptor counts were not parsed.");
    note("PASS: independent English/French CHKDSK fixtures, localized grouping separators, status/volume/bitmap/orphans/records/sectors/surface evidence, and unknown/ambiguous/incomplete/unsupported states");
   }
   static void TestStructuredEvents(string fixtureRoot,Action<string> note){
