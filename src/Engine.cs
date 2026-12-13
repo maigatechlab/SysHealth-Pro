@@ -58,7 +58,7 @@ namespace SysHealthPro {
    value=0;if(string.IsNullOrWhiteSpace(raw))return false;string s=raw.Trim().TrimEnd('.').Trim();if(s.Length==0||s.Any(c=>(c<'0'||c>'9')&&c!=','&&c!='.'&&c!=' '&&c!='\u00a0'&&c!='\u202f'))return false;
    string separator=null;var groups=new List<string>();var current=new StringBuilder();foreach(char c in s){if(c>='0'&&c<='9'){current.Append(c);continue;}string kind=(c==','?"comma":c=='.'?"dot":"space");if(separator==null)separator=kind;else if(separator!=kind)return false;groups.Add(current.ToString());current.Clear();}groups.Add(current.ToString());
    if(separator==null)return long.TryParse(groups[0],NumberStyles.None,CultureInfo.InvariantCulture,out value);
-   if(groups.Count<2||groups[0].Length<1||groups[0].Length>3||groups.Any(g=>g.Length!=3))return false;return long.TryParse(string.Concat(groups),NumberStyles.None,CultureInfo.InvariantCulture,out value);
+   if(groups.Count<2||groups[0].Length<1||groups[0].Length>3||groups.Skip(1).Any(g=>g.Length!=3))return false;return long.TryParse(string.Concat(groups),NumberStyles.None,CultureInfo.InvariantCulture,out value);
   }
   static string MapCheckNumberLabel(string rest) {
    string s=NormalizeDiagnosticText(rest);s=Regex.Replace(s,@"^(?:kb|kib|ko)\s+",string.Empty);
