@@ -53,7 +53,9 @@ jobs:
           foreach ($edition in @('Community','Professional')) {
             $exe = (Resolve-Path "src/bin/$edition/Release/net48/SysHealthPro.exe").Path
             $fixture = (Resolve-Path 'tests/chkdsk-fixture.txt').Path
-            $parser = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait
+            $parserError = Join-Path $env:RUNNER_TEMP ("syshealth-parser-error-$edition-" + [guid]::NewGuid().ToString('N') + '.txt')
+            $parser = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait -RedirectStandardError $parserError
+            if (Test-Path -LiteralPath $parserError) { Get-Content -LiteralPath $parserError | Write-Output; Remove-Item -LiteralPath $parserError -Force }
             if ($parser.ExitCode -ne 0) { throw "$edition parser tests failed: $($parser.ExitCode)" }
             $dir = Join-Path $env:RUNNER_TEMP ("syshealth-v32-$edition-" + [guid]::NewGuid().ToString('N'))
             New-Item -ItemType Directory -Path $dir | Out-Null

@@ -66,7 +66,9 @@ jobs:
         run: |
           $exe = (Resolve-Path 'src/bin/Release/net48/SysHealthPro.exe').Path
           $fixture = (Resolve-Path 'tests/chkdsk-fixture.txt').Path
-          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait
+          $parserError = Join-Path $env:RUNNER_TEMP ('syshealth-parser-error-' + [guid]::NewGuid().ToString('N') + '.txt')
+          $p = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait -RedirectStandardError $parserError
+          if (Test-Path -LiteralPath $parserError) { Get-Content -LiteralPath $parserError | Write-Output; Remove-Item -LiteralPath $parserError -Force }
           if ($p.ExitCode -ne 0) { throw "Parser tests failed: $($p.ExitCode)" }
       - name: Run integration tests in separate Windows processes
         shell: pwsh
