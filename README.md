@@ -6,7 +6,7 @@
 
 [![Community CI](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/store-package.yml/badge.svg?branch=develop%2Fv3.1-beta)](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/store-package.yml) [![Windows CI](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml/badge.svg?branch=develop%2Fv3.1-beta)](https://github.com/maigatechlab/SysHealth-Pro/actions/workflows/windows-build.yml)
 
-[Microsoft Store (private beta)](https://apps.microsoft.com/detail/restricted/9N4P266F8CQC) · [User guide (source)](docs/guide.html) · [Privacy](docs/PRIVACY.md) · [Report an issue](https://github.com/maigatechlab/SysHealth-Pro/issues)
+[Microsoft Store (private beta)](https://apps.microsoft.com/detail/restricted/9N4P266F8CQC) · [Website](https://maigatechlab.github.io/SysHealth-Pro/) · [User guide](https://maigatechlab.github.io/SysHealth-Pro/guide.html) · [Release history](https://maigatechlab.github.io/SysHealth-Pro/changelog.html) · [Privacy](docs/PRIVACY.md) · [Report an issue](https://github.com/maigatechlab/SysHealth-Pro/issues)
 
 ## Availability
 

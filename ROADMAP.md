@@ -12,7 +12,9 @@
 
 ## Next: distribution and quality
 
-- [ ] Activate GitHub Pages and verify deployed URLs, responsive layout and links.
+- [x] Activate GitHub Pages; deployment succeeded and the maintainer verified desktop homepage rendering.
+- [x] Prepare prominent product headline, dedicated download information, About, changelog, canonical URLs, sitemap and social preview.
+- [ ] Verify latest deployment, mobile rendering and link behavior; search-engine indexing and social card rendering are not guaranteed.
 - [ ] Add reviewed, authentic synthetic application screenshots to the website; local screenshot files are not yet available in the repository.
 - [ ] Independently verify installed Store signature and repeat full 3.1.2 acceptance tests, including update and uninstall/reinstall as appropriate.
 - [ ] Validate actual Windows DPI and broader hardware compatibility; simulations do not establish real desktop scaling coverage.

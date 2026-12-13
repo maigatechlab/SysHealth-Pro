@@ -1,6 +1,6 @@
 # Changelog
 
-## Proposed v3.1.2 — unreleased maintenance update
+## Community v3.1.2 — certified private Store update
 
 - Align the Community application version to 3.1.2 and its MSIX version to 3.1.2.0; Professional remains the existing development preview.
 - Add the official shield artwork as a seven-size Windows icon, embedded in the executable and loaded by the WPF main window.
@@ -9,7 +9,7 @@
 - Add executable-icon/WPF resource regression coverage to both edition test workflows and guard the Community limitations page against stale certification-pending text.
 - Preserve the Community compile-time exclusion of Ollama and the existing security and privacy boundaries.
 
-Both editions build with zero warnings and errors; Community passed 17 integration modes and the Professional QA copy passed 19. The Professional QA copy used an `asInvoker` manifest to avoid repeating elevation prompts; the production Professional build keeps its administrator manifest. MSIX logo generation is configured to use the official icon, but packaging could not be run because Windows SDK `MakeAppx.exe` is unavailable. See [TEST-RESULTS.md](TEST-RESULTS.md). No Store submission or public release has been made.
+Both editions build with zero warnings and errors; Community passed 17 integration modes and the Professional QA copy passed 19. The Professional QA copy used an `asInvoker` manifest to avoid repeating elevation prompts; the production Professional build keeps its administrator manifest. MSIX logo generation is configured to use the official icon, but packaging could not be run because Windows SDK `MakeAppx.exe` is unavailable. See [TEST-RESULTS.md](TEST-RESULTS.md). Subsequent GitHub CI generated the official-identity MSIX 3.1.2.0; Microsoft certification passed and the update was published to the configured private audience. The maintainer confirmed the corrected title bar. No GitHub release tag or public worldwide Store launch has been made.
 
 ## Proposed v3.1.0-beta — unreleased
 
@@ -40,7 +40,7 @@ Both x64 Release editions compile with zero warnings and errors. The Community s
 
 The candidate is not ready for public beta recommendation until the elevated scan is independently verified, actual Windows scaling is checked, and distribution trust and independent validation work are resolved. Ollama and real-dump WinDbg remain optional experimental integrations and have not passed physical-device runtime validation.
 
-### Previous Store candidate 3.1.1.0 (unreleased, superseded)
+### Previous Store Community 3.1.1.0 (certified, superseded)
 
 - Exclude the experimental Ollama client, UI and AI-specific tests at compile time in the Store build; keep Professional functionality unchanged.
 - Add an edition-boundary regression in both editions and inspect the packaged Store executable for excluded inference markers.
