@@ -77,12 +77,18 @@ jobs:
           msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true /p:PreviewBuild=true /p:PrivateStorePreview=true /p:BaseIntermediateOutputPath=obj/ /p:IntermediateOutputPath=obj/PrivateStorePreview/Release/net48/ /p:MSBuildProjectExtensionsPath=obj/PrivateStorePreview/ /p:OutputPath=bin/PrivateStorePreview/Release/net48/
           if ($LASTEXITCODE -ne 0) { throw "Community private preview build failed: $LASTEXITCODE" }
       - name: Verify French resource assembly and executable metadata
-        shell: pwsh
+        shell: powershell
         run: |
           $build = 'src/bin/PrivateStorePreview/Release/net48'
           if (!(Test-Path "$build/fr/SysHealthPro.resources.dll")) { throw 'French satellite assembly missing.' }
-          $info = [Diagnostics.FileVersionInfo]::GetVersionInfo("$build/SysHealthPro.exe")
-          if ($info.FileVersion -cne '3.2.6.0' -or $info.ProductVersion -notlike '*3.2.0-preview.6*') { throw 'Executable version metadata does not match the documented package/app version distinction.' }
+          $exe = Join-Path $build 'SysHealthPro.exe'
+          $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
+          $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString()
+          $assembly = [Reflection.Assembly]::ReflectionOnlyLoadFrom((Resolve-Path $exe).Path)
+          $attributes = @($assembly.GetCustomAttributesData() | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyInformationalVersionAttribute' })
+          $informationalVersion = if ($attributes.Count -eq 1) { [string]$attributes[0].ConstructorArguments[0].Value } else { '' }
+          Write-Output ("FileVersion={0}; AssemblyVersion={1}; AssemblyInformationalVersion={2}" -f $info.FileVersion,$assemblyVersion,$informationalVersion)
+          if ($info.FileVersion -cne '3.2.6.0' -or $assemblyVersion -cne '3.2.6.0' -or $informationalVersion -notlike '*3.2.0-preview.6*') { throw 'Executable version metadata does not match the documented package/app version distinction.' }
       - name: Test packaging guards without generating a package
         shell: powershell
         run: ./packaging/Test-New-Msix.ps1

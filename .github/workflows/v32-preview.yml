@@ -59,11 +59,16 @@ jobs:
         shell: powershell
         run: ./development/v3.2/tools/Test-Measure-SysHealthAcceptance.ps1
       - name: Verify private preview version metadata
-        shell: pwsh
+        shell: powershell
         run: |
           $exe = 'src/bin/PrivateStorePreview/Release/net48/SysHealthPro.exe'
           $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
-          if ($info.FileVersion -cne '3.2.6.0' -or $info.ProductVersion -notlike '*3.2.0-preview.6*') { throw 'Private preview executable version metadata mismatch.' }
+          $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName($exe).Version.ToString()
+          $assembly = [Reflection.Assembly]::ReflectionOnlyLoadFrom((Resolve-Path $exe).Path)
+          $attributes = @($assembly.GetCustomAttributesData() | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyInformationalVersionAttribute' })
+          $informationalVersion = if ($attributes.Count -eq 1) { [string]$attributes[0].ConstructorArguments[0].Value } else { '' }
+          Write-Output ("FileVersion={0}; AssemblyVersion={1}; AssemblyInformationalVersion={2}" -f $info.FileVersion,$assemblyVersion,$informationalVersion)
+          if ($info.FileVersion -cne '3.2.6.0' -or $assemblyVersion -cne '3.2.6.0' -or $informationalVersion -notlike '*3.2.0-preview.6*') { throw 'Private preview executable version metadata mismatch.' }
       - name: Smoke-test private preview isolation and Community boundary
         shell: pwsh
         run: |

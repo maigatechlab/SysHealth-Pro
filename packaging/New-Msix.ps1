@@ -71,11 +71,15 @@ try {
   if ($PrivateStorePreview) {
     $previewExe = Join-Path $stage 'SysHealthPro.exe'
     $versionInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($previewExe)
+    $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName($previewExe).Version.ToString()
+    $assembly = [Reflection.Assembly]::ReflectionOnlyLoadFrom($previewExe)
+    $informationalAttributes = @($assembly.GetCustomAttributesData() | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyInformationalVersionAttribute' })
+    $informationalVersion = if ($informationalAttributes.Count -eq 1) { [string]$informationalAttributes[0].ConstructorArguments[0].Value } else { '' }
     if ($versionInfo.FileVersion -cne '3.2.6.0' -or $versionInfo.ProductVersion -notlike '*3.2.0-preview.6*') {
-      throw 'Private preview executable must carry file version 3.2.6.0 and informational product version 3.2.0-preview.6.'
+      throw 'Private preview executable must carry file/assembly version 3.2.6.0 and informational version 3.2.0-preview.6.'
     }
     if (Test-Path -LiteralPath (Join-Path $stage 'Resources\Professional')) { throw 'Community private preview output unexpectedly contains Professional resources.' }
-    Write-Host 'Verified application file version 3.2.6.0 and preview product version 3.2.0-preview.6.'
+    Write-Host 'Verified executable file and assembly versions 3.2.6.0 with AssemblyInformationalVersion 3.2.0-preview.6.'
   }
   [xml]$manifest = Get-Content -LiteralPath $manifestTemplatePath -Raw
   $manifest.Package.Identity.Name = $IdentityName

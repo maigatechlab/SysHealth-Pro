@@ -77,7 +77,7 @@ The environment API read check uses the repository Actions read permission docum
 
 When the owner has verified the environment and submits the explicit request, the protected workflow builds Community with StoreBuild=true, PreviewBuild=true and PrivateStorePreview=true. It runs the Community parser and integration suite, the packaging guard tests, and the PowerShell 5.1 synthetic toolkit tests.
 
-The packaging script checks the generated MSIX identity, publisher, publisher display, package version, x64 architecture, expected package family, stable application ID, four language declarations, French satellite assembly, standard-user executable manifest, minimum Windows version, capability set, private-beta labels and branded logo dimensions. It also checks the executable’s file/product version metadata and rejects Professional resources. It writes a SHA-256 checksum and uploads an artifact named:
+The packaging script checks the generated MSIX identity, publisher, publisher display, package version, x64 architecture, expected package family, stable application ID, four language declarations, French satellite assembly, standard-user executable manifest, minimum Windows version, capability set, private-beta labels and branded logo dimensions. It also checks the executable’s file and assembly version plus AssemblyInformationalVersion metadata and rejects Professional resources. It writes a SHA-256 checksum and uploads an artifact named:
 
 SysHealthPro-3.2.6.0-Community-x64-PRIVATE-STORE-CANDIDATE-UNSIGNED-NOT-SUBMITTED
 
