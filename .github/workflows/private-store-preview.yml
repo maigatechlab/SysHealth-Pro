@@ -22,7 +22,11 @@ jobs:
         with:
           script: |
             if (process.env.PRIVATE_STORE_PREVIEW_ENVIRONMENT_APPROVAL_VERIFIED !== 'true') {
-              core.setFailed('The repository owner must verify the environment reviewer, self-review and administrator-bypass settings, then set PRIVATE_STORE_PREVIEW_ENVIRONMENT_APPROVAL_VERIFIED=true.');
+              core.setFailed('The repository owner must verify the required reviewer, solo-maintainer self-approval and disabled administrator bypass, then set PRIVATE_STORE_PREVIEW_ENVIRONMENT_APPROVAL_VERIFIED=true.');
+              return;
+            }
+            if (context.ref !== 'refs/heads/develop/v3.2-freezeguard-i18n') {
+              core.setFailed('Private Store preview packaging is restricted to develop/v3.2-freezeguard-i18n.');
               return;
             }
             const name = 'private-store-preview';
@@ -39,8 +43,8 @@ jobs:
             }
             const rules = Array.isArray(environment.protection_rules) ? environment.protection_rules : [];
             const reviewerRule = rules.find(rule => rule.type === 'required_reviewers');
-            if (!reviewerRule || !Array.isArray(reviewerRule.reviewers) || reviewerRule.reviewers.length === 0 || reviewerRule.prevent_self_review !== true) {
-              core.setFailed('private-store-preview must have a required reviewer and prevent self-review before package generation.');
+            if (!reviewerRule || !Array.isArray(reviewerRule.reviewers) || reviewerRule.reviewers.length === 0 || reviewerRule.prevent_self_review !== false) {
+              core.setFailed('private-store-preview must have at least one authorized required reviewer and permit self-approval for the single release owner.');
               return;
             }
             const fs = require('fs');
@@ -61,7 +65,7 @@ jobs:
             core.notice('Required reviewers and private-preview request are present. The protected package job will wait for environment approval.');
   package-candidate:
     needs: environment-preflight
-    if: needs.environment-preflight.result == 'success'
+    if: github.ref == 'refs/heads/develop/v3.2-freezeguard-i18n' && needs.environment-preflight.result == 'success'
     environment:
       name: private-store-preview
     runs-on: windows-2022
