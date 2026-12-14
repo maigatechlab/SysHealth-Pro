@@ -38,7 +38,7 @@ jobs:
       - name: Build official private-preview Community configuration without packaging
         shell: pwsh
         run: |
-          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true /p:PreviewBuild=true /p:PrivateStorePreview=true /p:BaseIntermediateOutputPath=obj/PrivateStorePreview/ /p:IntermediateOutputPath=obj/PrivateStorePreview/Release/net48/ /p:MSBuildProjectExtensionsPath=obj/PrivateStorePreview/ /p:OutputPath=bin/PrivateStorePreview/Release/net48/
+          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true /p:PreviewBuild=true /p:PrivateStorePreview=true /p:BaseIntermediateOutputPath=obj/ /p:IntermediateOutputPath=obj/PrivateStorePreview/Release/net48/ /p:MSBuildProjectExtensionsPath=obj/PrivateStorePreview/ /p:OutputPath=bin/PrivateStorePreview/Release/net48/
           if ($LASTEXITCODE -ne 0) { throw "Private preview Community build failed: $LASTEXITCODE" }
       - name: Build Professional preview
         shell: pwsh
