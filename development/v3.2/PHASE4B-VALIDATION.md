@@ -12,7 +12,7 @@ This work prepares a separate private Store Community package path and corrects 
 | Proposed MSIX version and architecture | 3.2.6.0, x64 |
 | Local PowerShell 5.1 packaging guard tests | Passed; no MSIX generated |
 | Local PowerShell 5.1 measurement toolkit tests | Passed with synthetic data and helper processes |
-| Windows Community build and full regression CI | Pending push of this change |
+| Windows Community and Professional builds and full regression CI | Passed on commit 8dd3a6e4594d32cae6ec898d990feac75e0cabe8; 3.2 preview run 42 |
 | Official private Store environment | Blocked; not configured |
 | Private candidate MSIX and checksum | Not generated; SHA-256 unavailable |
 | Store submission, certification or signing | Not performed |
@@ -77,9 +77,15 @@ Observed synthetic durations were about 11.0 seconds for a completed session and
 
 ## Windows compilation and regression results
 
-Pending the commit-triggered Windows CI runs. The v3.2 preview workflow is configured to build both Community and Professional and run the existing regression suites. It now also runs the packaging guard matrix and PowerShell 5.1 synthetic toolkit tests. The private Store workflow is not triggered because no request marker exists.
+The corrected Windows validation passed on commit `8dd3a6e4594d32cae6ec898d990feac75e0cabe8`:
 
-After the push, this section must be updated with actual Windows run links, build warnings/errors, regression mode counts, French-resource checks and any failures. A successful existing preview workflow does not itself prove the official private package was generated or inspected.
+- [SysHealth Pro 3.2 bilingual preview, run 42](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49210691101): Community preview, official private-mode Community without packaging, and Professional all built successfully with zero warnings and errors. French satellite checks passed. Community and Professional parser and integration suites completed with 127 explicit `PASS` records across the workflow. The only skips were `layout-simulated` for both editions; PDF-fixture validation passed for both. Synthetic WPF dashboard rendering, synthetic PDF output, read-only hosted Windows scan/report generation, and Community preview data-isolation checks passed. Hosted provider coverage reported SSD as unavailable, which is a coverage result and not physical-device evidence.
+- [Windows build and parser tests, run 57](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49209817943): passed.
+- [Community MSIX build, run 55](https://github.com/maigatechlab/SysHealth-Pro/actions/runs/49209817941): passed.
+
+The executable reported FileVersion `3.2.6.0`, AssemblyVersion `3.2.6.0`, and AssemblyInformationalVersion `3.2.0-preview.6+8dd3a6e4594d32cae6ec898d990feac75e0cabe8`. The dashboard and diagnostic/report version remains `3.2.0-preview.6`; the proposed MSIX version is `3.2.6.0`. The project now sets the .NET SDK `InformationalVersion` property so app-facing version metadata retains the preview version while the SDK may append source revision provenance.
+
+Earlier CI attempts exposed and corrected three validation issues: distinct intermediate output paths were required for the private Community build; `AssemblyInformationalVersion` was not the .NET SDK property controlling the generated attribute; and an automated workflow edit produced malformed YAML. The final run above parsed the workflows, verified version metadata, and completed the full Community and Professional test step successfully. The Windows Community MSIX and build runs on commit `a22abb519e10077114069b36e893f21cc06c9ad1` passed; they do not constitute generation or inspection of the separate official private Store candidate.
 
 ## Package inspection and artifact
 
