@@ -1,0 +1,7 @@
+request: private-store-preview
+package_identity: MaigaTechLab.SysHealthProPreview
+publisher: CN=D373EB93-8F4C-4B1A-9507-24B8241828F7
+version: 3.2.6.0
+architecture: x64
+edition: Community
+not_submitted: true
