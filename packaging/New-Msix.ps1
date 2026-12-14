@@ -10,6 +10,7 @@ param(
   [switch]$ValidateOnly
 )
 $ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'Private\PreviewExecutableMetadata.ps1')
 function Get-PackageFamilyNameFromIdentity([string]$Name,[string]$PackagePublisher) {
   $algorithm = [System.Security.Cryptography.SHA256]::Create()
   try { $hash = $algorithm.ComputeHash([System.Text.Encoding]::Unicode.GetBytes($PackagePublisher)) } finally { $algorithm.Dispose() }
@@ -70,11 +71,10 @@ try {
   Get-ChildItem $stage -Recurse -File -Filter '*.pdb' | Remove-Item
   if ($PrivateStorePreview) {
     $previewExe = Join-Path $stage 'SysHealthPro.exe'
-    $versionInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($previewExe)
-    $assemblyVersion = [Reflection.AssemblyName]::GetAssemblyName($previewExe).Version.ToString()
-    $assembly = [Reflection.Assembly]::ReflectionOnlyLoadFrom($previewExe)
-    $informationalAttributes = @($assembly.GetCustomAttributesData() | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyInformationalVersionAttribute' })
-    $informationalVersion = if ($informationalAttributes.Count -eq 1) { [string]$informationalAttributes[0].ConstructorArguments[0].Value } else { '' }
+    $previewMetadata = Get-PrivatePreviewExecutableMetadata -Path $previewExe
+    $versionInfo = $previewMetadata.FileVersionInfo
+    $assemblyVersion = $previewMetadata.AssemblyVersion
+    $informationalVersion = $previewMetadata.InformationalVersion
     $expectedInformationalVersionPattern = '^3\.2\.0-preview\.6(?:\+[0-9a-f]{40})?$'
     if ($versionInfo.FileVersion -cne '3.2.6.0' -or $assemblyVersion -cne '3.2.6.0' -or $versionInfo.ProductVersion -cne $informationalVersion -or $informationalVersion -notmatch $expectedInformationalVersionPattern) {
       throw 'Private preview executable must carry file/assembly version 3.2.6.0 and preview informational version 3.2.0-preview.6, optionally with the source revision.'

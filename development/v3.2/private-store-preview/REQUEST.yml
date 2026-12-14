@@ -1,3 +1,4 @@
+# Packaging retry: fix reflection-only executable file-lock cleanup from failed run 49216875236.
 request: private-store-preview
 package_identity: MaigaTechLab.SysHealthProPreview
 publisher: CN=D373EB93-8F4C-4B1A-9507-24B8241828F7

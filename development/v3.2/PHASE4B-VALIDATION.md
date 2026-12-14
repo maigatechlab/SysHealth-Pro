@@ -10,11 +10,12 @@ This work prepares a separate private Store Community package path and corrects 
 | Validated application baseline | 24b3eb54495aa02923dbeeb358958fd181f6767b |
 | Partner Center product mapping | Verified against the owner-provided screenshot |
 | Proposed MSIX version and architecture | 3.2.6.0, x64 |
-| Local PowerShell 5.1 packaging guard tests | Passed; no MSIX generated |
+| Local PowerShell 5.1 packaging guard tests | Passed; validation-only cases generated no MSIX |
+| Targeted metadata cleanup regression | Passed; legacy path load reproduced a lock, byte-based inspection allowed immediate staged-directory deletion |
 | Local PowerShell 5.1 measurement toolkit tests | Passed with synthetic data and helper processes |
 | Windows Community and Professional builds and full regression CI | Passed on commit 8dd3a6e4594d32cae6ec898d990feac75e0cabe8; 3.2 preview run 42 |
-| Official private Store environment | Blocked; not configured |
-| Private candidate MSIX and checksum | Not generated; SHA-256 unavailable |
+| Official private Store environment | Configured and owner-verified; required reviewer present, self-review allowed, administrator bypass disabled, and deployment limited to this branch |
+| Private candidate MSIX and checksum | MSIX was created and inspected in failed run 49216875236; job failed during strict staging cleanup before artifact upload, so no downloadable checksum is available |
 | Store submission, certification or signing | Not performed |
 | Physical acceptance profiles | Not run |
 
@@ -50,13 +51,15 @@ The new workflow is limited to pushes to develop/v3.2-freezeguard-i18n that modi
 
 The preflight uses the GitHub environments API to confirm that private-store-preview exists, lists at least one authorized required reviewer, and permits self-approval (`prevent_self_review=false`) for the single release owner. The GitHub environment approval remains mandatory, and the release owner must be configured as a required reviewer. The preflight also verifies the explicit branch ref, checks the owner attestation for disabled administrator bypass, and validates the request marker. Both the push trigger and package-job condition restrict execution to develop/v3.2-freezeguard-i18n. Only a passing preflight exposes the package job, which is itself attached to private-store-preview and therefore waits for environment approval. The workflow builds, tests, inspects and uploads an artifact only. It has no signing, Partner Center, installation or release-publication operation.
 
-A read-only environment listing showed github-pages only. private-store-preview does not exist, so its approval protection cannot be verified. No environment, owner attestation variable or marker file was created. The workflow was not triggered and no official Store candidate was generated. This is the blocking prerequisite. The owner must configure the environment with at least one authorized required reviewer, include the release owner, permit that owner to self-approve (`prevent_self_review=false`), retain required environment approval, disable administrator bypass, verify the protection, and set the owner attestation variable before adding the request marker. This fail-closed limitation is intentional.
+The owner configured and verified private-store-preview with the release owner as a required reviewer, self-review allowed (`prevent_self_review=false`), administrator bypass disabled, and deployment restricted to develop/v3.2-freezeguard-i18n. The repository attestation is true. The explicit request triggered run 49216875236; its preflight and protected package job passed environment approval before building. A retry remains behind the same required manual environment approval.
 
 ## Local validation results
 
 Windows PowerShell 5.1 syntax parsing passed for the packaging script, packaging tests, acceptance toolkit, null-safe helper and runtime tests.
 
 The validation-only packaging matrix passed these cases:
+
+- A synthetic managed executable with FileVersion 3.2.6.0, AssemblyVersion 3.2.6.0 and AssemblyInformationalVersion 3.2.0-preview.6 was inspected from bytes under Windows PowerShell 5.1; the staged executable and directory were deleted immediately after inspection.
 
 - Exact official private identity, publisher, display name, version and manifest accepted.
 - Incorrect identity, publisher, publisher display name and version rejected.
@@ -89,20 +92,26 @@ Earlier CI attempts exposed and corrected three validation issues: distinct inte
 
 ## Package inspection and artifact
 
-No official private Store MSIX was generated because the required environment protection is absent. Therefore there is no package manifest extracted from an actual candidate, no package hash, and no claim that the candidate passed a full MSIX inspection. The identity, manifest template, executable-version guard and package inspection checks were validated in validation-only mode and by code review only.
+Run 49216875236 created and inspected the unsigned candidate. The build, Community regression suite, package identity/family checks, x64 architecture, private-beta manifest, four language declarations, French satellite assembly, branding assets, Community AI exclusion and package manifest checks passed. `New-Msix.ps1` then failed at line 227 while removing its temporary staging directory: Windows PowerShell reported access denied for the staged `SysHealthPro.exe`. The candidate and checksum file were not uploaded because the packaging step returned failure before the workflow artifact step. Nothing was installed, signed or submitted.
 
-Expected artifact name when the protected workflow is later approved and run:
+The failure was traced to `Assembly.ReflectionOnlyLoadFrom($previewExe)`, which keeps the loaded file locked for the life of the Windows PowerShell 5.1 process. An isolated PowerShell 5.1 test reproduced `UnauthorizedAccessException` when deleting a directory containing an assembly loaded this way. Loading the assembly from `File.ReadAllBytes()` with `ReflectionOnlyLoad(byte[])` retained all version metadata and allowed immediate recursive deletion. The package script now uses this file-lock-free helper, keeps the original version assertions, and retains strict `finally` cleanup. A regression test exercises metadata inspection and immediate deletion against a synthetic managed executable.
+
+The preflight upgrades `actions/github-script` from v7 to v8 to move from Node.js 20 to Node.js 24. The action's documented minimum runner is v2.327.1; the failed run's Windows runner reported v2.338.2. The script uses the existing `github.rest` API and built-in `fs` interface, so no v9 breaking API changes were introduced. See the [official v8 compatibility notes](https://github.com/actions/github-script#breaking-changes).
+
+The retry keeps package version 3.2.6.0 and is triggered by a retry comment in `REQUEST.yml`. It remains unsigned and not submitted. The same environment approval remains mandatory.
+
+Expected artifact name if the retry is approved and completes:
 
 SysHealthPro-3.2.6.0-Community-x64-PRIVATE-STORE-CANDIDATE-UNSIGNED-NOT-SUBMITTED
 
-Artifact SHA-256: not available; artifact not generated.
+Artifact SHA-256: unavailable from failed run 49216875236; the retry must publish its own checksum with the artifact.
 
 WACK was not available locally. It is not invoked in CI because its package testing may install the unsigned candidate. No package was installed and no SDK, WACK component or certificate was added.
 
 ## Remaining Partner Center and acceptance gates
 
 - Verify private audience configuration and approved tester group in Partner Center.
-- Configure and verify the private-store-preview GitHub environment with an owner-approved required reviewer.
+- Manually approve the retry package job through the required private-store-preview environment after the preflight succeeds; the approval is not bypassed.
 - Review the unsigned candidate and checksum after the guarded workflow runs.
 - Separately approve any Store submission, complete certification, and obtain the Store-signed package. No submission has occurred.
 - Run physical performance profiles and device-provider checks.
@@ -113,9 +122,10 @@ WACK was not available locally. It is not invoked in CI because its package test
 
 - .github/workflows/private-store-preview.yml — narrow, protected, read-only candidate workflow.
 - .github/workflows/v32-preview.yml — adds toolkit and packaging guard tests to existing Windows CI.
-- packaging/New-Msix.ps1 — exact private identity guards, manifest selection and package inspection.
+- packaging/New-Msix.ps1 — exact private identity guards, manifest selection, file-lock-free version inspection and package inspection.
 - packaging/AppxManifest.PrivateStorePreview.template.xml — official private candidate manifest.
-- packaging/Test-New-Msix.ps1 — validation-only configuration regression tests.
+- packaging/Private/PreviewExecutableMetadata.ps1 — file-lock-free executable version metadata helper.
+- packaging/Test-New-Msix.ps1 — validation-only configuration and staged-file cleanup regression tests.
 - src/SysHealthPro.csproj — guarded version and build-mode properties.
 - development/v3.2/tools/Measure-SysHealthAcceptance.ps1 — CPU scales, zero-time baseline and session outcomes.
 - development/v3.2/tools/Measure-SysHealthAcceptance.Core.ps1 — null-safe CIM counter conversion.
