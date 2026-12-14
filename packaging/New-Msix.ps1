@@ -5,26 +5,84 @@ param(
   [string]$Publisher = 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7',
   [string]$PublisherDisplayName = 'Maiga Tech Lab',
   [string]$Version = '3.1.2.0',
-  [switch]$PreviewBuild
+  [switch]$PreviewBuild,
+  [switch]$PrivateStorePreview,
+  [switch]$ValidateOnly
 )
 $ErrorActionPreference = 'Stop'
+function Get-PackageFamilyNameFromIdentity([string]$Name,[string]$PackagePublisher) {
+  $algorithm = [System.Security.Cryptography.SHA256]::Create()
+  try { $hash = $algorithm.ComputeHash([System.Text.Encoding]::Unicode.GetBytes($PackagePublisher)) } finally { $algorithm.Dispose() }
+  $bits = (($hash | Select-Object -First 8 | ForEach-Object { [Convert]::ToString([int]$_,2).PadLeft(8,'0') }) -join '').PadRight(65,'0')
+  $alphabet = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
+  $publisherId = ''
+  for ($i=0; $i -lt $bits.Length; $i+=5) { $publisherId += $alphabet[[Convert]::ToInt32($bits.Substring($i,5),2)] }
+  return $Name + '_' + $publisherId.ToLowerInvariant()
+}
 $build = (Resolve-Path $BuildDirectory).Path
-if (!(Test-Path (Join-Path $build 'SysHealthPro.exe'))) { throw 'Build output not found.' }
+if (!$ValidateOnly -and !(Test-Path (Join-Path $build 'SysHealthPro.exe'))) { throw 'Build output not found.' }
 if ($IdentityName -notmatch '^[A-Za-z0-9.-]{3,50}$') { throw 'Invalid MSIX identity name.' }
 if ($Version -notmatch '^\d+\.\d+\.\d+\.0$') { throw 'Store version must end in .0.' }
-if ($PreviewBuild -and ($IdentityName -notlike '*.Preview' -or $Version -ne '3.2.5.0')) { throw 'This experimental Phase 3C preview requires the distinct .Preview identity and package version 3.2.5.0.' }
+if ($PrivateStorePreview) {
+  if (!$PreviewBuild) { throw 'Official private Store preview requires PreviewBuild=true.' }
+  if ($IdentityName -cne 'MaigaTechLab.SysHealthProPreview' -or $Publisher -cne 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' -or $PublisherDisplayName -cne 'Maiga Tech Lab' -or $Version -cne '3.2.6.0') {
+    throw 'Private Store preview identity, publisher, publisher display name, and package version must exactly match the approved Partner Center mapping.'
+  }
+  $expectedFamilyName = 'MaigaTechLab.SysHealthProPreview_391jwzggqn0tm'
+  $computedFamilyName = Get-PackageFamilyNameFromIdentity $IdentityName $Publisher
+  if ($computedFamilyName -cne $expectedFamilyName) { throw 'Computed package family name does not match the verified Partner Center mapping.' }
+} elseif ($PreviewBuild -and ($IdentityName -notlike '*.Preview' -or $Version -ne '3.2.5.0')) {
+  throw 'This experimental Phase 3C preview requires the distinct .Preview identity and package version 3.2.5.0.'
+}
+$manifestTemplatePath = if ($PrivateStorePreview) { Join-Path $PSScriptRoot 'AppxManifest.PrivateStorePreview.template.xml' } else { Join-Path $PSScriptRoot 'AppxManifest.template.xml' }
+[xml]$manifestTemplate = Get-Content -LiteralPath $manifestTemplatePath -Raw
+if ($PrivateStorePreview) {
+  $templateIdentity = $manifestTemplate.Package.Identity
+  if ($templateIdentity.Name -cne 'MaigaTechLab.SysHealthProPreview' -or $templateIdentity.Publisher -cne 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' -or $templateIdentity.Version -cne '3.2.6.0' -or $manifestTemplate.Package.Properties.DisplayName -cne 'SysHealth Pro Preview' -or $manifestTemplate.Package.Properties.PublisherDisplayName -cne 'Maiga Tech Lab') {
+    throw 'Dedicated private Store preview manifest template does not match the approved Partner Center identity.'
+  }
+  $nsCheck = [System.Xml.XmlNamespaceManager]::new($manifestTemplate.NameTable)
+  $nsCheck.AddNamespace('appx','http://schemas.microsoft.com/appx/manifest/foundation/windows10')
+  $nsCheck.AddNamespace('uap','http://schemas.microsoft.com/appx/manifest/uap/windows10')
+  $templateVisual = $manifestTemplate.SelectSingleNode('/appx:Package/appx:Applications/appx:Application/uap:VisualElements',$nsCheck)
+  if (!$templateVisual -or $templateVisual.GetAttribute('DisplayName') -cne 'SysHealth Pro Preview' -or $templateVisual.GetAttribute('Description') -cne 'Private beta preview for authorized testers') {
+    throw 'Dedicated private Store preview manifest must identify the app as a private beta.'
+  }
+  $templateLanguages = @($manifestTemplate.SelectNodes('/appx:Package/appx:Resources/appx:Resource',$nsCheck) | ForEach-Object { $_.GetAttribute('Language').ToLowerInvariant() } | Sort-Object -Unique)
+  if (($templateLanguages -join ';') -cne 'en-ca;en-us;fr-ca;fr-fr') { throw 'Private Store preview template must declare exactly en-US, en-CA, fr-CA and fr-FR.' }
+  $templateApplication = $manifestTemplate.SelectSingleNode('/appx:Package/appx:Applications/appx:Application',$nsCheck)
+  $templateTarget = $manifestTemplate.SelectSingleNode('/appx:Package/appx:Dependencies/appx:TargetDeviceFamily',$nsCheck)
+  $templateCapabilities = @($manifestTemplate.SelectNodes('/appx:Package/appx:Capabilities/*',$nsCheck) | ForEach-Object { $_.GetAttribute('Name') })
+  if (!$templateApplication -or $templateApplication.GetAttribute('Id') -cne 'SysHealthPro' -or !$templateTarget -or $templateTarget.GetAttribute('MinVersion') -cne '10.0.19041.0' -or $templateCapabilities.Count -ne 1 -or $templateCapabilities[0] -cne 'runFullTrust') {
+    throw 'Private Store preview application ID, minimum Windows version, or capability set differs from the reviewed WPF configuration.'
+  }
+}
+if ($ValidateOnly) {
+  if ($PrivateStorePreview) { Write-Host 'Private Store preview identity and manifest configuration validated; no MSIX was generated.' }
+  else { Write-Host 'Packaging configuration validated; no MSIX was generated.' }
+  return
+}
 $out = New-Item -ItemType Directory -Force -Path $OutputDirectory
 $stage = Join-Path ([IO.Path]::GetTempPath()) ('syshealth-' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage | Out-Null
 try {
   Copy-Item (Join-Path $build '*') -Destination $stage -Recurse
   Get-ChildItem $stage -Recurse -File -Filter '*.pdb' | Remove-Item
-  [xml]$manifest = Get-Content (Join-Path $PSScriptRoot 'AppxManifest.template.xml') -Raw
+  if ($PrivateStorePreview) {
+    $previewExe = Join-Path $stage 'SysHealthPro.exe'
+    $versionInfo = [Diagnostics.FileVersionInfo]::GetVersionInfo($previewExe)
+    if ($versionInfo.FileVersion -cne '3.2.6.0' -or $versionInfo.ProductVersion -notlike '*3.2.0-preview.6*') {
+      throw 'Private preview executable must carry file version 3.2.6.0 and informational product version 3.2.0-preview.6.'
+    }
+    if (Test-Path -LiteralPath (Join-Path $stage 'Resources\Professional')) { throw 'Community private preview output unexpectedly contains Professional resources.' }
+    Write-Host 'Verified application file version 3.2.6.0 and preview product version 3.2.0-preview.6.'
+  }
+  [xml]$manifest = Get-Content -LiteralPath $manifestTemplatePath -Raw
   $manifest.Package.Identity.Name = $IdentityName
   $manifest.Package.Identity.Publisher = $Publisher
   $manifest.Package.Identity.Version = $Version
   $manifest.Package.Properties.PublisherDisplayName = $PublisherDisplayName
-  if ($PreviewBuild) {
+  if ($PreviewBuild -and !$PrivateStorePreview) {
     $manifest.Package.Properties.DisplayName = 'SysHealth Pro 3.2 Experimental Preview'
     $ns = [System.Xml.XmlNamespaceManager]::new($manifest.NameTable)
     $ns.AddNamespace('appx','http://schemas.microsoft.com/appx/manifest/foundation/windows10')
@@ -79,7 +137,7 @@ try {
     if (!$executionNode -or $executionNode.GetAttribute('level') -cne 'asInvoker' -or $executionNode.GetAttribute('uiAccess') -cne 'false') { throw 'Community preview executable must retain standard-user asInvoker execution.' }
     Remove-Item -LiteralPath $embeddedManifestPath -Force
   }
-  $packageName = if ($PreviewBuild) { 'SysHealthPro-v3.2.0-preview.6-community-x64-package-3.2.5.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix' } else { 'SysHealthPro-community-x64.msix' }
+  $packageName = if ($PrivateStorePreview) { 'SysHealthPro-3.2.6.0-Community-x64-PRIVATE-STORE-CANDIDATE-UNSIGNED-NOT-SUBMITTED.msix' } elseif ($PreviewBuild) { 'SysHealthPro-v3.2.0-preview.6-community-x64-package-3.2.5.0-EXPERIMENTAL-UNSIGNED-NOT-FOR-STORE.msix' } else { 'SysHealthPro-community-x64.msix' }
   $package = Join-Path $out.FullName $packageName
   & $tool.FullName pack /d $stage /p $package /o
   if ($LASTEXITCODE -ne 0) { throw "MSIX packaging failed: $LASTEXITCODE" }
@@ -95,6 +153,24 @@ try {
     if ($id.Name -cne $IdentityName -or $id.Publisher -cne $Publisher -or $id.Version -cne $Version -or $id.ProcessorArchitecture -cne 'x64' -or $packedManifest.Package.Properties.PublisherDisplayName -cne $PublisherDisplayName) {
       throw 'Generated MSIX identity does not match requested package configuration.'
     }
+    if ($PrivateStorePreview) {
+      $packedFamilyName = Get-PackageFamilyNameFromIdentity $id.Name $id.Publisher
+      if ($packedFamilyName -cne 'MaigaTechLab.SysHealthProPreview_391jwzggqn0tm') { throw 'Packed package identity resolves to an unexpected family name.' }
+      Write-Host "Verified expected package family name: $packedFamilyName"
+    }
+    $packageNs = [System.Xml.XmlNamespaceManager]::new($packedManifest.NameTable)
+    $packageNs.AddNamespace('appx','http://schemas.microsoft.com/appx/manifest/foundation/windows10')
+    $packageNs.AddNamespace('uap','http://schemas.microsoft.com/appx/manifest/uap/windows10')
+    $applicationNode = $packedManifest.SelectSingleNode('/appx:Package/appx:Applications/appx:Application',$packageNs)
+    $targetFamily = $packedManifest.SelectSingleNode('/appx:Package/appx:Dependencies/appx:TargetDeviceFamily',$packageNs)
+    $capabilityNodes = @($packedManifest.SelectNodes('/appx:Package/appx:Capabilities/*',$packageNs))
+    $capabilityNames = @($capabilityNodes | ForEach-Object { $_.GetAttribute('Name') })
+    if (!$applicationNode -or $applicationNode.GetAttribute('Id') -cne 'SysHealthPro' -or !$targetFamily -or $targetFamily.GetAttribute('MinVersion') -cne '10.0.19041.0' -or $capabilityNames.Count -ne 1 -or $capabilityNames[0] -cne 'runFullTrust') {
+      throw 'Packaged application ID, minimum Windows version, or capability set does not match the reviewed WPF package configuration.'
+    }
+    $expectedLanguages = if ($PreviewBuild) { @('en-us','en-ca','fr-ca','fr-fr') } else { @('en-us') }
+    $actualLanguages = @($packedManifest.SelectNodes('/appx:Package/appx:Resources/appx:Resource',$packageNs) | ForEach-Object { $_.GetAttribute('Language').ToLowerInvariant() } | Sort-Object -Unique)
+    if (($expectedLanguages | Sort-Object -Unique) -join ';' -cne ($actualLanguages -join ';')) { throw 'Packaged language resource declarations do not match the selected package mode.' }
     if ($PreviewBuild) {
       $packedNs = [System.Xml.XmlNamespaceManager]::new($packedManifest.NameTable)
       $packedNs.AddNamespace('appx','http://schemas.microsoft.com/appx/manifest/foundation/windows10')
@@ -103,10 +179,13 @@ try {
       $resourceLanguages = @($packedManifest.SelectNodes('/appx:Package/appx:Resources/appx:Resource',$packedNs) | ForEach-Object { $_.GetAttribute('Language').ToLowerInvariant() })
       $expectedLanguages = @('en-us','en-ca','fr-ca','fr-fr')
       $missingLanguages = @($expectedLanguages | Where-Object { $_ -notin $resourceLanguages })
-      if ($packedManifest.Package.Properties.DisplayName -cne 'SysHealth Pro 3.2 Experimental Preview' -or !$packedVisual -or $packedVisual.GetAttribute('DisplayName') -cne 'SysHealth Pro 3.2 Experimental Preview' -or $packedVisual.GetAttribute('Description') -cne 'Experimental development preview — not approved for Store submission' -or $missingLanguages.Count) {
+      $expectedDisplayName = if ($PrivateStorePreview) { 'SysHealth Pro Preview' } else { 'SysHealth Pro 3.2 Experimental Preview' }
+      $expectedDescription = if ($PrivateStorePreview) { 'Private beta preview for authorized testers' } else { 'Experimental development preview — not approved for Store submission' }
+      if ($packedManifest.Package.Properties.DisplayName -cne $expectedDisplayName -or !$packedVisual -or $packedVisual.GetAttribute('DisplayName') -cne $expectedDisplayName -or $packedVisual.GetAttribute('Description') -cne $expectedDescription -or $missingLanguages.Count) {
         throw 'Packaged preview branding or declared language resources are incomplete.'
       }
-      Write-Host 'Verified preview identity, not-for-Store labeling, and en-US/en-CA/fr-CA/fr-FR package resource declarations.'
+      if ($PrivateStorePreview) { Write-Host 'Verified private Store preview identity, private-beta labeling, and all four culture declarations.' }
+      else { Write-Host 'Verified experimental preview identity, not-for-Store labeling, and all four culture declarations.' }
     }
     $exeEntry = $archive.GetEntry('SysHealthPro.exe')
     if (!$exeEntry) { throw 'Packaged executable missing.' }
@@ -115,6 +194,17 @@ try {
       if (!$frEntry -or $frEntry.Length -lt 1024) { throw 'French satellite resources are missing from the packaged preview.' }
       Write-Host 'Verified French satellite resources in the generated preview MSIX.'
     }
+    foreach ($logo in @(@{Name='Assets/StoreLogo.png';Size=50},@{Name='Assets/Square150x150Logo.png';Size=150},@{Name='Assets/Square44x44Logo.png';Size=44})) {
+      $logoEntry = $archive.GetEntry($logo.Name)
+      if (!$logoEntry) { throw "Packaged branding asset missing: $($logo.Name)" }
+      $logoStream = $logoEntry.Open()
+      $logoImage = $null
+      try {
+        $logoImage = [System.Drawing.Image]::FromStream($logoStream)
+        if ($logoImage.Width -ne $logo.Size -or $logoImage.Height -ne $logo.Size) { throw "Packaged branding asset has unexpected dimensions: $($logo.Name)" }
+      } finally { if ($logoImage) { $logoImage.Dispose() }; $logoStream.Dispose() }
+    }
+    Write-Host 'Verified packaged Store logos: 50x50, 150x150, and 44x44 PNG.'
     $memory = New-Object System.IO.MemoryStream
     $stream = $exeEntry.Open()
     try { $stream.CopyTo($memory); $bytes = $memory.ToArray() } finally { $stream.Dispose(); $memory.Dispose() }

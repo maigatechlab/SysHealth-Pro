@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-  [Parameter(Mandatory=$true)][ValidateSet('IdleBaseline','Recording30m','Recording2h','Recording8h','Recording24h','MonitorAndRecording','NearCapacity','RepeatedSessions')][string]$Profile,
+  [Parameter(Mandatory=$true)][ValidateSet('IdleBaseline','Recording30m','Recording2h','Recording8h','Recording24h','MonitorAndRecording','NearCapacity','RepeatedSessions','SyntheticRuntimeTest')][string]$Profile,
   [Parameter(Mandatory=$true)][ValidateRange(1,1440)][int]$DurationMinutes,
   [Parameter(Mandatory=$true)][ValidateRange(1,2147483647)][int]$ProcessId,
   [Parameter(Mandatory=$true)][string]$CsvPath,
@@ -10,17 +10,20 @@ param(
   [string]$ReferenceTestId='',
   [string]$PackageIdentityName='',
   [string]$PackagePath,
-  [switch]$Append
+  [switch]$Append,
+  [switch]$TestMode,
+  [ValidateRange(5,600)][int]$TestDurationSeconds=10
 )
 
 $ErrorActionPreference = 'Stop'
 $Invariant = [Globalization.CultureInfo]::InvariantCulture
+. $PSScriptRoot\Measure-SysHealthAcceptance.Core.ps1
 $CoverageStates = @('Confirmed','Partial','Unknown','Unavailable','TimedOut','Error','Delayed')
 $CoverageProviders = @('cpu','memory','disk','gpu','ssd','power','events','ui','power-transitions')
 $RecorderStates = @('off','starting','recording','stopping','degraded','interrupted')
 $Columns = @(
-  'TestId','ReferenceTestId','Profile','TargetDurationMinutes','SampleIntervalSeconds','TimestampUtc','ElapsedSeconds','WallClockElapsedSeconds','SampleStatus',
-  'ProcessId','ProcessCpuSeconds','ProcessCpuDeltaSeconds','ProcessCpuPercentOfMachine','PrivateBytes','WorkingSetBytes','ProcessIoStatus',
+  'TestId','ReferenceTestId','Profile','TargetDurationMinutes','TargetDurationSeconds','SampleIntervalSeconds','TimestampUtc','ElapsedSeconds','WallClockElapsedSeconds','SampleStatus','SessionStatus',
+  'ProcessId','LogicalProcessorCount','ProcessCpuSeconds','ProcessCpuDeltaSeconds','ProcessCpuPercentOfOneLogicalProcessor','ProcessCpuPercentOfMachine','PrivateBytes','WorkingSetBytes','ProcessIoStatus',
   'ReadOperationCount','ReadOperationDelta','ReadTransferBytes','ReadTransferDeltaBytes','WriteOperationCount','WriteOperationDelta','WriteTransferBytes','WriteTransferDeltaBytes','OtherOperationCount','OtherTransferBytes',
   'RecorderLastObservedState','RecorderLastObservedRecordUtc','RecorderBytes','RecorderSegmentCount','RecorderFileCount','RecorderPathStatus','LastCheckpointUtcObserved','LastDurableSampleUtcObserved',
   'CoverageCpu','CoverageMemory','CoverageDisk','CoverageGpu','CoverageSsd','CoveragePower','CoverageEvents','CoverageUi','CoveragePowerTransitions',
@@ -28,16 +31,17 @@ $Columns = @(
   'PackageAuthenticodeStatus','PackageSignerThumbprint','PackageSha256'
 )
 
-if ($DurationMinutes -notin 30,120,480,1440 -and $Profile -in @('IdleBaseline','Recording30m','Recording2h','Recording8h','Recording24h','MonitorAndRecording')) {
+if ($Profile -eq 'SyntheticRuntimeTest' -and !$TestMode) { throw 'SyntheticRuntimeTest requires the explicit TestMode switch.' }
+if ($TestMode -and $Profile -ne 'SyntheticRuntimeTest') { throw 'TestMode is restricted to SyntheticRuntimeTest; physical acceptance profiles are not shortened.' }
+if (!$TestMode -and $DurationMinutes -notin 30,120,480,1440 -and $Profile -in @('IdleBaseline','Recording30m','Recording2h','Recording8h','Recording24h','MonitorAndRecording')) {
   throw 'Acceptance duration must be 30, 120, 480, or 1440 minutes for a duration profile.'
 }
-if ($Profile -eq 'Recording30m' -and $DurationMinutes -ne 30) { throw 'Recording30m requires DurationMinutes 30.' }
-if ($Profile -eq 'Recording2h' -and $DurationMinutes -ne 120) { throw 'Recording2h requires DurationMinutes 120.' }
-if ($Profile -eq 'Recording8h' -and $DurationMinutes -ne 480) { throw 'Recording8h requires DurationMinutes 480.' }
-if ($Profile -eq 'Recording24h' -and $DurationMinutes -ne 1440) { throw 'Recording24h requires DurationMinutes 1440.' }
-if ($Profile -eq 'IdleBaseline' -and $DurationMinutes -ne 30) { throw 'IdleBaseline uses a 30-minute same-device baseline.' }
-if ($Profile -eq 'MonitorAndRecording' -and $DurationMinutes -ne 120) { throw 'MonitorAndRecording uses a 2-hour profile.' }
-
+if (!$TestMode -and $Profile -eq 'Recording30m' -and $DurationMinutes -ne 30) { throw 'Recording30m requires DurationMinutes 30.' }
+if (!$TestMode -and $Profile -eq 'Recording2h' -and $DurationMinutes -ne 120) { throw 'Recording2h requires DurationMinutes 120.' }
+if (!$TestMode -and $Profile -eq 'Recording8h' -and $DurationMinutes -ne 480) { throw 'Recording8h requires DurationMinutes 480.' }
+if (!$TestMode -and $Profile -eq 'Recording24h' -and $DurationMinutes -ne 1440) { throw 'Recording24h requires DurationMinutes 1440.' }
+if (!$TestMode -and $Profile -eq 'IdleBaseline' -and $DurationMinutes -ne 30) { throw 'IdleBaseline uses a 30-minute same-device baseline.' }
+if (!$TestMode -and $Profile -eq 'MonitorAndRecording' -and $DurationMinutes -ne 120) { throw 'MonitorAndRecording uses a 2-hour profile.' }
 $fullRecorder = [IO.Path]::GetFullPath($RecorderPath)
 $fullCsv = [IO.Path]::GetFullPath($CsvPath)
 $recorderPrefix = $fullRecorder.TrimEnd([IO.Path]::DirectorySeparatorChar,[IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
@@ -235,64 +239,133 @@ function Get-ProcessSnapshot {
     PrivateBytes=[long]$process.PrivateMemorySize64
     WorkingSetBytes=[long]$process.WorkingSet64
     ProcessIoStatus=if ($io) { 'Available' } else { 'Unavailable' }
-    ReadOperationCount=if ($io) { [ulong]$io.ReadOperationCount } else { $null }
-    ReadTransferBytes=if ($io) { [ulong]$io.ReadTransferCount } else { $null }
-    WriteOperationCount=if ($io) { [ulong]$io.WriteOperationCount } else { $null }
-    WriteTransferBytes=if ($io) { [ulong]$io.WriteTransferCount } else { $null }
-    OtherOperationCount=if ($io) { [ulong]$io.OtherOperationCount } else { $null }
-    OtherTransferBytes=if ($io) { [ulong]$io.OtherTransferCount } else { $null }
+    ReadOperationCount=if ($io) { ConvertTo-NullableUInt64 $io.ReadOperationCount } else { $null }
+    ReadTransferBytes=if ($io) { ConvertTo-NullableUInt64 $io.ReadTransferCount } else { $null }
+    WriteOperationCount=if ($io) { ConvertTo-NullableUInt64 $io.WriteOperationCount } else { $null }
+    WriteTransferBytes=if ($io) { ConvertTo-NullableUInt64 $io.WriteTransferCount } else { $null }
+    OtherOperationCount=if ($io) { ConvertTo-NullableUInt64 $io.OtherOperationCount } else { $null }
+    OtherTransferBytes=if ($io) { ConvertTo-NullableUInt64 $io.OtherTransferCount } else { $null }
   }
 }
 
 function Convert-RowValue([object]$Value) { if ($null -eq $Value) { return '' }; return Convert-Invariant $Value }
-
-$packageEvidence = Get-PackageEvidence
-$process = Get-ProcessSnapshot
-$recorderEvidence = Get-RecorderEvidence
-$start = [Diagnostics.Stopwatch]::StartNew()
-$startedUtc = [DateTimeOffset]::UtcNow
-$previous = $process
-$previousElapsed = 0.0
-$deadlineSeconds = $DurationMinutes * 60.0
-$headerWritten = Test-Path -LiteralPath $fullCsv
-
-while ($true) {
-  $elapsed = $start.Elapsed.TotalSeconds
-  $rowStatus = 'Sampled'
-  if ($elapsed -ge $deadlineSeconds) { break }
-  $wait = [Math]::Min($SampleIntervalSeconds,[Math]::Max(1,[int][Math]::Ceiling($deadlineSeconds-$elapsed)))
-  Start-Sleep -Seconds $wait
-  $elapsed = $start.Elapsed.TotalSeconds
-  $wallElapsed = ([DateTimeOffset]::UtcNow-$startedUtc).TotalSeconds
-  try { $process = Get-ProcessSnapshot } catch { $process=$null; $rowStatus='TargetProcessExitedOrUnavailable' }
-  if ($process -and $previous -and $process.StartTimeUtcTicks -ne $previous.StartTimeUtcTicks) { $process=$null; $rowStatus='TargetProcessInstanceChanged' }
-  $recorderEvidence = Get-RecorderEvidence
-  $interval = $elapsed-$previousElapsed
-  $sameProcess = $process -and $previous -and $process.StartTimeUtcTicks -eq $previous.StartTimeUtcTicks
-  $cpuDelta = if ($sameProcess -and $process.CpuSeconds -ge $previous.CpuSeconds) { $process.CpuSeconds-$previous.CpuSeconds } else { $null }
-  $cpuPercent = if ($null -ne $cpuDelta -and $interval -gt 0) { 100.0*$cpuDelta/($interval*[Environment]::ProcessorCount) } else { $null }
-  $readOperationDelta = if ($sameProcess -and $null -ne $process.ReadOperationCount -and $null -ne $previous.ReadOperationCount -and $process.ReadOperationCount -ge $previous.ReadOperationCount) { $process.ReadOperationCount-$previous.ReadOperationCount } else { $null }
-  $readDelta = if ($sameProcess -and $null -ne $process.ReadTransferBytes -and $null -ne $previous.ReadTransferBytes -and $process.ReadTransferBytes -ge $previous.ReadTransferBytes) { $process.ReadTransferBytes-$previous.ReadTransferBytes } else { $null }
-  $writeOperationDelta = if ($sameProcess -and $null -ne $process.WriteOperationCount -and $null -ne $previous.WriteOperationCount -and $process.WriteOperationCount -ge $previous.WriteOperationCount) { $process.WriteOperationCount-$previous.WriteOperationCount } else { $null }
-  $writeDelta = if ($sameProcess -and $null -ne $process.WriteTransferBytes -and $null -ne $previous.WriteTransferBytes -and $process.WriteTransferBytes -ge $previous.WriteTransferBytes) { $process.WriteTransferBytes-$previous.WriteTransferBytes } else { $null }
-  $row = [ordered]@{
-    TestId=$TestId; ReferenceTestId=$ReferenceTestId; Profile=$Profile; TargetDurationMinutes=$DurationMinutes; SampleIntervalSeconds=$SampleIntervalSeconds
-    TimestampUtc=[DateTimeOffset]::UtcNow.ToString('o',$Invariant); ElapsedSeconds=Convert-Invariant $elapsed; WallClockElapsedSeconds=Convert-Invariant $wallElapsed; SampleStatus=$rowStatus
-    ProcessId=$ProcessId; ProcessCpuSeconds=if($process){Convert-RowValue $process.CpuSeconds}else{''}; ProcessCpuDeltaSeconds=Convert-RowValue $cpuDelta; ProcessCpuPercentOfMachine=Convert-RowValue $cpuPercent
-    PrivateBytes=if($process){Convert-RowValue $process.PrivateBytes}else{''}; WorkingSetBytes=if($process){Convert-RowValue $process.WorkingSetBytes}else{''}; ProcessIoStatus=if($process){$process.ProcessIoStatus}else{'Unavailable'}
-    ReadOperationCount=if($process){Convert-RowValue $process.ReadOperationCount}else{''}; ReadOperationDelta=Convert-RowValue $readOperationDelta; ReadTransferBytes=if($process){Convert-RowValue $process.ReadTransferBytes}else{''}; ReadTransferDeltaBytes=Convert-RowValue $readDelta
-    WriteOperationCount=if($process){Convert-RowValue $process.WriteOperationCount}else{''}; WriteOperationDelta=Convert-RowValue $writeOperationDelta; WriteTransferBytes=if($process){Convert-RowValue $process.WriteTransferBytes}else{''}; WriteTransferDeltaBytes=Convert-RowValue $writeDelta
-    OtherOperationCount=if($process){Convert-RowValue $process.OtherOperationCount}else{''}; OtherTransferBytes=if($process){Convert-RowValue $process.OtherTransferBytes}else{''}
-  }
-  foreach ($key in $recorderEvidence.Keys) { $row[$key]=$recorderEvidence[$key] }
-  foreach ($key in $packageEvidence.Keys) { $row[$key]=$packageEvidence[$key] }
-  $ordered = [pscustomobject]$row
-  if ($headerWritten) { $ordered | Export-Csv -LiteralPath $fullCsv -NoTypeInformation -Append -Encoding UTF8 }
-  else { $ordered | Export-Csv -LiteralPath $fullCsv -NoTypeInformation -Encoding UTF8; $headerWritten=$true }
-  if ($process) { $previous=$process }
-  $previousElapsed=$elapsed
-  if ($rowStatus -ne 'Sampled') { break }
-  if ($elapsed -ge $deadlineSeconds) { break }
+function New-RecordShell {
+  $record=[ordered]@{}
+  foreach ($column in $Columns) { $record[$column]='' }
+  return $record
+}
+function Write-MeasurementRecord([System.Collections.IDictionary]$Record) {
+  [pscustomobject]$Record | Export-Csv -LiteralPath $fullCsv -NoTypeInformation -Append -Encoding UTF8
 }
 
-Write-Output ("Acceptance measurement completed: profile={0}, elapsedSeconds={1}, samplesCsvCreated={2}" -f $Profile,$start.Elapsed.TotalSeconds,(Test-Path -LiteralPath $fullCsv))
+$headerWritten = Test-Path -LiteralPath $fullCsv
+if (!$headerWritten) {
+  $csvHeader = '"' + ($Columns -join '","') + '"'
+  [IO.File]::WriteAllText($fullCsv,$csvHeader + [Environment]::NewLine,[Text.UTF8Encoding]::new($true))
+  $headerWritten = $true
+}
+$start = [Diagnostics.Stopwatch]::StartNew()
+$startedUtc = [DateTimeOffset]::UtcNow
+$deadlineSeconds = if ($TestMode) { [double]$TestDurationSeconds } else { $DurationMinutes * 60.0 }
+$logicalProcessorCount = [Environment]::ProcessorCount
+$sessionStatus = 'Running'
+$failureMessage = ''
+try {
+  $packageEvidence = Get-PackageEvidence
+  $process = Get-ProcessSnapshot
+  $recorderEvidence = Get-RecorderEvidence
+  $baseline = New-RecordShell
+  $baseline.TestId=$TestId; $baseline.ReferenceTestId=$ReferenceTestId; $baseline.Profile=$Profile
+  $baseline.TargetDurationMinutes=Convert-Invariant $DurationMinutes
+  $baseline.TargetDurationSeconds=Convert-Invariant $deadlineSeconds
+  $baseline.SampleIntervalSeconds=Convert-Invariant $SampleIntervalSeconds
+  $baseline.TimestampUtc=$startedUtc.ToString('o',$Invariant); $baseline.ElapsedSeconds='0'; $baseline.WallClockElapsedSeconds='0'
+  $baseline.SampleStatus='Baseline'; $baseline.SessionStatus='Running'
+  $baseline.ProcessId=Convert-Invariant $ProcessId; $baseline.LogicalProcessorCount=Convert-Invariant $logicalProcessorCount
+  $baseline.ProcessCpuSeconds=Convert-RowValue $process.CpuSeconds; $baseline.ProcessIoStatus=$process.ProcessIoStatus
+  $baseline.PrivateBytes=Convert-RowValue $process.PrivateBytes; $baseline.WorkingSetBytes=Convert-RowValue $process.WorkingSetBytes
+  $baseline.ReadOperationCount=Convert-RowValue $process.ReadOperationCount; $baseline.ReadTransferBytes=Convert-RowValue $process.ReadTransferBytes
+  $baseline.WriteOperationCount=Convert-RowValue $process.WriteOperationCount; $baseline.WriteTransferBytes=Convert-RowValue $process.WriteTransferBytes
+  $baseline.OtherOperationCount=Convert-RowValue $process.OtherOperationCount; $baseline.OtherTransferBytes=Convert-RowValue $process.OtherTransferBytes
+  foreach ($key in $recorderEvidence.Keys) { $baseline[$key]=$recorderEvidence[$key] }
+  foreach ($key in $packageEvidence.Keys) { $baseline[$key]=$packageEvidence[$key] }
+  Write-MeasurementRecord $baseline
+
+  $previous = $process
+  $previousElapsed = 0.0
+  while ($true) {
+    $elapsed = $start.Elapsed.TotalSeconds
+    if ($elapsed -ge $deadlineSeconds) { $sessionStatus='Completed'; break }
+    $wait = [Math]::Min($SampleIntervalSeconds,[Math]::Max(1,[int][Math]::Ceiling($deadlineSeconds-$elapsed)))
+    Start-Sleep -Seconds $wait
+    $elapsed = $start.Elapsed.TotalSeconds
+    $wallElapsed = ([DateTimeOffset]::UtcNow-$startedUtc).TotalSeconds
+    $rowStatus = 'Sampled'
+    try { $process = Get-ProcessSnapshot } catch { $process=$null; $rowStatus='TargetProcessExitedOrUnavailable' }
+    if ($process -and $previous -and $process.StartTimeUtcTicks -ne $previous.StartTimeUtcTicks) { $process=$null; $rowStatus='TargetProcessInstanceChanged' }
+    $recorderEvidence = Get-RecorderEvidence
+    $interval = $elapsed-$previousElapsed
+    $sameProcess = $process -and $previous -and $process.StartTimeUtcTicks -eq $previous.StartTimeUtcTicks
+    $cpuDelta = if ($sameProcess -and $process.CpuSeconds -ge $previous.CpuSeconds) { $process.CpuSeconds-$previous.CpuSeconds } else { $null }
+    $cpuPercentOne = if ($null -ne $cpuDelta -and $interval -gt 0) { 100.0*$cpuDelta/$interval } else { $null }
+    $cpuPercentMachine = if ($null -ne $cpuPercentOne -and $logicalProcessorCount -gt 0) { $cpuPercentOne/$logicalProcessorCount } else { $null }
+    $readOperationDelta = if ($sameProcess -and $null -ne $process.ReadOperationCount -and $null -ne $previous.ReadOperationCount -and $process.ReadOperationCount -ge $previous.ReadOperationCount) { $process.ReadOperationCount-$previous.ReadOperationCount } else { $null }
+    $readDelta = if ($sameProcess -and $null -ne $process.ReadTransferBytes -and $null -ne $previous.ReadTransferBytes -and $process.ReadTransferBytes -ge $previous.ReadTransferBytes) { $process.ReadTransferBytes-$previous.ReadTransferBytes } else { $null }
+    $writeOperationDelta = if ($sameProcess -and $null -ne $process.WriteOperationCount -and $null -ne $previous.WriteOperationCount -and $process.WriteOperationCount -ge $previous.WriteOperationCount) { $process.WriteOperationCount-$previous.WriteOperationCount } else { $null }
+    $writeDelta = if ($sameProcess -and $null -ne $process.WriteTransferBytes -and $null -ne $previous.WriteTransferBytes -and $process.WriteTransferBytes -ge $previous.WriteTransferBytes) { $process.WriteTransferBytes-$previous.WriteTransferBytes } else { $null }
+    $row = New-RecordShell
+    $row.TestId=$TestId; $row.ReferenceTestId=$ReferenceTestId; $row.Profile=$Profile
+    $row.TargetDurationMinutes=Convert-Invariant $DurationMinutes; $row.TargetDurationSeconds=Convert-Invariant $deadlineSeconds
+    $row.SampleIntervalSeconds=Convert-Invariant $SampleIntervalSeconds
+    $row.TimestampUtc=[DateTimeOffset]::UtcNow.ToString('o',$Invariant); $row.ElapsedSeconds=Convert-Invariant $elapsed; $row.WallClockElapsedSeconds=Convert-Invariant $wallElapsed
+    $row.SampleStatus=$rowStatus; $row.SessionStatus='Running'; $row.ProcessId=Convert-Invariant $ProcessId
+    $row.LogicalProcessorCount=Convert-Invariant $logicalProcessorCount
+    $row.ProcessCpuSeconds=if($process){Convert-RowValue $process.CpuSeconds}else{''}
+    $row.ProcessCpuDeltaSeconds=Convert-RowValue $cpuDelta
+    $row.ProcessCpuPercentOfOneLogicalProcessor=Convert-RowValue $cpuPercentOne
+    $row.ProcessCpuPercentOfMachine=Convert-RowValue $cpuPercentMachine
+    $row.PrivateBytes=if($process){Convert-RowValue $process.PrivateBytes}else{''}
+    $row.WorkingSetBytes=if($process){Convert-RowValue $process.WorkingSetBytes}else{''}
+    $row.ProcessIoStatus=if($process){$process.ProcessIoStatus}else{'Unavailable'}
+    $row.ReadOperationCount=if($process){Convert-RowValue $process.ReadOperationCount}else{''}
+    $row.ReadOperationDelta=Convert-RowValue $readOperationDelta
+    $row.ReadTransferBytes=if($process){Convert-RowValue $process.ReadTransferBytes}else{''}
+    $row.ReadTransferDeltaBytes=Convert-RowValue $readDelta
+    $row.WriteOperationCount=if($process){Convert-RowValue $process.WriteOperationCount}else{''}
+    $row.WriteOperationDelta=Convert-RowValue $writeOperationDelta
+    $row.WriteTransferBytes=if($process){Convert-RowValue $process.WriteTransferBytes}else{''}
+    $row.WriteTransferDeltaBytes=Convert-RowValue $writeDelta
+    $row.OtherOperationCount=if($process){Convert-RowValue $process.OtherOperationCount}else{''}
+    $row.OtherTransferBytes=if($process){Convert-RowValue $process.OtherTransferBytes}else{''}
+    foreach ($key in $recorderEvidence.Keys) { $row[$key]=$recorderEvidence[$key] }
+    foreach ($key in $packageEvidence.Keys) { $row[$key]=$packageEvidence[$key] }
+    Write-MeasurementRecord $row
+    if ($rowStatus -ne 'Sampled') { $sessionStatus='Interrupted'; break }
+    if ($process) { $previous=$process }
+    $previousElapsed=$elapsed
+    if ($elapsed -ge $deadlineSeconds) { $sessionStatus='Completed'; break }
+  }
+} catch {
+  $exception = $_.Exception
+  if ($exception -is [System.Management.Automation.PipelineStoppedException] -or $exception -is [System.OperationCanceledException]) {
+    $sessionStatus='Interrupted'
+  } else {
+    $sessionStatus='Failed'
+    $failureMessage=$exception.Message
+  }
+} finally {
+  $summary=New-RecordShell
+  $summary.TestId=$TestId; $summary.ReferenceTestId=$ReferenceTestId; $summary.Profile=$Profile
+  $summary.TargetDurationMinutes=Convert-Invariant $DurationMinutes
+  $summary.TargetDurationSeconds=Convert-Invariant $deadlineSeconds
+  $summary.SampleIntervalSeconds=Convert-Invariant $SampleIntervalSeconds
+  $summary.TimestampUtc=[DateTimeOffset]::UtcNow.ToString('o',$Invariant)
+  $summary.ElapsedSeconds=Convert-Invariant $start.Elapsed.TotalSeconds
+  $summary.WallClockElapsedSeconds=Convert-Invariant ([DateTimeOffset]::UtcNow-$startedUtc).TotalSeconds
+  $summary.SampleStatus='SessionSummary'; $summary.SessionStatus=$sessionStatus
+  $summary.ProcessId=Convert-Invariant $ProcessId
+  $summary.LogicalProcessorCount=Convert-Invariant $logicalProcessorCount
+  Write-MeasurementRecord $summary
+}
+if ($sessionStatus -eq 'Failed') { throw ("Acceptance measurement failed: {0}" -f $failureMessage) }
+Write-Output ("Acceptance measurement {0}: profile={1}, elapsedSeconds={2}, samplesCsvCreated={3}" -f $sessionStatus,$Profile,$start.Elapsed.TotalSeconds,(Test-Path -LiteralPath $fullCsv))

@@ -6,6 +6,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'packaging/**'
+      - 'development/v3.2/tools/**'
       - '.github/workflows/v32-preview.yml'
   pull_request:
     branches: [develop/v3.2-freezeguard-i18n]
@@ -13,6 +14,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'packaging/**'
+      - 'development/v3.2/tools/**'
       - '.github/workflows/v32-preview.yml'
   workflow_dispatch:
 
@@ -33,6 +35,11 @@ jobs:
         run: |
           msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true /p:PreviewBuild=true /p:BaseIntermediateOutputPath=obj/ /p:IntermediateOutputPath=obj/Community/Release/net48/ /p:MSBuildProjectExtensionsPath=obj/Community/ /p:OutputPath=bin/Community/Release/net48/
           if ($LASTEXITCODE -ne 0) { throw "Community preview build failed: $LASTEXITCODE" }
+      - name: Build official private-preview Community configuration without packaging
+        shell: pwsh
+        run: |
+          msbuild src/SysHealthPro.csproj /restore /p:Configuration=Release /p:PlatformTarget=x64 /p:StoreBuild=true /p:PreviewBuild=true /p:PrivateStorePreview=true /p:BaseIntermediateOutputPath=obj/PrivateStorePreview/ /p:IntermediateOutputPath=obj/PrivateStorePreview/Release/net48/ /p:MSBuildProjectExtensionsPath=obj/PrivateStorePreview/ /p:OutputPath=bin/PrivateStorePreview/Release/net48/
+          if ($LASTEXITCODE -ne 0) { throw "Private preview Community build failed: $LASTEXITCODE" }
       - name: Build Professional preview
         shell: pwsh
         run: |
@@ -41,10 +48,40 @@ jobs:
       - name: Verify French satellite assemblies
         shell: pwsh
         run: |
-          foreach ($edition in @('Community','Professional')) {
+          foreach ($edition in @('Community','Professional','PrivateStorePreview')) {
             $resource = "src/bin/$edition/Release/net48/fr/SysHealthPro.resources.dll"
             if (!(Test-Path -LiteralPath $resource -PathType Leaf)) { throw "French resource assembly missing: $resource" }
           }
+      - name: Validate packaging mode guards without creating a package
+        shell: powershell
+        run: ./packaging/Test-New-Msix.ps1
+      - name: Run synthetic acceptance toolkit runtime tests with PowerShell 5.1
+        shell: powershell
+        run: ./development/v3.2/tools/Test-Measure-SysHealthAcceptance.ps1
+      - name: Verify private preview version metadata
+        shell: pwsh
+        run: |
+          $exe = 'src/bin/PrivateStorePreview/Release/net48/SysHealthPro.exe'
+          $info = [Diagnostics.FileVersionInfo]::GetVersionInfo($exe)
+          if ($info.FileVersion -cne '3.2.6.0' -or $info.ProductVersion -notlike '*3.2.0-preview.6*') { throw 'Private preview executable version metadata mismatch.' }
+      - name: Smoke-test private preview isolation and Community boundary
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'src/bin/PrivateStorePreview/Release/net48/SysHealthPro.exe').Path
+          $fixtureDirectory = (Resolve-Path 'tests/fixtures/phase1b').Path
+          $dir = Join-Path $env:RUNNER_TEMP ('private-preview-smoke-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          try {
+            foreach ($mode in @('preview-data-isolation','edition-boundary')) {
+              $testDir = Join-Path $dir $mode
+              New-Item -ItemType Directory -Path $testDir | Out-Null
+              $log = Join-Path $dir ($mode + '.txt')
+              $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test',$mode,('"' + $testDir + '"'),('"' + $log + '"'),('"' + $fixtureDirectory + '"')) -PassThru -Wait
+              $lines = @(Get-Content $log)
+              $lines | Write-Output
+              if ($p.ExitCode -ne 0 -or !($lines -match '^PASS:')) { throw "Private preview smoke test failed: $mode" }
+            }
+          } finally { Remove-Item -LiteralPath $dir -Recurse -Force }
       - name: Run Community and Professional regression suites
         shell: pwsh
         run: |

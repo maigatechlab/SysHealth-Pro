@@ -1,106 +1,102 @@
-# Separate Microsoft Store Private Preview
+# SysHealth Pro Preview: private Microsoft Store packaging
 
-## Goal and current status
+## Verified Partner Center mapping
 
-The requested outcome is a Community test application that Windows installs with Microsoft Store signing while the certified SysHealth Pro 3.1.2 installation remains a separate product. A Store-signed private preview requires a distinct product/app identity and a Partner Center submission that passes the Store's validation and certification path. The Store signs packages for Store distribution; this preparation does not submit or install any package.
+The owner verified these product identity values against a Partner Center screenshot.
 
-Microsoft's [MSIX visibility guidance](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/visibility-options) describes a private audience as listing/acquisition restricted to selected people, commonly for beta tests. The audience is chosen during submission; Microsoft notes that a product submitted with a public audience cannot later be switched to private. Private audience members sign in with the personal Microsoft account associated with the address in the known-user group. A private link is required. Private audience access does not prevent invited testers from sharing screenshots or information outside the group, so use only approved testers and do not treat the Store audience as a confidentiality control. The release owner must review current Partner Center behavior before submission.
-
-Microsoft's [MSIX Store readiness checklist](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist) requires package identity values to match the Product identity page. It states that Microsoft Store distribution does not require the publisher's own code-signing certificate because the Store signs the package. The checklist also calls out a privacy policy URL for WPF/Desktop Bridge apps even where personal information is not collected, plus listing assets and age-rating requirements. App identity reservation and values must be obtained in Partner Center; none are invented here.
-
-## Identity mapping for the separate product
-
-The tentative listing title is **SysHealth Pro Preview**. This display title is not a package identity. The exact values below must be copied from Partner Center after the separate product/name reservation exists.
-
-| Manifest or Store field | Source / required action | Current value |
+| Field | Value | Status |
 |---|---|---|
-| Listing display name | Reserve a separate name for a new Partner Center product; verify localized names and listing visibility | `SysHealth Pro Preview` is tentative only |
-| `Package/Identity/@Name` | Partner Center Product identity page for the new product | **TBD — do not guess** |
-| `Package/Identity/@Publisher` | Partner Center assigned publisher identity for this product | **TBD — do not copy from the certified product without verification** |
-| `Package/Properties/PublisherDisplayName` | Exact Partner Center publisher display name | **TBD** |
-| Four-part package version | Owner-selected, valid update version for this separate package; check Store package version rules and prior private submissions | **TBD — not `3.1.2.0`** |
-| `Package/Identity/@ProcessorArchitecture` | Confirm supported Store target; current candidate is x64 | `x64` candidate |
-| Application ID | Keep stable within this product after confirming the final manifest | Current template uses `App`; review before first submission |
-| Store product ID / URL | Created by Partner Center after product reservation | **TBD** |
-| Package family name | Derived by Windows from the reserved identity and publisher; verify after Store acquisition | **TBD** |
-| Audience / known-user group | Create a private audience and add approved tester accounts in Partner Center; do not store email addresses in this repository | **TBD — owner controlled** |
-| Store signing evidence | Download the package returned by the private Store flow after certification; preserve package hash and Store signature evidence | **Not available until a future approved submission** |
+| Product name | SysHealth Pro Preview | Verified |
+| Package Identity Name | MaigaTechLab.SysHealthProPreview | Verified |
+| Publisher | CN=D373EB93-8F4C-4B1A-9507-24B8241828F7 | Verified |
+| Publisher Display Name | Maiga Tech Lab | Verified |
+| Package Family Name | MaigaTechLab.SysHealthProPreview_391jwzggqn0tm | Verified |
+| Store ID | 9NZLFVNSQ192 | Verified |
+| Store URL | https://apps.microsoft.com/detail/9NZLFVNSQ192 | Verified |
+| Proposed package version | 3.2.6.0 | Packaging choice; not a Partner Center assignment |
+| Architecture | x64 | Proposed packaging choice |
+| Edition | Community only | Requested configuration |
+| Intended audience | Free, private beta | Private audience and tester group not yet verified |
+| Application ID | SysHealthPro | Stable ID retained in the manifest |
 
-The existing experimental build uses `MaigaTechLab.SysHealthPro.Preview`, publisher `CN=D373EB93-8F4C-4B1A-9507-24B8241828F7`, and package version `3.2.5.0`. These hardcoded values identify the unsigned engineering artifact and do **not** establish a reserved Partner Center identity or a Store-approved package. The package name says experimental/unsigned/not for Store. A future private Store build must validate against Partner Center values, not assume these experimental values are reserved.
+A computed publisher hash resolves the identity and publisher to the supplied package family name. The manifest display name is SysHealth Pro Preview. The private-beta description is “Private beta preview for authorized testers”; it does not reuse the experimental NOT-FOR-STORE description.
 
-## Data isolation design
+The candidate has not been generated, submitted, certified, Store-signed, or installed. The private audience configuration remains unverified. No Microsoft Store or Partner Center submission was made.
 
-The current preview compile path sets `PREVIEW_BUILD`; `Advanced.DataRoot` then uses:
+## Three separate package configurations
 
-```text
+| Mode | Identity | Version | Purpose |
+|---|---|---|---|
+| Certified production Community | MaigaTechLab.SysHealthPro | Production version maintained by the certified package workflow | Existing production identity |
+| Unsigned experimental development preview | MaigaTechLab.SysHealthPro.Preview | 3.2.5.0 | Engineering preview with explicit experimental and not-for-Store labeling |
+| Official private Store preview | MaigaTechLab.SysHealthProPreview | Proposed 3.2.6.0 | Separate Community-only private beta candidate |
+
+The private packaging mode is opt-in and guarded by the exact approved identity, publisher, publisher display name, package family and version. It requires StoreBuild=true and PreviewBuild=true. The project build fails if either property is absent. Existing certified production and experimental preview identity guards remain in place.
+
+## Community execution and data isolation
+
+The preview compile path selects this root:
+
 %LOCALAPPDATA%\MaigaTechLab\SysHealthPro\Preview-3.2\Community
-```
 
-The existing production default remains:
+The production root remains:
 
-```text
 %LOCALAPPDATA%\MaigaTechLab\SysHealthPro
-```
 
-Community preferences, history and `FreezeGuard` are beneath the selected root. The preview source path is selected by the preview build constant and edition, not by replacing the production defaults. Before packaging a Store private preview, require both `StoreBuild=true` and `PreviewBuild=true`; inspect the built assembly's compile-time preview boundary and manifest; and test that preview preferences/history and recorder files are confined to the preview root. Preserve production file hashes and directory inventory before and after any approved test. Do not migrate, merge, overwrite or delete production data. A unique Store package family adds package identity separation, but does not replace verification of this application-level data path.
+No migration, overwrite or deletion of production preferences or history is performed. The Community package retains standard-user asInvoker execution with uiAccess=false, excludes Professional resources and Ollama integration, includes French resources and the four declared cultures en-US, en-CA, fr-CA and fr-FR. FreezeGuard functionality remains present, recording remains disabled by default, and explicit consent is required before recording.
 
-## Fail-closed workflow design (not implemented)
+The private manifest retains the stable application ID SysHealthPro, x64 architecture, Windows.Desktop minimum version 10.0.19041.0, and the existing runFullTrust capability used by this WPF full-trust package.
 
-Use a separate workflow and packaging entry point after Partner Center fields are known. Do not change production defaults in `packaging/New-Msix.ps1` or the existing certified workflow.
+## Application and package version metadata
 
-1. Trigger only by manual dispatch on `develop/v3.2-freezeguard-i18n`; pin the workflow to that ref and require an environment approval before packaging. No pull-request, tag, schedule or general `develop` trigger.
-2. Read the four identity/version values from protected environment configuration populated from the new Partner Center product. Do not put tester email addresses, account tokens or private group membership in the repository or artifact.
-3. Fail closed if any identity field is empty, matches the production `MaigaTechLab.SysHealthPro` identity, equals the certified `3.1.2.0` version, or differs from the approved Partner Center mapping. Require Community, `StoreBuild=true`, `PreviewBuild=true`, x64, standard-user `asInvoker`/`uiAccess=false`, no Professional resources/Ollama code, all four language resources, and the preview data root.
-4. Build and inspect only. Name the artifact with the exact reserved private-preview identity/version and `PRIVATE-STORE-PREVIEW-NOT-SUBMITTED`. Never call a Partner Center submission or release API, publish an artifact as a release, or overwrite the production package artifact.
-5. Require review of manifest values, French satellite, app-data path, package contents and SHA-256 before the release owner handles any upload. A CI artifact before certification is **not** Store-signed and must not be installed under this route.
-6. After a separately authorized private submission passes certification, obtain the signed package through Partner Center/Store acquisition. Verify package identity, version, architecture, signature/trust and Community privileges before test installation on an isolated device.
+The application and diagnostic/report version remains 3.2.0-preview.6. The private preview build sets the executable file/assembly version and proposed MSIX version to 3.2.6.0. This is an intentional distinction: the application metadata identifies the preview source line, while the four-part MSIX version identifies the package update sequence. The packaging checks reject output whose metadata does not match both values.
 
-The existing preview workflow currently creates an experimental unsigned package. It is not a private Store workflow and does not satisfy step 6. No new workflow was added because the required Partner Center mapping is unavailable and the owner explicitly prohibited package submission.
+## Guarded workflow and current blocker
 
-## Future read-only verification commands
+The separate workflow is .github/workflows/private-store-preview.yml. It is restricted to a push on develop/v3.2-freezeguard-i18n that changes only development/v3.2/private-store-preview/REQUEST.yml. It has read-only repository permissions and does not expose a manual dispatch route.
 
-Run these only after the owner obtains an approved Store-signed package. Replace placeholders with Partner Center values. These commands inspect; they do not install the package or modify trust settings.
+Before the protected package job can start, a read-only preflight checks that the private-store-preview environment exists, has at least one configured required reviewer with self-review prevented, requires the owner attestation variable PRIVATE_STORE_PREVIEW_ENVIRONMENT_APPROVAL_VERIFIED=true (after the owner confirms administrator bypass is disabled), and the request file contains the fixed identity and package settings. The package job itself references that environment, so GitHub must release the job after its configured environment approval. The workflow never creates an environment or assumes protection exists. It builds, tests, inspects and uploads an artifact only; it has no submission, signing, installation or release step.
 
-```powershell
-$packagePath = 'C:\ApprovedTestArtifacts\SysHealthPro-Preview.msix'
-$identityName = '<Partner-Center Identity Name>'
-$expectedPublisher = '<Partner-Center Publisher>'
-$expectedVersion = '<approved four-part version>'
+At the latest read-only GitHub check, the repository had only the github-pages environment. The required private-store-preview environment and its reviewer protection were absent. The request file is not present, so this workflow has not been triggered. This is a release blocker: no official private Store candidate will be generated until the owner creates the environment, configures an appropriate required reviewer, and verifies the protection. The workflow preflight will fail closed if the environment is missing, has no required reviewer, permits self-review, or lacks the owner attestation. The environment API does not expose the administrator-bypass UI setting; the attestation makes the owner verify it instead of assuming it is disabled.
 
-Get-FileHash -LiteralPath $packagePath -Algorithm SHA256
-Get-AuthenticodeSignature -LiteralPath $packagePath |
-  Select-Object Status, StatusMessage, SignatureType,
-    @{Name='SignerThumbprint';Expression={$_.SignerCertificate.Thumbprint}}
+When the owner is ready to request the package, the marker file must contain these exact fields (and no tester accounts or secrets):
 
-# Use Windows SDK SignTool for MSIX package-signature verification.
-& 'C:\Program Files (x86)\Windows Kits\10\bin\<sdk-version>\x64\signtool.exe' verify /pa /v $packagePath
-if ($LASTEXITCODE -ne 0) { throw 'MSIX signature verification failed.' }
+request: private-store-preview
+package_identity: MaigaTechLab.SysHealthProPreview
+publisher: CN=D373EB93-8F4C-4B1A-9507-24B8241828F7
+version: 3.2.6.0
+architecture: x64
+edition: Community
+not_submitted: true
 
-$app = Get-AppxPackage -Name $identityName
-$app | Select-Object Name, Publisher, Version, Architecture, PackageFamilyName, SignatureKind, Status
-if ($app.Name -ne $identityName -or $app.Publisher -ne $expectedPublisher -or
-    [string]$app.Version -ne $expectedVersion -or $app.SignatureKind -ne 'Store' -or
-    [string]$app.Status -ne 'Ok') { throw 'Installed package identity or Store trust evidence differs from the approved mapping.' }
+The existing experimental preview workflow remains separate and continues to produce its clearly labeled unsigned experimental artifact when its existing triggers run. That artifact is not the official private Store preview.
 
-$manifest = Get-AppxPackageManifest -Package $app
-$manifest.Package.Identity
-$manifest.Package.Resources.Resource | Select-Object Language
-```
+The environment API read check uses the repository Actions read permission documented by GitHub: https://docs.github.com/en/rest/deployments/environments
 
-For pre-install manifest review, inspect the MSIX read-only as a ZIP and parse `AppxManifest.xml`; do not extract it into the production application or install it. Compare the package family name with the production app and verify that the preview root is `Preview-3.2\Community`. Capture pre-test and post-test SHA-256 inventories for production preference/history files. Do not use `Add-AppxPackage`, create certificates, or change Defender, Smart App Control, SmartScreen, or Windows trust settings as part of this preparation.
+## Candidate inspection and publication status
 
-## Release owner actions required
+When the owner has verified the environment and submits the explicit request, the protected workflow builds Community with StoreBuild=true, PreviewBuild=true and PrivateStorePreview=true. It runs the Community parser and integration suite, the packaging guard tests, and the PowerShell 5.1 synthetic toolkit tests.
 
-1. In Partner Center, reserve the tentative display name and create a separate product. Set the audience to private before its first submission; Microsoft documents that a product first submitted to a public audience cannot later be switched to private.
-2. Copy the assigned identity name, publisher, publisher display name, product ID/URL and approved version mapping into the separately protected workflow configuration after reviewing the exact manifest mapping.
-3. Create the private tester group from approved accounts and provide testers the private listing link using the approved channel.
-4. Review the product listing, privacy policy URL, age rating and real package screenshots; approve the package submission and complete Microsoft's certification process. This is the step that allows a Store-signed test package to be returned; no submission occurred in this phase.
-5. Download the Store-signed Community package and verify it with the commands above before installing on a disposable or approved test device.
-6. Run standard-user, isolation, English/French, performance, accessibility, DPI and safe removal checks. Preserve package hash, device and test evidence in the acceptance record.
+The packaging script checks the generated MSIX identity, publisher, publisher display, package version, x64 architecture, expected package family, stable application ID, four language declarations, French satellite assembly, standard-user executable manifest, minimum Windows version, capability set, private-beta labels and branded logo dimensions. It also checks the executable’s file/product version metadata and rejects Professional resources. It writes a SHA-256 checksum and uploads an artifact named:
+
+SysHealthPro-3.2.6.0-Community-x64-PRIVATE-STORE-CANDIDATE-UNSIGNED-NOT-SUBMITTED
+
+This name explicitly states that the artifact is unsigned and not submitted. A generated CI artifact would not be Microsoft Store-signed or certified.
+
+Windows App Certification Kit was not available locally. It is not invoked by the workflow because its package tests can install the unsigned package; installation is prohibited for this candidate. No SDK or additional tool was installed to obtain WACK.
+
+## Remaining owner and Store steps
+
+1. Create the private-store-preview GitHub environment and configure an appropriate required reviewer. Verify the environment protection in repository settings and through the read-only preflight.
+2. Confirm the private audience and approved tester group in Partner Center. The audience configuration has not been verified.
+3. Add the explicit request file only after the environment protection is confirmed. The workflow approval must complete before any candidate build or generation.
+4. Review the uploaded unsigned artifact, package manifest, Community boundary, language resources, data isolation checks and checksum.
+5. Separately approve any Partner Center submission. This preparation does not authorize or perform submission.
+6. Complete Store certification and obtain the Store-signed package through Partner Center before considering installation. Verify identity, signature, package family, language support and standard-user execution on an approved test device.
+7. Complete the outstanding physical performance, device-provider, French human review, accessibility, DPI, package installation/removal and owner release-acceptance gates.
 
 ## References
 
-- [Choose visibility options for MSIX apps](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/visibility-options)
-- [Microsoft Store readiness checklist for MSIX apps](https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist)
-- [Microsoft Store signing FAQ](https://learn.microsoft.com/en-us/windows/apps/publish/faq/get-started-with-the-microsoft-store)
-- [MSIX troubleshooting and package-family data paths](https://learn.microsoft.com/en-us/windows/msix/msix-troubleshooting-guide)
+- Microsoft Store visibility options: https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/visibility-options
+- Microsoft Store readiness checklist: https://learn.microsoft.com/en-us/windows/apps/publish/store-readiness-checklist
+- GitHub REST API for deployment environments: https://docs.github.com/en/rest/deployments/environments

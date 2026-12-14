@@ -76,9 +76,10 @@ The template profiles are `IdleBaseline` (30 minutes), `Recording30m`, `Recordin
 
 ## Private Store preview preparation
 
-`STORE-PRIVATE-PREVIEW.md` documents the separate private Store product, identity fields that must come from Partner Center, data isolation checks and a fail-closed workflow design. The current experimental identity is a development artifact value, not evidence of a Partner Center reservation or authority to submit. A separate identity and a Partner Center private audience are required before a signed private test app can be obtained. No package was submitted.
+The owner has supplied a Partner Center screenshot confirming the separate SysHealth Pro Preview identity. The package version 3.2.6.0 and x64 architecture are proposed packaging choices; the private audience and tester group remain unverified. The three packaging configurations, isolated data root, exact manifest identity and guarded workflow are documented in STORE-PRIVATE-PREVIEW.md and PHASE4B-VALIDATION.md.
 
-## Acceptance documents and exact owner steps
+The private-store-preview GitHub environment is not configured, so its required-reviewer protection cannot be verified. The guarded workflow remains dormant because no request marker exists. No official private candidate has been generated, submitted, certified, Store-signed or installed.
+ ## Acceptance documents and exact owner steps
 
 - `ACCEPTANCE-TEST-MATRIX.md` records automated evidence and provides physical profile rows with same-device baselines and explicit outcomes.
 - `PHYSICAL-TEST-PROCEDURE.md` describes safe device sessions and measurement checkpoints.
@@ -86,7 +87,7 @@ The template profiles are `IdleBaseline` (30 minutes), `Recording30m`, `Recordin
 - `ACCESSIBILITY-CHECKLIST.md` is the step-by-step interactive procedure. No screen-reader or real-DPI pass is claimed.
 - `STORE-PRIVATE-PREVIEW.md` has the Partner Center identity mapping and future private-preview packaging guard.
 
-The release owner must first reserve a distinct app name and create a separate product in Partner Center; copy its assigned package identity, publisher and publisher display name; decide a private audience and approved tester group; review and approve the proposed candidate performance thresholds; obtain an approved signed package through the Store's certification path; execute the device, language and accessibility matrices; and attach results before making a release decision. Creating the private product and submitting a package are future owner actions and were not performed here.
+The release owner must verify the private audience and tester group in Partner Center; create and protect the private-store-preview GitHub environment with an owner-approved required reviewer, self-review prevented and administrator bypass disabled, then set the documented owner attestation variable; request and review the guarded unsigned candidate; separately authorize any Store submission; obtain a certified Store-signed package; and complete the device, language, accessibility and performance acceptance matrices before release disposition.
 
 ## Changed file inventory
 
@@ -107,7 +108,7 @@ The release owner must first reserve a distinct app name and create a separate p
 
 ## Privacy and security impact
 
-This preparation adds one read-only measurement script and review documents/CSV. The only script write is the caller-selected CSV output. It rejects output under the application data roots, the recorder directory and names matching the application preference/history files; it also rejects reparse points in the output path. It does not access event logs, network services, security settings, certificates or the installed Store application. No certificate was created or installed, no package was installed, no physical performance run was made and no production data path was changed. No new screenshot was captured; the previous artifact screenshots are synthetic WPF renders only.
+This preparation adds a read-only measurement helper, isolated synthetic tests, packaging validation and a guarded artifact workflow. Toolkit CSV output is explicitly caller-selected and rejected under application data roots, the recorder directory and preference/history filenames; reparse points are rejected. The test scripts write only temporary synthetic files and remove them. The private workflow cannot run until environment approval and only uploads a clearly labeled unsigned candidate artifact. No diagnostic event logs, credentials or production preferences/history were collected or changed. No certificate was created or installed, no MSIX was generated or installed, and no physical performance run was made.
 
 ## Outcome
 
