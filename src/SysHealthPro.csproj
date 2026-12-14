@@ -17,7 +17,7 @@
     <Version Condition="'$(StoreBuild)' != 'true'">3.2.0-preview.6</Version>
     <Version Condition="'$(PreviewBuild)' == 'true'">3.2.5.0</Version>
     <Version Condition="'$(PrivateStorePreview)' == 'true'">3.2.6.0</Version>
-    <AssemblyInformationalVersion Condition="'$(PreviewBuild)' == 'true'">3.2.0-preview.6</AssemblyInformationalVersion>
+    <InformationalVersion Condition="'$(PreviewBuild)' == 'true'">3.2.0-preview.6</InformationalVersion>
     <DefineConstants Condition="'$(PreviewBuild)' == 'true'">$(DefineConstants);PREVIEW_BUILD</DefineConstants>
     <DefineConstants Condition="'$(PrivateStorePreview)' == 'true'">$(DefineConstants);PRIVATE_STORE_PREVIEW</DefineConstants>
     <SatelliteResourceLanguages>fr</SatelliteResourceLanguages>

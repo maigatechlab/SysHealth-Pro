@@ -88,7 +88,77 @@ jobs:
           $attributes = @($assembly.GetCustomAttributesData() | Where-Object { $_.AttributeType.FullName -eq 'System.Reflection.AssemblyInformationalVersionAttribute' })
           $informationalVersion = if ($attributes.Count -eq 1) { [string]$attributes[0].ConstructorArguments[0].Value } else { '' }
           Write-Output ("FileVersion={0}; AssemblyVersion={1}; AssemblyInformationalVersion={2}" -f $info.FileVersion,$assemblyVersion,$informationalVersion)
-          if ($info.FileVersion -cne '3.2.6.0' -or $assemblyVersion -cne '3.2.6.0' -or $informationalVersion -notlike '*3.2.0-preview.6*') { throw 'Executable version metadata does not match the documented package/app version distinction.' }
+          if ($info.FileVersion -cne '3.2.6.0' -or $assemblyVersion -cne '3.2.6.0' -or $info.ProductVersion -cne $informationalVersion -or $informationalVersion -notmatch '^3\.2\.0-preview\.6(?:\+[0-9a-f]{40})?
+      - name: Test packaging guards without generating a package
+        shell: powershell
+        run: ./packaging/Test-New-Msix.ps1
+      - name: Test acceptance toolkit with synthetic data under PowerShell 5.1
+        shell: powershell
+        run: ./development/v3.2/tools/Test-Measure-SysHealthAcceptance.ps1
+      - name: Run complete Community regression suite
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path 'src/bin/PrivateStorePreview/Release/net48/SysHealthPro.exe').Path
+          $fixture = (Resolve-Path 'tests/chkdsk-fixture.txt').Path
+          $parserError = Join-Path $env:RUNNER_TEMP ('private-preview-parser-' + [guid]::NewGuid().ToString('N') + '.txt')
+          $parser = Start-Process -FilePath $exe -ArgumentList @('--self-test', ('"' + $fixture + '"')) -PassThru -Wait -RedirectStandardError $parserError
+          if (Test-Path $parserError) { Get-Content $parserError | Write-Output; Remove-Item $parserError -Force }
+          if ($parser.ExitCode -ne 0) { throw "Community parser suite failed: $($parser.ExitCode)" }
+          $modes = @('localization','chkdsk-bilingual','structured-events','diagnostic-culture','preview-data-isolation','language-selector','language-preferences-write','language-preferences-read','freezeguard-core','freezeguard-provider-smoke','freezeguard-dashboard','freezeguard-perf','write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ui','scan')
+          $fixtureDirectory = (Resolve-Path 'tests/fixtures/phase1b').Path
+          $dir = Join-Path $env:RUNNER_TEMP ('private-preview-community-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          try {
+            $log = Join-Path $dir 'results.txt'
+            foreach ($mode in $modes) {
+              $context = switch ($mode) {
+                { $_ -in @('write','read') } { 'history'; break }
+                { $_ -in @('language-preferences-write','language-preferences-read') } { 'language-preferences'; break }
+                { $_ -in @('preferences-write','preferences-read','preferences-off-read') } { 'autosave-preferences'; break }
+                default { $mode }
+              }
+              $testDir = Join-Path $dir $context
+              New-Item -ItemType Directory -Path $testDir -Force | Out-Null
+              $before = 0
+              if (Test-Path $log) { $before = @(Get-Content $log).Count }
+              $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test',$mode,('"' + $testDir + '"'),('"' + $log + '"'),('"' + $fixtureDirectory + '"')) -PassThru
+              if (!$p.WaitForExit(600000)) { Stop-Process -Id $p.Id -Force; throw "Community integration test timed out: $mode" }
+              $lines = @()
+              if (Test-Path $log) { $lines = @(Get-Content $log | Select-Object -Skip $before) }
+              $lines | Write-Output
+              if ($p.ExitCode -ne 0) { throw "Community integration test failed: $mode ($($p.ExitCode))" }
+              if ($lines -match '^SKIP:') {
+                if ($mode -notin @('pdf-fixture','layout-simulated') -or ($lines -match '^PASS:')) { throw "Unexpected skip: Community / $mode" }
+                Write-Warning "SKIPPED (not passed): Community / $mode"
+              } elseif (!($lines -match '^PASS:')) { throw "No explicit PASS or SKIP: Community / $mode" }
+            }
+          } finally {
+            Remove-Item -LiteralPath $dir -Recurse -Force
+          }
+      - name: Package and inspect unsigned private Store candidate
+        shell: powershell
+        run: |
+          & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/PrivateStorePreview/Release/net48 -OutputDirectory artifacts/private -IdentityName MaigaTechLab.SysHealthProPreview -Publisher 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' -PublisherDisplayName 'Maiga Tech Lab' -Version 3.2.6.0 -PreviewBuild -PrivateStorePreview
+          $package = Get-ChildItem artifacts/private -Filter 'SysHealthPro-3.2.6.0-Community-x64-PRIVATE-STORE-CANDIDATE-UNSIGNED-NOT-SUBMITTED.msix' -File
+          if (!$package) { throw 'Expected private Store candidate was not generated.' }
+          $hash = (Get-FileHash -LiteralPath $package.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($package.Name)" | Set-Content artifacts/private/SHA256SUMS.txt -Encoding ascii
+          Write-Output "Verified unsigned, not submitted package SHA-256: $hash"
+      - name: Report Windows App Certification Kit availability without installing candidate
+        shell: pwsh
+        run: |
+          if (Get-Command appcert.exe -ErrorAction SilentlyContinue) {
+            Write-Output 'WACK was not run because its package test can install the unsigned candidate; no unsigned package installation is permitted.'
+          } else {
+            Write-Output 'WACK is unavailable on this runner; no SDK or tool was installed.'
+          }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SysHealthPro-3.2.6.0-Community-x64-PRIVATE-STORE-CANDIDATE-UNSIGNED-NOT-SUBMITTED
+          path: artifacts/private/*
+          if-no-files-found: error
+          retention-days: 14
+) { throw 'Executable version metadata does not match the documented package/app version distinction.' }
       - name: Test packaging guards without generating a package
         shell: powershell
         run: ./packaging/Test-New-Msix.ps1
