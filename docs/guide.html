@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14253A">
+  <title>SysHealth Pro Preview guide | FreezeGuard recording and privacy</title>
+  <meta name="description" content="Practical instructions for the Stable Community and private Preview editions, including FreezeGuard consent, review, exports and local deletion.">
+  <link rel="icon" type="image/svg+xml" href="assets/shield.svg">
+  <link rel="alternate icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="canonical" href="https://maigatechlab.github.io/SysHealth-Pro/guide.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SysHealth Pro">
+  <meta property="og:title" content="SysHealth Pro Preview guide | FreezeGuard recording and privacy">
+  <meta property="og:description" content="Practical instructions for the Stable Community and private Preview editions, including FreezeGuard consent, review, exports and local deletion.">
+  <meta property="og:url" content="https://maigatechlab.github.io/SysHealth-Pro/guide.html">
+  <meta property="og:image" content="https://maigatechlab.github.io/SysHealth-Pro/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SysHealth Pro Preview, FreezeGuard and bilingual Windows diagnostics by Maiga Tech Lab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="SysHealth Pro Preview guide | FreezeGuard recording and privacy">
+  <meta name="twitter:description" content="Practical instructions for the Stable Community and private Preview editions, including FreezeGuard consent, review, exports and local deletion.">
+  <meta name="twitter:image" content="https://maigatechlab.github.io/SysHealth-Pro/assets/social-preview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav">
+  <a class="brand" href="index.html" aria-label="SysHealth Pro home"><img src="assets/shield.svg" alt="" width="38" height="38"><span>SysHealth <b>Pro</b></span></a>
+  <nav aria-label="Main navigation">
+    <a href="index.html#editions">Editions</a>
+    <a href="freezeguard.html">FreezeGuard</a>
+    <a href="index.html#screenshots">Screenshots</a>
+    <a href="guide.html">Guide</a>
+    <a href="changelog.html">What's new</a>
+    <a href="privacy.html">Production privacy</a>
+  </nav>
+</div></header>
+<main id="main" class="wrap"><article>
+  <div class="eyebrow">Community editions · Windows x64</div>
+  <h1>User guide and FAQ</h1>
+  <p>SysHealth Pro is a read-only diagnostic utility. It does not automatically repair Windows. Community runs as a standard user; provider limitations are shown as unknown or unavailable.</p>
+
+  <h2>Stable and Preview editions</h2>
+  <p><strong>Stable Community:</strong> application version 3.1.2, MSIX 3.1.2.0, Store ID 9N4P266F8CQC. <a href="https://apps.microsoft.com/detail/restricted/9N4P266F8CQC">Open the restricted Stable listing</a>.</p>
+  <p><strong>Preview Community:</strong> application version 3.2.0-preview.6, MSIX 3.2.6.0, Store ID 9NZLFVNSQ192. Includes FreezeGuard and English/French interface support; certified for the private Store beta. <a href="https://apps.microsoft.com/detail/restricted/9NZLFVNSQ192">Open the restricted Preview listing</a>. Access requires an authorized tester account; public availability is not implied.</p>
+  <p>Professional is a separate development edition. This guide does not provide an unsigned installer or recommend changing security protections.</p>
+
+  <h2>Run Community diagnostics</h2>
+  <ol class="steps">
+    <li>Install from the authorized Microsoft Store listing using the invited account.</li>
+    <li>Choose a lookback period and select Run full diagnostics.</li>
+    <li>Review Overview, Findings and Evidence and modules. Treat historical events as evidence, not a confirmed cause.</li>
+    <li>Use Troubleshooting for suggested next steps. Commands and repairs are not run automatically.</li>
+  </ol>
+
+  <h2>Monitor, compare and export ordinary reports</h2>
+  <p>Monitor runs only while you start it; closing the application stops monitoring. History saves summaries only when you choose to save or opt into automatic saving. Exported ordinary reports may include computer names, hardware identifiers, Windows and software versions, paths, bugcheck information and Windows event messages. Review and redact reports before sharing them. See <a href="privacy-preview.html">Preview privacy details</a>.</p>
+
+  <h2 id="freeze-start">FreezeGuard recording and consent</h2>
+  <ol class="steps">
+    <li>Open the FreezeGuard tab. Its recorder is off by default and does not start with Windows or at application launch.</li>
+    <li>Select Start recording. Read the consent notice, storage path and retention limits. Recording starts only if you explicitly accept; declining leaves it off.</li>
+    <li>Use Stop recording when you have gathered enough context. Closing the app also stops recording. The monitor tab does not start or stop FreezeGuard.</li>
+  </ol>
+  <p>FreezeGuard records bounded local CPU, memory/commit, aggregate disk, available GPU/SSD, power, recorder-health and selected event metadata. It does not collect process names, command lines or per-process memory. Missing providers remain unknown or unavailable. See <a href="freezeguard.html">full FreezeGuard documentation</a>.</p>
+
+  <h2>Review a timeline after an interruption</h2>
+  <ol class="steps">
+    <li>Reopen the Preview app and refresh FreezeGuard history.</li>
+    <li>Select a recovered session and review its interrupted/clean state, last durable sample, coverage, provider status and selected event evidence.</li>
+    <li>Interpret post-reboot events cautiously. Kernel-Power event 41 records an unexpected restart but does not establish a freeze cause.</li>
+    <li>Add a manual observation only if useful. Its approximate time and fixed-question answers are user supplied and are not verified by the app.</li>
+  </ol>
+
+  <h2>Export and delete FreezeGuard data</h2>
+  <p>Use Export selected incident or the observation export control to write a report to a location you choose. FreezeGuard exports use bounded fields but can include event metadata and timestamps. Inspect each export before sharing it.</p>
+  <p>To delete recorder-owned files, review the FreezeGuard storage list and use Delete data; confirm the prompt. Delete exported files separately. History has a separate control for deleting saved summary snapshots. Preview FreezeGuard data is stored under <code>%LOCALAPPDATA%\\MaigaTechLab\\SysHealthPro\\Preview-3.2\\Community\\FreezeGuard</code> and does not migrate production history or preferences.</p>
+
+  <h2>Storage, retention and limitations</h2>
+  <p>The default retention target is 24 hours and total FreezeGuard storage is capped at 50 MiB. Segments are limited to 1 MiB, up to 64 segment files, with up to 10 MiB reserved for protected evidence. Rolling cleanup removes only complete, valid, expired routine telemetry. Protected, corrupt, truncated or unsupported evidence is not automatically deleted. A hard OS/kernel/hardware hang can stop recording before final samples are written. FreezeGuard cannot guarantee detection, prevention or recovery.</p>
+
+  <h2>Network activity and privacy</h2>
+  <p>Core scans and FreezeGuard do not automatically contact a network service or upload diagnostic data. Optional Windows Update search requires confirmation; support links open the browser. Externally installed WinDbg may use its configured symbol service when you choose to run it. Community excludes generative AI and Ollama at compile time.</p>
+  <p><a href="privacy-preview.html">Bilingual Preview privacy policy</a> · <a href="privacy.html">Production privacy policy</a></p>
+
+  <h2>Frequently asked questions</h2>
+  <details><summary>Why does the Store say a listing is unavailable?</summary><p>Both supplied Store URLs are restricted routes. Use the Microsoft account and region authorized for the relevant tester audience. A working listing URL does not mean public availability.</p></details>
+  <details><summary>Does FreezeGuard tell me why a PC froze?</summary><p>No. It records selected signals and events to support investigation. Correlation can be incomplete, and an unexpected restart event is not a root-cause diagnosis.</p></details>
+  <details><summary>Will it recover a frozen computer?</summary><p>No. FreezeGuard does not reboot, repair or alter Windows. A hard system hang can prevent its user-mode recorder from running.</p></details>
+  <details><summary>Is every sample retained for 24 hours?</summary><p>No. Twenty-four hours is a retention target within a hard storage cap. Provider availability, power loss, a hard hang and protected evidence can limit coverage.</p></details>
+  <details><summary>Does Community use AI?</summary><p>No. The Store Community build excludes generative AI and Ollama at compile time.</p></details>
+
+  <h2>Support</h2>
+  <p><a href="https://github.com/maigatechlab/SysHealth-Pro/issues">Report a reproducible issue</a>. Include edition and version, steps and sanitized evidence. Do not post credentials, raw dumps, computer names, serial numbers or personal paths.</p>
+</article></main>
+<footer><div class="wrap footer-grid">
+  <div>© 2026 Maiga Tech Lab · MIT-licensed software<br>Independent project; not affiliated with Microsoft.</div>
+  <div><a href="index.html#about">About the project</a> · <a href="freezeguard.html">FreezeGuard</a> · <a href="privacy.html">Production privacy</a> · <a href="privacy-preview.html">Preview privacy</a> · <a href="https://github.com/maigatechlab/SysHealth-Pro/issues">Support</a></div>
+</div></footer>
+</body></html>

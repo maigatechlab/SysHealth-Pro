@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Preview privacy policy | SysHealth Pro — Maiga Tech Lab</title>
+  <meta name="description" content="Bilingual privacy policy for SysHealth Pro Preview 3.2.6.0 Community Edition and FreezeGuard.">
+  <link rel="icon" type="image/svg+xml" href="assets/shield.svg">
+  <link rel="alternate icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="canonical" href="https://maigatechlab.github.io/SysHealth-Pro/privacy-preview.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SysHealth Pro">
+  <meta property="og:title" content="Preview privacy policy | SysHealth Pro">
+  <meta property="og:description" content="How SysHealth Pro Preview Community and FreezeGuard handle local diagnostic data, recording, reports and network activity.">
+  <meta property="og:url" content="https://maigatechlab.github.io/SysHealth-Pro/privacy-preview.html">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><div class="wrap nav">
+    <a class="brand" href="index.html"><img src="assets/shield.svg" alt="" width="38" height="38"><span>SysHealth <b>Pro</b></span></a>
+    <nav aria-label="Main navigation"><a href="index.html#features">Features</a><a href="index.html#screenshots">Screenshots</a><a href="index.html#download">Download</a><a href="guide.html">User guide</a><a href="changelog.html">Changelog</a><a href="privacy.html">Production privacy</a><a href="#francais" lang="fr">Français</a></nav>
+  </div></header>
+  <main id="main" class="wrap"><article>
+    <h1>Privacy policy — SysHealth Pro Preview</h1>
+    <p>Maiga Tech Lab · Updated December 17, 2026</p>
+    <p>This bilingual supplement applies to SysHealth Pro Preview 3.2.6.0, Community Edition, including FreezeGuard. The existing production policy is unchanged; see the <a href="privacy.html">production privacy policy</a> for production Community and Professional disclosures.</p>
+    <p><a href="#english">English</a> · <a href="#francais" lang="fr">Français</a></p>
+
+    <section id="english" lang="en" aria-labelledby="english-title">
+      <h2 id="english-title">English</h2>
+      <h3>Local diagnostics and data</h3>
+      <p>Core diagnostic processing takes place on your Windows device. SysHealth Pro has no diagnostic telemetry and does not automatically upload diagnostic data. Scan results stay in memory unless you save or export them. Automatic saving of summary history is optional and off by default; when enabled, it stores up to 50 aggregate snapshots locally.</p>
+      <p>Preview Community FreezeGuard data is stored at <code>%LOCALAPPDATA%\MaigaTechLab\SysHealthPro\Preview-3.2\Community\FreezeGuard</code>, separate from production preferences and history. Preview does not migrate, overwrite or delete production data.</p>
+
+      <h3>FreezeGuard recording, consent and data categories</h3>
+      <p>Recording is disabled by default. It starts only after you choose Start and explicitly accept the on-screen consent notice; closing the app stops recording. While enabled, FreezeGuard stores bounded local samples of CPU use; physical-memory and commit pressure; aggregate disk activity, latency and queue measurements; available GPU utilization and SSD temperature; power-state transitions; recorder health and data coverage; timestamps and session or boot markers. It may store limited, allowlisted metadata for selected System and Application events related to hardware errors, graphics, storage, Windows Error Reporting, bugchecks and unexpected restarts.</p>
+      <p>FreezeGuard does not collect process names, command lines, per-process memory or file paths. It does not store full raw event messages, raw crash dumps, usernames, device serial numbers or credentials. Missing provider data remains unavailable or unknown; it is not fabricated.</p>
+
+      <h3>Retention and protected evidence</h3>
+      <p>The default retention target is 24 hours. Total FreezeGuard storage is limited to 50 MiB, with segments up to 1 MiB, at most 64 segment files, and up to 10 MiB reserved for protected evidence. These are storage limits and a retention target, not a guarantee that every sample will remain available.</p>
+      <p>Rolling cleanup may remove only complete, valid, expired routine telemetry segments owned by FreezeGuard. Protected event or transition evidence and corrupt, truncated or unsupported evidence are not automatically deleted. If evidence prevents safe cleanup or storage reaches its limit, FreezeGuard may report degraded or interrupted coverage and stop recording rather than delete that evidence.</p>
+
+      <h3>Manual observations, deletion and exports</h3>
+      <p>Manual observations are separate local records you enter yourself. They may include an approximate local date and time and answers to a fixed set of questions. The app does not verify them; they do not establish a cause. After confirmation, the FreezeGuard dashboard lets you review and delete FreezeGuard-owned data. You can delete saved summary history from History.</p>
+      <p>Diagnostic reports and FreezeGuard incident or observation reports are exported only to a location you choose. Copies outside the app must be deleted separately. Ordinary diagnostic reports may contain computer names, hardware or device identifiers, Windows and software versions, file paths, bugcheck codes and Windows event messages. Paths or event text may be sensitive; ordinary reports are not redacted or encrypted by default. FreezeGuard exports use bounded, allowlisted fields but may still include event metadata and timestamps. Review and redact exports before sharing.</p>
+
+      <h3>Network activity and Community AI exclusion</h3>
+      <p>The core scan and FreezeGuard recorder do not contact network services automatically. An optional Windows Update search runs only after you confirm it. Support and documentation links open in your browser. If you choose to use separately installed WinDbg, it may contact its configured symbol service.</p>
+      <p>The Store Community Edition excludes generative AI and Ollama at compile time. It does not send diagnostic summaries to an AI service. The app does not automatically upload diagnostic data.</p>
+
+      <h3>Limits during hard system hangs</h3>
+      <p>FreezeGuard runs in user mode. A hard operating-system, kernel or hardware hang can stop the app or prevent its last records from being written. FreezeGuard cannot guarantee detection, recovery or preservation of final samples. Kernel-Power event 41 records an unexpected restart; it does not identify the cause. FreezeGuard does not automatically repair, reboot or change Windows settings.</p>
+    </section>
+
+    <section id="francais" lang="fr" aria-labelledby="french-title">
+      <h2 id="french-title">Français</h2>
+      <h3>Diagnostics et données locales</h3>
+      <p>Les diagnostics principaux sont traités sur votre appareil Windows. SysHealth Pro n’effectue aucune télémétrie de diagnostic et ne téléverse pas automatiquement ces données. Les résultats d’analyse restent en mémoire sauf si vous les enregistrez ou les exportez. L’enregistrement automatique de l’historique des résumés est facultatif et désactivé par défaut; lorsqu’il est activé, il conserve localement jusqu’à 50 instantanés agrégés.</p>
+      <p>Les données FreezeGuard de Preview Community sont stockées sous <code>%LOCALAPPDATA%\MaigaTechLab\SysHealthPro\Preview-3.2\Community\FreezeGuard</code>, séparément des préférences et de l’historique de production. Preview ne migre, ne remplace et ne supprime pas les données de production.</p>
+
+      <h3>Enregistrement, consentement et catégories de données FreezeGuard</h3>
+      <p>L’enregistrement est désactivé par défaut. Il démarre uniquement après votre choix de Démarrer et votre acceptation explicite de l’avis affiché; la fermeture de l’application arrête l’enregistrement. Lorsqu’il est actif, FreezeGuard conserve localement des échantillons limités de l’utilisation du processeur; de la pression sur la mémoire physique et le commit; de l’activité, de la latence et de la file d’attente agrégées des disques; de l’utilisation GPU et de la température SSD lorsqu’elles sont disponibles; des transitions d’alimentation; de l’état de l’enregistreur et de la couverture des données; des horodatages et des marqueurs de session ou de démarrage. Il peut conserver des métadonnées limitées et autorisées pour certains événements Système et Application liés aux erreurs matérielles, aux graphiques, au stockage, à Windows Error Reporting, aux arrêts système et aux redémarrages inattendus.</p>
+      <p>FreezeGuard ne collecte ni noms de processus, ni lignes de commande, ni mémoire par processus, ni chemins de fichiers. Il ne stocke pas les messages d’événement bruts complets, les dumps bruts, les noms d’utilisateur, les numéros de série des appareils ou les identifiants secrets. Les données de fournisseur manquantes restent indisponibles ou inconnues; elles ne sont pas inventées.</p>
+
+      <h3>Conservation et éléments protégés</h3>
+      <p>La durée de conservation visée par défaut est de 24 heures. Le stockage FreezeGuard total est limité à 50 Mio, avec des segments de 1 Mio au plus, un maximum de 64 fichiers et jusqu’à 10 Mio réservés aux éléments protégés. Ce sont des limites de stockage et une durée cible, pas une garantie de disponibilité de chaque échantillon.</p>
+      <p>Le nettoyage roulant peut supprimer uniquement les segments de télémétrie courante gérés par FreezeGuard qui sont complets, valides et expirés. Les éléments protégés liés aux événements ou aux transitions, ainsi que les éléments corrompus, tronqués ou non pris en charge, ne sont pas supprimés automatiquement. Si ces éléments empêchent un nettoyage sûr ou si la limite est atteinte, FreezeGuard peut signaler une couverture dégradée ou interrompue et arrêter l’enregistrement plutôt que de les supprimer.</p>
+
+      <h3>Observations manuelles, suppression et exports</h3>
+      <p>Les observations manuelles sont des enregistrements locaux distincts que vous saisissez vous-même. Elles peuvent inclure une date et une heure locales approximatives et des réponses à un ensemble fixe de questions. L’application ne les vérifie pas; elles n’établissent pas de cause. Après confirmation, le tableau de bord FreezeGuard vous permet d’examiner et de supprimer les données gérées par FreezeGuard. Vous pouvez supprimer l’historique des résumés depuis Historique.</p>
+      <p>Les rapports de diagnostic et les rapports d’incident ou d’observation FreezeGuard sont exportés uniquement vers l’emplacement que vous choisissez. Les copies hors de l’application doivent être supprimées séparément. Les rapports ordinaires peuvent contenir des noms d’ordinateur, des identifiants de matériel ou d’appareil, des versions de Windows et de logiciels, des chemins de fichiers, des codes d’arrêt et des messages d’événements Windows. Les chemins et textes d’événements peuvent être sensibles; les rapports ordinaires ne sont ni caviardés ni chiffrés par défaut. Les exports FreezeGuard utilisent des champs limités et autorisés, mais peuvent encore contenir des métadonnées d’événement et des horodatages. Examinez et caviardez tout export avant de le partager.</p>
+
+      <h3>Activité réseau et exclusion de l’IA dans Community</h3>
+      <p>Le scan principal et l’enregistreur FreezeGuard ne contactent pas automatiquement de services réseau. Une recherche facultative des mises à jour Windows ne s’exécute qu’après votre confirmation. Les liens d’assistance et de documentation s’ouvrent dans votre navigateur. Si vous choisissez d’utiliser WinDbg installé séparément, il peut contacter son service de symboles configuré.</p>
+      <p>L’édition Store Community exclut à la compilation l’IA générative et Ollama. Elle n’envoie aucun résumé de diagnostic à un service d’IA. L’application ne téléverse pas automatiquement de données de diagnostic.</p>
+
+      <h3>Limites lors des blocages sévères</h3>
+      <p>FreezeGuard s’exécute en mode utilisateur. Un blocage sévère du système d’exploitation, du noyau ou du matériel peut arrêter l’application ou empêcher l’écriture des derniers éléments. FreezeGuard ne garantit ni détection, ni récupération, ni conservation des derniers échantillons. L’événement Kernel-Power 41 signale un redémarrage inattendu; il n’en détermine pas la cause. FreezeGuard ne répare pas automatiquement, ne redémarre pas et ne modifie pas les paramètres Windows.</p>
+    </section>
+    <p>For production-edition disclosures, see the <a href="privacy.html">existing production privacy policy</a>. · Pour les informations concernant les éditions de production, consultez la <a href="privacy.html" lang="fr">politique de confidentialité de production existante</a>.</p>
+  </article></main>
+  <footer><div class="wrap"><div>© 2026 Maiga Tech Lab · MIT-licensed software<br>Independent project; not affiliated with Microsoft.</div><div><a href="index.html">Home</a> · <a href="privacy.html">Production privacy</a> · <a href="https://github.com/maigatechlab/SysHealth-Pro/issues">Support</a> · <a href="https://github.com/maigatechlab/SysHealth-Pro/blob/develop/v3.1-beta/LICENSE">MIT license</a></div></div></footer>
+</body>
+</html>

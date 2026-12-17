@@ -1,15 +1,18 @@
 name: Windows build and parser tests
 on:
   push:
+    branches: [main, 'develop/**']
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'store-assets/branding/**'
+      - '.github/workflows/windows-build.yml'
+  pull_request:
     branches: [main]
     paths:
       - 'src/**'
       - 'tests/**'
-      - '.github/workflows/windows-build.yml'
-  pull_request:
-    paths:
-      - 'src/**'
-      - 'tests/**'
+      - 'store-assets/branding/**'
       - '.github/workflows/windows-build.yml'
   workflow_dispatch:
 
@@ -45,15 +48,42 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP ('syshealth-test-' + [guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Path $dir | Out-Null
           $log = Join-Path $dir 'integration-results.txt'
+          $passed = @()
+          $skipped = @()
+          $failed = @()
           try {
-            foreach ($mode in @('write','read','ui','scan')) {
+            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ai-unavailable','ai-protocol','ui','scan')) {
+              $before = 0
+              if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
-              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Integration test timed out: $mode" }
-              if (Test-Path $log) { Get-Content $log }
-              if ($p.ExitCode -ne 0) { throw "Integration test failed: $mode ($($p.ExitCode))" }
+              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; $failed += $mode; throw "Integration test timed out: $mode" }
+              $newLines = @()
+              if (Test-Path $log) { $newLines = @(Get-Content -LiteralPath $log | Select-Object -Skip $before) }
+              $newLines | Write-Output
+              if ($p.ExitCode -ne 0) { $failed += $mode; throw "Integration test failed: $mode ($($p.ExitCode))" }
+              if ($newLines -match '^SKIP:') {
+                if ($mode -notin @('pdf-fixture','ai-unavailable','layout-simulated') -or ($newLines -match '^PASS:')) { $failed += $mode; throw "Unexpected or ambiguous skip: $mode" }
+                $skipped += $mode
+                Write-Warning "SKIPPED (not passed): $mode"
+              } elseif ($newLines -match '^PASS:') {
+                $passed += $mode
+              } else {
+                $failed += $mode
+                throw "No explicit PASS or SKIP result for $mode"
+              }
             }
           } finally {
+            $summary = @(
+              '### Integration mode results'
+              "Passed ($($passed.Count)): $($passed -join ', ')"
+              "Skipped ($($skipped.Count)): $($skipped -join ', ')"
+              "Failed ($($failed.Count)): $($failed -join ', ')"
+              'A skipped mode is not a successful runtime test. Clamped simulated viewports require validation on a suitable desktop. Other modes may be unexecuted after a failure.'
+            )
+            $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            $summary | Write-Output
             if (Test-Path $log) { Copy-Item $log integration-results.txt }
+            $summary | Add-Content -Path integration-results.txt
             Remove-Item -LiteralPath $dir -Recurse -Force
           }
       - uses: actions/upload-artifact@v4
@@ -79,30 +109,3 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-  preview-release:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: SysHealthPro-windows-x64-UNSIGNED-preview
-          path: preview
-      - name: Publish one immutable unsigned preview
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          tag=v3.0.0-alpha
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Preview already exists. Leaving its files unchanged."
-            exit 0
-          fi
-          (cd preview && zip -q -r ../SysHealthPro-windows-x64-UNSIGNED-preview.zip .)
-          sha256sum SysHealthPro-windows-x64-UNSIGNED-preview.zip > SHA256SUMS.txt
-          gh release create "$tag" SysHealthPro-windows-x64-UNSIGNED-preview.zip SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "SysHealth Pro 3.0.0 alpha — unsigned development preview" \
-            --notes "Windows compilation and synthetic CHKDSK parser, assessment and advanced helper checks passed. This is an unsigned administrator-edition development preview, not a production or Microsoft Store release. Live hardware, full UI, trusted signing and Smart App Control compatibility remain unverified. Do not weaken Windows security protections to run it. The Community MSIX package is prepared separately for Store submission."

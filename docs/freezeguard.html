@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14253A">
+  <title>FreezeGuard | Windows system freeze investigation | SysHealth Pro</title>
+  <meta name="description" content="Learn how opt-in FreezeGuard recording preserves bounded local Windows evidence for freeze investigations, with consent, retention and recovery limits.">
+  <link rel="icon" type="image/svg+xml" href="assets/shield.svg">
+  <link rel="alternate icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="canonical" href="https://maigatechlab.github.io/SysHealth-Pro/freezeguard.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="SysHealth Pro">
+  <meta property="og:title" content="FreezeGuard | Windows system freeze investigation | SysHealth Pro">
+  <meta property="og:description" content="Learn how opt-in FreezeGuard recording preserves bounded local Windows evidence for freeze investigations, with consent, retention and recovery limits.">
+  <meta property="og:url" content="https://maigatechlab.github.io/SysHealth-Pro/freezeguard.html">
+  <meta property="og:image" content="https://maigatechlab.github.io/SysHealth-Pro/assets/social-preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="SysHealth Pro Preview, FreezeGuard and bilingual Windows diagnostics by Maiga Tech Lab">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FreezeGuard | Windows system freeze investigation | SysHealth Pro">
+  <meta name="twitter:description" content="Learn how opt-in FreezeGuard recording preserves bounded local Windows evidence for freeze investigations, with consent, retention and recovery limits.">
+  <meta name="twitter:image" content="https://maigatechlab.github.io/SysHealth-Pro/assets/social-preview.png">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap nav">
+  <a class="brand" href="index.html" aria-label="SysHealth Pro home"><img src="assets/shield.svg" alt="" width="38" height="38"><span>SysHealth <b>Pro</b></span></a>
+  <nav aria-label="Main navigation">
+    <a href="index.html#editions">Editions</a>
+    <a href="freezeguard.html">FreezeGuard</a>
+    <a href="index.html#screenshots">Screenshots</a>
+    <a href="guide.html">Guide</a>
+    <a href="changelog.html">What's new</a>
+    <a href="privacy.html">Production privacy</a>
+  </nav>
+</div></header>
+<main id="main">
+  <section class="hero subhero"><div class="wrap">
+    <div class="eyebrow">SysHealth Pro Preview Community · 3.2.6.0</div>
+    <h1>FreezeGuard</h1>
+    <p class="tagline">A local timeline for intermittent Windows freezes.</p>
+    <p>FreezeGuard helps collect bounded system and event evidence before and after an interruption. It is opt-in, off by default and built to make missing data and uncertainty visible.</p>
+    <div class="actions"><a class="btn" href="index.html#screenshots">See synthetic WPF screenshots</a><a class="btn secondary" href="guide.html#freeze-start">Recording instructions</a></div>
+  </div></section>
+
+  <section><div class="wrap">
+    <span class="num">WHAT IT DOES</span><h2>Preserve context while the system is responsive</h2>
+    <p class="intro">Intermittent stalls can be difficult to reproduce. FreezeGuard periodically records resource samples and selected event metadata to a bounded local journal, then shows a recovered timeline after the application starts again.</p>
+    <div class="grid">
+      <div class="card"><h3>Local opt-in recording</h3><p>Recording begins only when a user selects Start and explicitly accepts the displayed consent. It stops when the user stops it or closes the app.</p></div>
+      <div class="card"><h3>Resource monitoring</h3><p>CPU, physical-memory and commit pressure, aggregate disk activity/latency/queue, available GPU utilization and SSD temperature are sampled where providers support them.</p></div>
+      <div class="card"><h3>Windows event evidence</h3><p>Selected System and Application event metadata can include hardware, graphics, storage, Windows Error Reporting, bugcheck and unexpected-restart evidence.</p></div>
+      <div class="card"><h3>Post-reboot correlation</h3><p>When available, a bounded boot marker and nearby event evidence can be associated with an interrupted session. A restart event records evidence; it does not establish the freeze cause.</p></div>
+      <div class="card"><h3>Timelines and observations</h3><p>Review session health, data coverage, durable samples, provider states and selected evidence. Add optional structured manual observations with approximate local time.</p></div>
+      <div class="card"><h3>Bounded storage and exports</h3><p>Retention targets 24 hours, total storage is capped at 50 MiB, each segment at 1 MiB, and up to 10 MiB is reserved for protected evidence. Incident reports use bounded fields.</p></div>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <span class="num">HOW TO USE IT</span><h2>Consent, record, review, export and delete</h2>
+    <ol class="steps">
+      <li><strong>Open FreezeGuard.</strong> Recording is off by default. Review the consent disclosure, local storage path and limits before starting.</li>
+      <li><strong>Start recording only when useful.</strong> Choose Start, read the on-screen disclosure and explicitly accept. Declining leaves recording off.</li>
+      <li><strong>Stop when finished.</strong> Use Stop recording and wait for the application to show the final recording status. Closing the application also stops the recorder.</li>
+      <li><strong>Review the evidence.</strong> Refresh history and inspect the session timeline, durable sample time, provider coverage, protected events and any interruption status. Partial or unknown data stays labeled.</li>
+      <li><strong>Add an observation if needed.</strong> Enter an approximate local date/time and answers to the fixed prompts. These notes are user supplied, unverified and do not establish a cause.</li>
+      <li><strong>Export deliberately.</strong> Choose an output location for an incident or observation report. FreezeGuard exports bounded, allowlisted fields, but event metadata and timestamps may still be sensitive.</li>
+      <li><strong>Delete local data from the dashboard.</strong> Review the files, confirm the deletion, and delete exported copies separately from their chosen locations.</li>
+    </ol>
+    <div class="notice"><p><strong>Retention is not a promise to preserve every sample.</strong> Twenty-four hours is the default retention target. Rolling cleanup deletes only complete, valid, expired routine telemetry. Protected evidence and corrupt, truncated or unsupported segments are not automatically removed. If safe cleanup is not possible, coverage may degrade or recording may stop.</p></div>
+    <p>Preview Community stores FreezeGuard data separately at <code>%LOCALAPPDATA%\\MaigaTechLab\\SysHealthPro\\Preview-3.2\\Community\\FreezeGuard</code>. It does not migrate, overwrite or delete production preferences or history. See the <a href="privacy-preview.html">bilingual Preview privacy policy</a> for categories, exclusions, exports and network activity.</p>
+  </div></section>
+
+  <section><div class="wrap">
+    <span class="num">DEMONSTRATION CAPTURES</span><h2>Actual WPF controls with synthetic integration data</h2>
+    <p class="intro">The dashboard screenshot shows an idle, empty state. The incident screenshot uses an isolated synthetic interrupted-session fixture; it shows unexpected-restart evidence with cause unknown. Neither image is a real scan or real incident.</p>
+    <div class="gallery featured-pair">
+      <figure><a href="assets/screenshots/preview-en/07-freezeguard-dashboard.webp" aria-label="Open the full-size English FreezeGuard dashboard image"><img src="assets/screenshots/preview-en/07-freezeguard-dashboard.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="English FreezeGuard dashboard showing recording off, no samples and no recovered sessions."></a><figcaption><strong>Dashboard · English</strong><p>Recording off; no data collected.</p><a href="assets/screenshots/preview-en/07-freezeguard-dashboard.webp">Open full-size</a></figcaption></figure>
+      <figure><a href="assets/screenshots/preview-en/08-freezeguard-incident.webp" aria-label="Open the full-size synthetic English FreezeGuard incident image"><img src="assets/screenshots/preview-en/08-freezeguard-incident.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Synthetic English incident view: interrupted test session with unexpected restart evidence and cause unknown."></a><figcaption><strong>Incident analysis · English</strong><p>Synthetic fixture; unexpected restart evidence, cause unknown.</p><a href="assets/screenshots/preview-en/08-freezeguard-incident.webp">Open full-size</a></figcaption></figure>
+      <figure lang="fr"><a href="assets/screenshots/preview-fr/07-freezeguard-dashboard.webp" aria-label="Ouvrir l’image complète du tableau de bord FreezeGuard en français"><img src="assets/screenshots/preview-fr/07-freezeguard-dashboard.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Tableau de bord FreezeGuard en français, enregistrement arrêté et aucune mesure collectée."></a><figcaption><strong>Tableau de bord · français</strong><p>Enregistrement arrêté; aucune donnée collectée.</p><a href="assets/screenshots/preview-fr/07-freezeguard-dashboard.webp">Ouvrir l’image complète</a></figcaption></figure>
+      <figure lang="fr"><a href="assets/screenshots/preview-fr/08-freezeguard-incident.webp" aria-label="Ouvrir l’image complète de l’incident synthétique FreezeGuard en français"><img src="assets/screenshots/preview-fr/08-freezeguard-incident.webp" width="1920" height="1080" loading="lazy" decoding="async" alt="Vue d’incident française avec session synthétique interrompue, indice de redémarrage inattendu et cause inconnue."></a><figcaption><strong>Analyse d’incident · français</strong><p>Fixture synthétique; indice de redémarrage inattendu, cause inconnue.</p><a href="assets/screenshots/preview-fr/08-freezeguard-incident.webp">Ouvrir l’image complète</a></figcaption></figure>
+    </div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <h2>What FreezeGuard cannot promise</h2>
+    <div class="notice warning"><p>A hard operating-system, kernel or hardware hang can stop user-mode code or prevent the final writes. FreezeGuard cannot guarantee detection, prevention, recovery or persistence of the last samples. Kernel-Power event 41 means an unexpected restart was recorded; it is not a diagnosis of why it happened. FreezeGuard does not restart or repair Windows.</p></div>
+    <p>Physical-device performance, accessibility and human acceptance gates remain open. Microsoft Store package certification does not close those engineering gates.</p>
+  </div></section>
+</main>
+<footer><div class="wrap footer-grid">
+  <div>© 2026 Maiga Tech Lab · MIT-licensed software<br>Independent project; not affiliated with Microsoft.</div>
+  <div><a href="index.html#about">About the project</a> · <a href="freezeguard.html">FreezeGuard</a> · <a href="privacy.html">Production privacy</a> · <a href="privacy-preview.html">Preview privacy</a> · <a href="https://github.com/maigatechlab/SysHealth-Pro/issues">Support</a></div>
+</div></footer>
+</body></html>

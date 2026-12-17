@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://maigatechlab.github.io/SysHealth-Pro/sitemap.xml

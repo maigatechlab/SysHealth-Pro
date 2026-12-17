@@ -1,29 +1,38 @@
 name: Community MSIX build
 on:
   push:
+    branches: [main, 'develop/**']
+    paths:
+      - 'src/**'
+      - 'tests/**'
+      - 'packaging/**'
+      - 'store-assets/branding/**'
+      - '.github/workflows/store-package.yml'
+  pull_request:
     branches: [main]
     paths:
       - 'src/**'
-      - 'packaging/**'
       - 'tests/**'
+      - 'packaging/**'
+      - 'store-assets/branding/**'
       - '.github/workflows/store-package.yml'
   workflow_dispatch:
     inputs:
       identity_name:
-        description: Partner Center identity name (leave default for development)
+        description: Registered Partner Center identity name
         default: MaigaTechLab.SysHealthPro
         type: string
       publisher:
         description: Partner Center publisher distinguished name
-        default: CN=MaigaTechLab
+        default: CN=D373EB93-8F4C-4B1A-9507-24B8241828F7
         type: string
       publisher_display_name:
         description: Partner Center publisher display name
-        default: MaigaTechLab
+        default: 'Maiga Tech Lab'
         type: string
       package_version:
         description: Four-part package version ending in .0
-        default: 3.0.0.0
+        default: 3.1.2.0
         type: string
 
 permissions:
@@ -57,15 +66,42 @@ jobs:
           $dir = Join-Path $env:RUNNER_TEMP ('syshealth-test-' + [guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Path $dir | Out-Null
           $log = Join-Path $dir 'integration-results.txt'
+          $passed = @()
+          $skipped = @()
+          $failed = @()
           try {
-            foreach ($mode in @('write','read','ui','scan')) {
+            foreach ($mode in @('write','read','corrupt-history','preferences-write','preferences-read','preferences-off-read','race','race-lossless','html-fixture','pdf-fixture','layout-simulated','cancel-early','cancel-late','icon-assets','edition-boundary','ui','scan')) {
+              $before = 0
+              if (Test-Path $log) { $before = @(Get-Content -LiteralPath $log).Count }
               $p = Start-Process -FilePath $exe -ArgumentList @('--integration-test', $mode, ('"' + $dir + '"'), ('"' + $log + '"')) -PassThru
-              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; throw "Integration test timed out: $mode" }
-              if (Test-Path $log) { Get-Content $log }
-              if ($p.ExitCode -ne 0) { throw "Integration test failed: $mode ($($p.ExitCode))" }
+              if (!$p.WaitForExit(180000)) { Stop-Process -Id $p.Id -Force; $failed += $mode; throw "Integration test timed out: $mode" }
+              $newLines = @()
+              if (Test-Path $log) { $newLines = @(Get-Content -LiteralPath $log | Select-Object -Skip $before) }
+              $newLines | Write-Output
+              if ($p.ExitCode -ne 0) { $failed += $mode; throw "Integration test failed: $mode ($($p.ExitCode))" }
+              if ($newLines -match '^SKIP:') {
+                if ($mode -notin @('pdf-fixture','layout-simulated') -or ($newLines -match '^PASS:')) { $failed += $mode; throw "Unexpected or ambiguous skip: $mode" }
+                $skipped += $mode
+                Write-Warning "SKIPPED (not passed): $mode"
+              } elseif ($newLines -match '^PASS:') {
+                $passed += $mode
+              } else {
+                $failed += $mode
+                throw "No explicit PASS or SKIP result for $mode"
+              }
             }
           } finally {
+            $summary = @(
+              '### Integration mode results'
+              "Passed ($($passed.Count)): $($passed -join ', ')"
+              "Skipped ($($skipped.Count)): $($skipped -join ', ')"
+              "Failed ($($failed.Count)): $($failed -join ', ')"
+              'A skipped mode is not a successful runtime test. Clamped simulated viewports require validation on a suitable desktop. Other modes may be unexecuted after a failure.'
+            )
+            $summary | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            $summary | Write-Output
             if (Test-Path $log) { Copy-Item $log integration-results.txt }
+            $summary | Add-Content -Path integration-results.txt
             Remove-Item -LiteralPath $dir -Recurse -Force
           }
       - uses: actions/upload-artifact@v4
@@ -78,9 +114,9 @@ jobs:
         shell: powershell
         env:
           IDENTITY_NAME: ${{ inputs.identity_name || 'MaigaTechLab.SysHealthPro' }}
-          PUBLISHER: ${{ inputs.publisher || 'CN=MaigaTechLab' }}
-          PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'MaigaTechLab' }}
-          PACKAGE_VERSION: ${{ inputs.package_version || '3.0.0.0' }}
+          PUBLISHER: ${{ inputs.publisher || 'CN=D373EB93-8F4C-4B1A-9507-24B8241828F7' }}
+          PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || 'Maiga Tech Lab' }}
+          PACKAGE_VERSION: ${{ inputs.package_version || '3.1.2.0' }}
         run: |
           & ./packaging/New-Msix.ps1 -BuildDirectory src/bin/Release/net48 -OutputDirectory store-artifacts -IdentityName $env:IDENTITY_NAME -Publisher $env:PUBLISHER -PublisherDisplayName $env:PUBLISHER_DISPLAY_NAME -Version $env:PACKAGE_VERSION
       - uses: actions/upload-artifact@v4
